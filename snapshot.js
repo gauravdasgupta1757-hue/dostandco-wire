@@ -1,0 +1,48 @@
+// Demo data: the Dost& Co CRM base as of 6 Dec 2026 (sample records cleared; team, capabilities and bands kept).
+// Used only when the live /api/data endpoint isn't reachable (e.g. the preview link).
+window.SNAPSHOT = {
+  generatedAt: '2026-12-06T17:00:00.000Z',
+  tables: {
+    team: [
+      { id: 'recxeniUfnxGCtpfH', fields: { Name: 'Gaurav Dasgupta', Role: 'Founder', Active: true } },
+      { id: 'recCbfRXIsKDFENYU', fields: { Name: 'Saurav Arya', Role: 'Founder', Active: true } },
+      { id: 'recaE7eq6SeC5ioM9', fields: { Name: 'Mallika Garg', Role: 'Founder', Active: true } },
+      { id: 'recsLNWKkktiSqMtC', fields: { Name: 'Tammana Punjabi', Role: 'Founder', Active: true } },
+      { id: 'recKSssv8wyJldEuL', fields: { Name: 'Kartik Mallapur', Role: 'Founding Member', Active: true } },
+    ],
+    clients: [],
+    leads: [],
+    projects: [],
+    resources: [],
+    assignments: [],
+    invoices: [],
+    payouts: [],
+    bands: [
+      { id: 'recWzxqxrIWmxHXCr', fields: { Band: 'B1 Junior', 'Experience Range': '0–2 yrs' } },
+      { id: 'recRMoJqPTGLyICZW', fields: { Band: 'B2 Mid', 'Experience Range': '2–4 yrs' } },
+      { id: 'rec8DTsr2aGok1C6L', fields: { Band: 'B3 Senior', 'Experience Range': '4–7 yrs' } },
+      { id: 'recYgvDYkKnJmkCoM', fields: { Band: 'B4 Lead / Art Director', 'Experience Range': '7+ yrs' } },
+      { id: 'rec4PW0YpsLNtNiCJ', fields: { Band: 'B5 Specialist', 'Experience Range': 'Niche skill' } },
+    ],
+    capabilities: [
+      ['rec4ZC97ynTFMC6h8', 'Print Collateral', 'Design'], ['rec60V93DFJmvoZem', 'Wireframing', 'UI/UX'],
+      ['rec6WmCN1ua9VPkVA', 'Carousels', 'Social'], ['rec73bm3vippdj0P4', 'Static Posts', 'Social'],
+      ['rec7eSa1pEcNPXp3F', 'Community Management', 'Social'], ['recAiRND6bPjZCKkO', 'Packaging Structure / Dieline', 'Packaging'],
+      ['recC4JmMEThihv1GG', 'Packaging Graphics', 'Packaging'], ['recGqpEyq4Qa8yT8i', 'Label Design', 'Packaging'],
+      ['recI96oYqe88osGDY', 'Copywriting', 'Content'], ['recLLambLDOCXGPTV', 'Explainer Animation', 'Animation & Motion'],
+      ['recLYa8WtYqfaeuZu', 'Graphic Design', 'Design'], ['recMc1DjFIpjCyaUr', 'Naming', 'Brand & Strategy'],
+      ['recPEgeISCcgSWPjc', 'Logo Animation', 'Animation & Motion'], ['recQtUtUGFvsoCWuo', '3D Packaging Mockups', 'Packaging'],
+      ['recSIaQNKOFXyL6HB', 'Reels Editing', 'Social'], ['recSWcTZPcReELWXo', 'Content Calendar & Management', 'Social'],
+      ['recTz4wDJLhoBo80y', 'Photography', 'Production'], ['recVU7txWzuSsGNoy', 'UX Research', 'UI/UX'],
+      ['recVoobeGtLl6nZdf', 'UI Design', 'UI/UX'], ['recX9OSbCHIDQQHIo', 'Identity Design', 'Brand & Strategy'],
+      ['recYVHJaPNc0zsDYQ', '3D Modelling & Rendering', 'Animation & Motion'], ['reca3tJereFwUR9ku', 'Webflow / No-code Build', 'UI/UX'],
+      ['recc1IerWkzJGjU1C', 'Voiceover', 'Production'], ['recdPB5ve4w97dGYK', 'Brand Strategy', 'Brand & Strategy'],
+      ['recf4G7af5YtYXrGL', 'Paid Social', 'Social'], ['recgcki4NZeUjbTbn', 'Character Animation', 'Animation & Motion'],
+      ['rechf4a6QSMATZkTU', 'Illustration', 'Design'], ['reciUU4GAvTvxj9gr', 'Content Strategy', 'Brand & Strategy'],
+      ['recjX0JO51uKCjvCZ', 'Videography', 'Production'], ['reck8XLSEL335CNB7', 'Music / SFX', 'Production'],
+      ['reclSY2Mpc4unk017', '2D Motion Graphics', 'Animation & Motion'], ['recrNsUYnnnsEmwk2', 'Presentation Design', 'Design'],
+      ['recsXCirUkScG27ma', 'Design Systems', 'UI/UX'], ['recwJlc8RUE37dcGE', 'Scriptwriting', 'Content'],
+      ['reczUeK0YTYuF6S87', 'Print Production Supervision', 'Packaging'], ['reczaH3NrlFPwgEwY', 'Prototyping', 'UI/UX'],
+    ].map(([id, Capability, Category]) => ({ id, fields: { Capability, Category } })),
+  },
+};

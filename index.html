@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141414">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dost& Wire">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>The Wire · Dost& Co</title>
+<style>
+:root{color-scheme:light;
+  --bg:#f5f4ef; --card:#fff; --ink:#141414; --mute:#6f6d66; --faint:#9b998f; --line:#e5e2d9; --soft:#efede6;
+  --up:#1d7f49; --down:#c2381c; --warn:#b5730d; --info:#2f5fd0; --accent:#141414;
+  --r:14px; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+header{position:sticky;top:0;z-index:20;background:rgba(245,244,239,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:12px;padding:12px 18px 6px;max-width:1240px;margin:0 auto}
+.brand{display:flex;align-items:baseline;gap:8px;font-weight:800;letter-spacing:-.02em;font-size:17px}
+.brand small{font-weight:600;font-size:11px;letter-spacing:.14em;color:var(--mute)}
+.spacer{flex:1}
+.pulled{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.pulled .dot{width:7px;height:7px;border-radius:50%;background:var(--up)}
+.pulled.demo .dot{background:var(--warn)}
+.iconbtn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 10px;cursor:pointer;font-size:12px}
+nav{display:flex;gap:4px;overflow-x:auto;padding:4px 14px 10px;max-width:1240px;margin:0 auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{border:0;background:none;padding:7px 12px;border-radius:999px;cursor:pointer;color:var(--mute);font-weight:600;white-space:nowrap}
+nav button.on{background:var(--ink);color:#fff}
+main{max-width:1240px;margin:0 auto;padding:18px 18px 120px}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.h1row{display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+.h1row h1{margin:2px 0 0;font-size:26px;letter-spacing:-.02em}
+.seg{display:inline-flex;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;padding:4px 11px;border-radius:999px;cursor:pointer;font-weight:700;font-size:12px;color:var(--mute)}
+.seg button.on{background:var(--ink);color:#fff}
+.period-note{font-size:12px;color:var(--mute)}
+.grid{display:grid;gap:12px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr}}
+@media(max-width:560px){.g2{grid-template-columns:1fr}main{padding:14px 12px 120px}.top{padding:10px 12px 4px}.brand small{display:none}.pulled{font-size:11px;max-width:52vw}#pulledTxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.north .big{font-size:36px}.tile .big{font-size:24px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.tile .lab{display:flex;align-items:center;gap:6px}
+.tile .big{font-size:30px;font-weight:800;letter-spacing:-.02em;margin-top:6px;line-height:1.1}
+.tile .sub{font-size:12px;color:var(--mute);margin-top:4px}
+.delta{font-size:12px;font-weight:700;margin-left:6px}
+.delta.up{color:var(--up)}.delta.down{color:var(--down)}.delta.flat{color:var(--faint)}
+.i{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1px solid var(--faint);color:var(--faint);font-size:10px;font-weight:700;cursor:help;font-style:normal}
+.north{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+@media(max-width:900px){.north{grid-template-columns:1fr}}
+.north .big{font-size:46px}
+.bar{height:8px;background:var(--soft);border-radius:999px;overflow:hidden;margin-top:10px}
+.bar>i{display:block;height:100%;background:var(--ink);border-radius:999px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.chip.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.good{background:#e6f3eb;border-color:#c6e4d2;color:var(--up)}
+.chip.bad{background:#fbe9e4;border-color:#f3cdc2;color:var(--down)}
+.chip.warn{background:#fbf1de;border-color:#f0dcb4;color:var(--warn)}
+.chip.info{background:#e8eefb;border-color:#cdd9f5;color:var(--info)}
+.chip.btn{cursor:pointer}
+.chip.btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.minis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.minis b{display:block;font-size:18px}
+details.sec{margin-top:18px}
+details.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:6px 2px 10px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary .car{transition:transform .15s;color:var(--faint)}
+details.sec[open]>summary .car{transform:rotate(90deg)}
+details.sec>summary .count{font-size:12px;color:var(--mute);font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.pc .ttl{font-weight:750;font-size:15px;line-height:1.25}
+.pc .meta{font-size:12px;color:var(--mute);margin-top:3px}
+.pc .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.pc .stats b{display:block;font-size:17px;font-weight:800}
+.pc .stats span{font-size:11px;color:var(--mute);line-height:1.2;display:block}
+.pc .next{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px;display:flex;gap:8px;justify-content:space-between}
+.neg{color:var(--down)} .pos{color:var(--up)} .amber{color:var(--warn)} .muted{color:var(--mute)}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:left;font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{padding:9px 10px;border-bottom:1px solid var(--soft);vertical-align:top}
+table.t td.r,table.t th.r{text-align:right}
+table.t tr.click{cursor:pointer}
+table.t tr.click:hover td{background:#faf9f5}
+.tablewrap{overflow-x:auto}
+.sub-items td{background:#faf9f5;font-size:12.5px}
+.funnel .row{display:grid;grid-template-columns:170px 1fr 110px;gap:10px;align-items:center;padding:6px 0}
+.funnel .track{height:22px;background:var(--soft);border-radius:6px;overflow:hidden}
+.funnel .track i{display:block;height:100%;background:var(--ink);border-radius:6px;min-width:2px}
+.funnel .row .v{text-align:right;font-size:12.5px}
+@media(max-width:560px){.funnel .row{grid-template-columns:110px 1fr 84px}}
+.empty{color:var(--mute);font-size:13px;padding:10px 2px}
+.card.empty{padding:14px 16px}
+/* timeline */
+.gantt{position:relative;min-width:780px}
+.gwrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.grow{display:grid;grid-template-columns:230px 1fr;border-bottom:1px solid var(--soft);min-height:34px}
+.grow .gl{padding:8px 12px;font-size:12.5px;position:sticky;left:0;background:var(--card);z-index:2;border-right:1px solid var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grow.proj .gl{font-weight:750}
+.grow.sub .gl{padding-left:24px;color:var(--mute)}
+.grow .gt{position:relative}
+.ghead .gt{display:flex}
+.ghead .wk{flex:1;font-size:11px;color:var(--mute);padding:8px 4px;border-left:1px solid var(--soft);white-space:nowrap}
+.gbar{position:absolute;top:8px;height:18px;border-radius:5px;background:var(--ink);font-size:11px;color:#fff;padding:0 6px;line-height:18px;white-space:nowrap;overflow:hidden}
+.grow.sub .gbar{top:10px;height:14px;line-height:14px;font-size:10.5px;background:#8d8a80}
+.gbar.good{background:var(--up)}.gbar.bad{background:var(--down)}.gbar.warn{background:var(--warn)}
+.grow.sub .gbar.done{background:#c9c6bc}
+.today{position:absolute;top:0;bottom:0;width:2px;background:var(--down);z-index:1}
+.today b{position:absolute;top:-1px;left:4px;font-size:10px;color:var(--down);background:var(--card);padding:0 3px}
+.gridlines{position:absolute;inset:0;display:flex;pointer-events:none}
+.gridlines i{flex:1;border-left:1px solid var(--soft)}
+/* fab + sheet */
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:30;border:0;background:var(--ink);color:#fff;font-weight:800;font-size:15px;padding:14px 20px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:pointer}
+.scrim{position:fixed;inset:0;background:rgba(20,20,20,.38);z-index:40;display:none}
+.scrim.on{display:block}
+.sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);width:min(620px,100%);max-height:92vh;overflow:auto;background:var(--bg);z-index:41;border-radius:20px 20px 0 0;padding:16px 18px calc(24px + env(safe-area-inset-bottom));transition:transform .22s ease}
+.sheet.on{transform:translate(-50%,0)}
+.sheet:not(.on){visibility:hidden;transition:transform .22s ease,opacity .18s,visibility 0s .22s}
+@media(min-width:700px){.sheet{bottom:auto;top:50%;border-radius:20px;transform:translate(-50%,-40%);opacity:0;pointer-events:none;transition:all .18s}.sheet.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}}
+.sheet .grab{width:40px;height:4px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+.sheet h2{margin:0;font-size:20px;letter-spacing:-.01em}
+.sheet .sub{color:var(--mute);font-size:13px;margin:2px 0 14px}
+.menu{display:grid;gap:8px}
+.menu button{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:13px 14px;cursor:pointer}
+.menu button .em{font-size:22px;width:34px;text-align:center}
+.menu button b{display:block;font-size:15px}
+.menu button span{font-size:12.5px;color:var(--mute)}
+.f{display:grid;gap:12px}
+.fld label{display:block;font-size:12px;font-weight:700;color:var(--mute);margin-bottom:4px}
+.fld label .req{color:var(--down)}
+.fld input,.fld select,.fld textarea{width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 11px;font-size:16px;outline:none}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--ink)}
+.fld textarea{min-height:84px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick{display:flex;flex-wrap:wrap;gap:6px;max-height:190px;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.pick .cat{width:100%;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:700;margin-top:4px}
+.mic{margin-top:6px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer}
+.mic.rec{background:var(--down);color:#fff;border-color:var(--down)}
+.actions{display:flex;gap:8px;margin-top:6px}
+.primary{flex:1;border:0;background:var(--ink);color:#fff;font-weight:800;padding:13px;border-radius:12px;cursor:pointer;font-size:15px}
+.ghost{border:1px solid var(--line);background:var(--card);padding:13px 16px;border-radius:12px;cursor:pointer;font-weight:700}
+.me{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mute);margin-bottom:12px}
+.me select{border:1px solid var(--line);border-radius:999px;padding:4px 8px;background:var(--card);font-size:12.5px}
+.toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-220%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;z-index:60;font-weight:700;font-size:13px;transition:transform .2s;max-width:92vw;text-align:center}
+.toast.on{transform:translate(-50%,0)}
+.tip{position:fixed;z-index:70;max-width:280px;background:var(--ink);color:#fff;font-size:12px;padding:8px 10px;border-radius:8px;display:none}
+.gate{position:fixed;inset:0;z-index:80;background:var(--bg);display:none;place-items:center;padding:20px}
+.gate.on{display:grid}
+.gate .card{width:min(380px,100%)}
+footer{text-align:center;color:var(--faint);font-size:12px;margin-top:40px}
+.loading{padding:60px 0;text-align:center;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">Dost&amp; Co <small>THE WIRE</small></div>
+    <div class="spacer"></div>
+    <div class="pulled" id="pulled"><span class="dot"></span><span id="pulledTxt">loading…</span></div>
+    <button class="iconbtn" id="refresh" title="Refresh data">↻</button>
+  </div>
+  <nav id="nav"></nav>
+</header>
+<main id="view"><div class="loading">Pulling the wire…</div></main>
+<button class="fab" id="fab">＋ Add</button>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast"></div>
+<div class="tip" id="tip"></div>
+<div class="gate" id="gate">
+  <div class="card">
+    <div class="eyebrow">Dost&amp; Co · The Wire</div>
+    <h2 style="margin:6px 0 4px">Team passcode</h2>
+    <p class="muted" style="margin:0 0 12px;font-size:13px">Ask GD for it. You only need to enter it once on this phone.</p>
+    <div class="fld"><input id="passIn" type="password" autocomplete="current-password" placeholder="Passcode"></div>
+    <div class="actions"><button class="primary" id="passGo">Open the Wire</button></div>
+  </div>
+</div>
+<script src="snapshot.js"></script>
+<script>
+/* ============================ CONFIG ============================ */
+// Edit these to match your goals. ₹ amounts.
+const CFG = {
+  quarterTarget: 1500000,   // business booked per quarter (contract value of projects kicked off)
+  monthlyCashTarget: 500000,// cash collected per month
+  marginTarget: 0.5,        // est. gross margin you want on live work
+};
+const ACTIVE = ['Confirmed','Kickoff','In Progress','Internal Review','Client Review','Revisions','Approved'];
+const DONE = ['Delivered','Invoiced','Closed'];
+const PARKED = ['On Hold','Cancelled'];
+const OPEN_STAGES = ['New','Contacted','Discovery Scheduled','Discovery Done','Brief Received','Proposal in Progress','Proposal Sent','Negotiation'];
+const LIVE_ASSIGN = ['Shortlisted','Briefed','Confirmed','In Progress','Submitted','Revisions'];
+const WORKING_ASSIGN = ['Briefed','Confirmed','In Progress','Revisions'];
+const OPTS = {
+  source: ['Referral','Inbound website','Instagram DM','LinkedIn','Outbound','Existing-client upsell','Event/network','Freelancer referral'],
+  budget: ['<₹1L','₹1–3L','₹3–5L','₹5–10L','₹10L+'],
+  stage: ['New','Contacted','Discovery Scheduled','Discovery Done','Brief Received','Proposal in Progress','Proposal Sent','Negotiation','Won','Lost','Nurture'],
+  resType: ['Freelancer','Studio','Vendor (print/production)','In-house'],
+  unit: ['Per hour','Per day','Per deliverable','Per second (animation)','Per screen (UI)','Per SKU (packaging)','Per month (retainer)','Fixed project'],
+  tools: ['Figma','Illustrator','Photoshop','After Effects','Premiere Pro','DaVinci Resolve','Blender','Cinema 4D','Webflow','Canva'],
+  langs: ['English','Hindi','Marathi','Gujarati','Tamil','Bengali'],
+  mode: ['Remote','Onsite','Hybrid'],
+  avail: ['Available','Partially available','Booked','Unavailable'],
+  engage: ['One-time','Monthly retainer','Pitch/Spec','Change request'],
+  status: ['Proposal','Confirmed','Kickoff','In Progress','Internal Review','Client Review','Revisions','Approved','Delivered','Invoiced','Closed','On Hold','Cancelled'],
+  health: ['On track','At risk','Delayed','Blocked'],
+  priority: ['P1','P2','P3'],
+};
+
+/* ============================ STATE ============================ */
+const S = { tab: 'pulse', period: 'Q', demo: false, pulledAt: null, filt: {} };
+let D = null;
+const store = {
+  get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } },
+  set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} },
+};
+const TABS = [['pulse','Pulse'],['pipeline','Pipeline'],['projects','Projects'],['timelines','Timelines'],['money','Money'],['bench','Bench']];
+
+/* ============================ UTILS ============================ */
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const sod = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const TODAY = sod(new Date());
+const pd = s => { if(!s) return null; const [y,m,d] = String(s).slice(0,10).split('-').map(Number); return new Date(y, m-1, d) };
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const dd = (a,b) => Math.round((a - b) / 864e5);
+const fd = s => { const d = pd(s); return d ? `${d.getDate()} ${MON[d.getMonth()]}` : '—' };
+const n = v => Number(Array.isArray(v) ? v[0] : v) || 0;
+function inr(v){
+  v = Math.round(n(v)); const a = Math.abs(v), s = v < 0 ? '−' : '';
+  if (a >= 1e7) return `${s}₹${(a/1e7).toFixed(2).replace(/\.?0+$/,'')} Cr`;
+  if (a >= 1e5) return `${s}₹${(a/1e5).toFixed(2).replace(/\.?0+$/,'')}L`;
+  return `${s}₹${a.toLocaleString('en-IN')}`;
+}
+const pct = (x, dp=0) => isFinite(x) ? `${(x*100).toFixed(dp)}%` : '—';
+const sum = (arr, f) => arr.reduce((t, r) => t + n(f(r)), 0);
+const inRange = (s, a, b) => { const d = pd(s); return d && d >= a && d <= b };
+const qLabel = d => `${['JFM','AMJ','JAS','OND'][Math.floor(d.getMonth()/3)]}'${String(d.getFullYear()).slice(2)}`;
+function range(p, back=0){
+  const t = TODAY; let a;
+  if (p === 'W'){ a = new Date(t); a.setDate(a.getDate() - ((a.getDay()+6)%7) - 7*back) }
+  else if (p === 'M') a = new Date(t.getFullYear(), t.getMonth() - back, 1);
+  else a = new Date(t.getFullYear(), Math.floor(t.getMonth()/3)*3 - 3*back, 1);
+  if (!back) return { a, b: t };
+  const b = new Date(a); b.setDate(b.getDate() + dd(t, range(p,0).a)); // same elapsed days as the current period
+  return { a, b };
+}
+function periodText(){
+  const { a } = range(S.period);
+  if (S.period === 'W') return `This week · ${fd(iso(a))} – ${fd(iso(TODAY))}`;
+  if (S.period === 'M') return `${MON[a.getMonth()]} ${a.getFullYear()} · month to date`;
+  return `${qLabel(a)} · quarter to date`;
+}
+function delta(cur, prev, fmt = v => v){
+  const d = cur - prev;
+  if (!d) return `<span class="delta flat">— same as last ${({W:'week',M:'month',Q:'quarter'})[S.period]}</span>`;
+  return `<span class="delta ${d>0?'up':'down'}">${d>0?'▲':'▼'} ${fmt(Math.abs(d))}</span>`;
+}
+const info = t => `<i class="i" data-tip="${esc(t)}">i</i>`;
+
+/* ============================ DATA ============================ */
+const NAMEKEY = { team:'Name', clients:'Client Name', projects:'Project Name', resources:'Name', capabilities:'Capability', bands:'Band', leads:'Company', assignments:'Assignment', invoices:'Invoice No.', payouts:'Payout ID' };
+function build(raw){
+  const T = raw.tables, by = {};
+  for (const k in T){ by[k] = {}; T[k].forEach(r => by[k][r.id] = r) }
+  D = { raw, T, by, at: raw.generatedAt };
+}
+const F = r => r.fields || {};
+const nm = (tbl, ids) => (ids || []).map(id => D.by[tbl]?.[id] ? F(D.by[tbl][id])[NAMEKEY[tbl]] : null).filter(Boolean).join(', ');
+const leadName = l => F(l).Company || F(l)['Lead Name'] || F(l)['Contact Name'] || 'Untitled lead';
+const clientOf = p => nm('clients', F(p).Client) || '—';
+const cv = p => n(F(p)['Contract Value']) || n(F(p)['Tentative Cost']);
+const people = () => D.T.team.filter(t => F(t).Active !== false);
+
+async function load(force){
+  const key = store.get('wire_key') || '';
+  try{
+    const r = await fetch('api/data', { headers: { 'x-team-key': key }, cache: 'no-store' });
+    if (r.status === 401){ showGate(); return }
+    if (!r.ok) throw new Error('api ' + r.status);
+    const ct = r.headers.get('content-type') || '';
+    if (!ct.includes('json')) throw new Error('no api');
+    build(await r.json()); S.demo = false;
+  }catch(e){
+    if (!window.SNAPSHOT) { $('#view').innerHTML = `<div class="empty">Couldn't reach the data. ${esc(e.message)}</div>`; return }
+    if (!D || force) build(JSON.parse(JSON.stringify(window.SNAPSHOT)));
+    S.demo = true;
+  }
+  S.pulledAt = new Date();
+  stamp(); render();
+}
+function stamp(){
+  const el = $('#pulled');
+  el.classList.toggle('demo', S.demo);
+  if (S.demo){ $('#pulledTxt').textContent = `demo data · snapshot ${fd(D.at)}`; return }
+  const m = Math.max(0, Math.round((Date.now() - S.pulledAt) / 60000));
+  $('#pulledTxt').textContent = m ? `data pulled ${m}m ago` : 'data pulled just now';
+}
+setInterval(() => D && stamp(), 30000);
+
+/* ============================ DERIVED ============================ */
+function pendingItems(){
+  const out = [];
+  const push = (owners, date, kind, label, sub) => {
+    if (!date) return;
+    (owners && owners.length ? owners : ['_none']).forEach(o => out.push({ o, date, kind, label, sub }));
+  };
+  D.T.leads.forEach(l => { const f = F(l);
+    if (!OPEN_STAGES.includes(f.Stage || 'New')) return;
+    push(f.Owner, f['Next Follow-up'] || f['Next Action Due'], 'Lead', `Follow up · ${leadName(l)}`, f['Next Action'] || f.Stage || 'New lead');
+  });
+  D.T.projects.forEach(p => { const f = F(p);
+    if (DONE.includes(f.Status) || PARKED.includes(f.Status)) return;
+    push(f['Project Owner'], f['Next Action Due'], 'Project', f['Next Action'] || 'Next step', f['Project Name']);
+  });
+  D.T.assignments.forEach(a => { const f = F(a);
+    if (['Paid','Dropped'].includes(f.Status)) return;
+    if (f['Next Action Due']) push(f.Owner, f['Next Action Due'], 'Freelancer', f['Next Action'] || 'Next step', f.Assignment);
+    if (WORKING_ASSIGN.includes(f.Status) && f['Due Date']) push(f.Owner, f['Due Date'], 'Delivery', `Delivery due · ${nm('resources', f.Resource)}`, f.Assignment);
+  });
+  D.T.invoices.forEach(i => { const f = F(i);
+    if (n(f.Balance) <= 0 || ['Paid','Written Off'].includes(f.Status)) return;
+    push(f.Owner, f['Due Date'], 'Collect', `Collect ${inr(f.Balance)} · ${f['Invoice No.']}`, nm('projects', f.Project));
+  });
+  D.T.payouts.forEach(p => { const f = F(p);
+    if (f.Status === 'Paid' || f['Paid Date']) return;
+    const proj = D.by.projects[(f.Project||[])[0]];
+    push(f.Owner || (proj && F(proj)['Project Owner']), f['Due Date'], 'Payout', `Pay ${nm('resources', f.Resource)} ${inr(f['Gross Amount'])}`, nm('projects', f.Project));
+  });
+  return out;
+}
+function needsInfo(){
+  const out = [];
+  D.T.leads.forEach(l => { const f = F(l), miss = [];
+    if (!f.Company && !f['Lead Name']) miss.push('company');
+    if (!f.Stage) miss.push('stage');
+    if (!(f.Owner||[]).length) miss.push('owner');
+    if (OPEN_STAGES.includes(f.Stage || 'New') && !f['Next Follow-up']) miss.push('follow-up date');
+    if (!n(f['Estimated Value'])) miss.push('value');
+    if (miss.length) out.push({ kind:'Lead', name: leadName(l), miss, since: l.createdTime });
+  });
+  D.T.projects.forEach(p => { const f = F(p), miss = [];
+    if (DONE.includes(f.Status) || PARKED.includes(f.Status)) return;
+    if (!(f.Client||[]).length) miss.push('client');
+    if (!f['Target Delivery']) miss.push('target delivery');
+    if (!cv(p)) miss.push('value');
+    if (!(f['Project Owner']||[]).length) miss.push('owner');
+    if (!f.Health && f.Status !== 'Proposal') miss.push('health');
+    if (miss.length) out.push({ kind: f.Status === 'Proposal' ? 'Request' : 'Project', name: f['Project Name'] || 'Untitled', miss });
+  });
+  D.T.resources.forEach(r => { const f = F(r), miss = [];
+    if (!(f['Primary Capability']||[]).length) miss.push('capability');
+    if (!(f.Band||[]).length) miss.push('band');
+    if (!n(f['Own Rate'])) miss.push('rate');
+    if (!f.Phone) miss.push('phone');
+    if (miss.length) out.push({ kind:'Resource', name: f.Name || 'Unnamed', miss });
+  });
+  return out;
+}
+
+/* ============================ VIEWS ============================ */
+function head(title, eyebrow, withPeriod){
+  return `<div class="h1row"><div><div class="eyebrow">${esc(eyebrow)}</div><h1>${esc(title)}</h1></div><div class="spacer"></div>
+  ${withPeriod ? `<div><div class="seg" data-seg="period">${['W','M','Q'].map(p=>`<button data-period="${p}" class="${S.period===p?'on':''}">${p}</button>`).join('')}</div><div class="period-note" style="text-align:right;margin-top:4px">${periodText()}</div></div>` : ''}</div>`;
+}
+function sec(title, count, body, open=true, tipTxt){
+  return `<details class="sec" ${open?'open':''}><summary><span class="car">▸</span><span class="eyebrow">${esc(title)}</span>${tipTxt?info(tipTxt):''}${count!=null?`<span class="count">${count}</span>`:''}</summary>${body}</details>`;
+}
+const healthChip = h => !h ? '' : `<span class="chip ${({'On track':'good','At risk':'warn','Delayed':'bad','Blocked':'bad'})[h]||''}">${esc(h)}</span>`;
+const availChip = a => !a ? '' : `<span class="chip ${({'Available':'good','Partially available':'warn','Booked':'info','Unavailable':'bad'})[a]||''}">${esc(a)}</span>`;
+function dueTxt(s){ const d = pd(s); if(!d) return '<span class="muted">no date</span>'; const x = dd(d, TODAY);
+  if (x < 0) return `<span class="neg">${-x}d overdue</span>`; if (x === 0) return `<span class="amber">due today</span>`; return `<span class="muted">in ${x}d · ${fd(s)}</span>` }
+
+/* ---------- PULSE ---------- */
+function vPulse(){
+  const Q = range('Q'), cur = range(S.period), prev = range(S.period, 1);
+  const projs = D.T.projects, live = projs.filter(p => ACTIVE.includes(F(p).Status));
+  const booked = projs.filter(p => !['Proposal','Cancelled'].includes(F(p).Status) && inRange(F(p)['Kickoff Date'], Q.a, Q.b));
+  const bookedV = sum(booked, cv);
+  const lastKick = projs.map(p => pd(F(p)['Kickoff Date'])).filter(d => d && d <= TODAY).sort((a,b)=>b-a)[0];
+  const byClient = {}; booked.forEach(p => { const c = clientOf(p); byClient[c] = (byClient[c]||0) + cv(p) });
+  const daysLeftQ = dd(new Date(Q.a.getFullYear(), Q.a.getMonth()+3, 0), TODAY);
+  const qElapsed = dd(TODAY, Q.a) + 1, qLen = dd(new Date(Q.a.getFullYear(), Q.a.getMonth()+3, 1), Q.a);
+  const pace = CFG.quarterTarget * qElapsed / qLen;
+
+  const newLeads = r => D.T.leads.filter(l => inRange(F(l)['Date Received'] || l.createdTime, r.a, r.b));
+  const kick = r => projs.filter(p => F(p).Status !== 'Proposal' && inRange(F(p)['Kickoff Date'], r.a, r.b));
+  const cash = r => sum(D.T.invoices.filter(i => n(F(i)['Amount Received']) > 0 && inRange(F(i)['Received Date'] || F(i)['Invoice Date'], r.a, r.b)), i => F(i)['Amount Received']);
+  const nl = newLeads(cur), nlp = newLeads(prev);
+
+  const open = D.T.leads.filter(l => OPEN_STAGES.includes(F(l).Stage || 'New'));
+  const receivable = sum(D.T.invoices, i => F(i).Balance);
+  const payPending = sum(D.T.payouts.filter(p => F(p).Status !== 'Paid' && !F(p)['Paid Date']), p => F(p)['Gross Amount']);
+  const liveCV = sum(live, cv), liveGM = sum(live, p => F(p)['Est. Gross Margin']);
+  const health = {}; live.forEach(p => { const h = F(p).Health || 'Not set'; health[h] = (health[h]||0)+1 });
+  const due14 = live.filter(p => { const d = pd(F(p)['Target Delivery']); return d && dd(d, TODAY) >= 0 && dd(d, TODAY) <= 14 });
+  const av = {}; D.T.resources.forEach(r => { const a = F(r).Availability || 'Not set'; av[a] = (av[a]||0)+1 });
+  const requests = projs.filter(p => F(p).Status === 'Proposal');
+
+  return head('Dashboard', 'Pulse', true) + `
+  <div class="card north">
+    <div>
+      <div class="tile"><div class="lab"><span class="eyebrow">North star</span>${info('Contract value of projects that kicked off this quarter (Proposal and Cancelled excluded). Target is set in CFG.quarterTarget at the top of index.html.')}</div>
+      <div class="muted" style="font-size:12px;margin-top:2px">Business booked · ${qLabel(TODAY)}</div>
+      <div class="big num">${inr(bookedV)} <span class="muted" style="font-size:20px;font-weight:700">/ ${inr(CFG.quarterTarget)}</span></div>
+      <div class="bar"><i style="width:${Math.min(100, bookedV/CFG.quarterTarget*100)}%"></i></div>
+      <div class="sub">${bookedV >= pace ? `<span class="pos">${inr(bookedV - pace)} ahead of pace</span>` : `<span class="neg">${inr(pace - bookedV)} behind pace</span>`} · ${daysLeftQ} days left in the quarter · ${lastKick ? `${dd(TODAY,lastKick)} days since last kickoff` : 'no kickoffs yet'}</div>
+      <div class="chips">${Object.entries(byClient).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<span class="chip">${esc(c)} · ${inr(v)}</span>`).join('') || '<span class="muted">Nothing booked yet this quarter</span>'}</div></div>
+    </div>
+    <div>
+      <div class="minis" style="margin-top:0;padding-top:0;border-top:0">
+        <div><span class="eyebrow">Live work</span><b class="num">${inr(liveCV)}</b><span class="muted" style="font-size:12px">${live.length} projects</span></div>
+        <div><span class="eyebrow">Est. margin</span><b class="num ${liveCV && liveGM/liveCV < CFG.marginTarget ? 'neg':''}">${liveCV ? pct(liveGM/liveCV) : '—'}</b><span class="muted" style="font-size:12px">target ${pct(CFG.marginTarget)}</span></div>
+        <div><span class="eyebrow">Receivable</span><b class="num">${inr(receivable)}</b><span class="muted" style="font-size:12px">to collect</span></div>
+      </div>
+      <div class="minis">
+        <div><span class="eyebrow">Pipeline</span><b class="num">${inr(sum(open, l => F(l)['Weighted Value']))}</b><span class="muted" style="font-size:12px">weighted · ${open.length} open</span></div>
+        <div><span class="eyebrow">Requests</span><b class="num">${requests.length}</b><span class="muted" style="font-size:12px">${inr(sum(requests, cv))} asked for</span></div>
+        <div><span class="eyebrow">Payouts due</span><b class="num">${inr(payPending)}</b><span class="muted" style="font-size:12px">to freelancers</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g4" style="margin-top:12px">
+    <div class="card tile"><div class="lab"><span class="eyebrow">New leads</span>${info('Leads whose Date Received falls in the selected period.')}</div><div class="big num">${nl.length}${delta(nl.length, nlp.length)}</div><div class="sub">${inr(sum(nl, l=>F(l)['Estimated Value']))} est. value</div></div>
+    <div class="card tile"><div class="lab"><span class="eyebrow">Kickoffs</span>${info('Projects whose Kickoff Date falls in the selected period.')}</div><div class="big num">${kick(cur).length}${delta(kick(cur).length, kick(prev).length)}</div><div class="sub">${inr(sum(kick(cur), cv))} contract value</div></div>
+    <div class="card tile"><div class="lab"><span class="eyebrow">Cash in</span>${info('Amount Received on client invoices, dated by Received Date (or Invoice Date if that is empty).')}</div><div class="big num">${inr(cash(cur))}</div><div class="sub">${delta(cash(cur), cash(prev), inr)}</div></div>
+    <div class="card tile"><div class="lab"><span class="eyebrow">Deliveries · next 14d</span>${info('Live projects with a Target Delivery in the next 14 days.')}</div><div class="big num">${due14.length}</div><div class="sub">${due14.map(p=>esc(F(p)['Project Name'])).join(' · ') || 'nothing due'}</div></div>
+  </div>
+
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card tile"><div class="lab"><span class="eyebrow">Project health</span>${info('Health field on live projects.')}</div>
+      <div class="chips">${Object.entries(health).map(([h,c])=>`${healthChip(h)||`<span class="chip">${esc(h)}</span>`}<b class="num" style="margin-right:6px">${c}</b>`).join('') || '<span class="muted">No live projects</span>'}</div></div>
+    <div class="card tile"><div class="lab"><span class="eyebrow">Bench</span>${info('Availability field on the Resources table.')}</div>
+      <div class="chips">${Object.entries(av).map(([a,c])=>`${availChip(a)||`<span class="chip">${esc(a)}</span>`}<b class="num" style="margin-right:6px">${c}</b>`).join('') || '<span class="muted">No resources yet. Add one with ＋ Add</span>'}</div></div>
+  </div>
+  ${vPending()}
+  ${vNeeds()}`;
+}
+function vPending(){
+  const items = pendingItems(), by = {};
+  items.forEach(it => { (by[it.o] = by[it.o] || []).push(it) });
+  const rows = Object.entries(by).map(([o, list]) => {
+    const od = list.filter(x => dd(pd(x.date), TODAY) < 0), td = list.filter(x => dd(pd(x.date), TODAY) === 0), wk = list.filter(x => { const k = dd(pd(x.date), TODAY); return k > 0 && k <= 7 });
+    const oldest = list.filter(x => dd(pd(x.date), TODAY) <= 0).map(x=>x.date).sort()[0];
+    return { o, name: o === '_none' ? 'No owner' : (nm('team',[o]) || 'Unknown'), role: o === '_none' ? 'set an owner on these' : F(D.by.team[o]||{}).Role, od, td, wk, oldest, list: list.sort((a,b)=>a.date<b.date?-1:1) };
+  }).filter(r => r.od.length + r.td.length + r.wk.length).sort((a,b) => (b.od.length+b.td.length) - (a.od.length+a.td.length));
+  const tot = rows.reduce((t,r)=>t+r.od.length+r.td.length,0);
+  const body = rows.length ? `<div class="card" style="padding:6px 6px"><div class="grid g4" style="padding:8px 10px 12px">
+      <div><span class="eyebrow">Pending</span><div class="big num" style="font-size:24px;font-weight:800">${tot}</div></div>
+      <div><span class="eyebrow">Overdue</span><div class="num neg" style="font-size:24px;font-weight:800">${rows.reduce((t,r)=>t+r.od.length,0)}</div></div>
+      <div><span class="eyebrow">Due today</span><div class="num amber" style="font-size:24px;font-weight:800">${rows.reduce((t,r)=>t+r.td.length,0)}</div></div>
+      <div><span class="eyebrow">Next 7 days</span><div class="num" style="font-size:24px;font-weight:800">${rows.reduce((t,r)=>t+r.wk.length,0)}</div></div></div>
+    <div class="tablewrap"><table class="t"><thead><tr><th>Person</th><th class="r">Overdue</th><th class="r">Due today</th><th class="r">Next 7d</th><th class="r">Oldest due</th></tr></thead><tbody>
+    ${rows.map((r,i)=>`<tr class="click" data-exp="pend${i}"><td>▸ <b>${esc(r.name)}</b> <span class="muted" style="font-size:12px">${esc(r.role||'')}</span></td><td class="r num ${r.od.length?'neg':''}">${r.od.length}</td><td class="r num">${r.td.length}</td><td class="r num">${r.wk.length}</td><td class="r">${r.oldest?fd(r.oldest):'—'}</td></tr>
+      <tr class="sub-items" id="pend${i}" hidden><td colspan="5">${r.list.filter(x=>dd(pd(x.date),TODAY)<=7).map(x=>`<div style="display:flex;gap:10px;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--soft)"><span><span class="chip">${x.kind}</span> ${esc(x.label)} <span class="muted">· ${esc(x.sub||'')}</span></span><span style="white-space:nowrap">${dueTxt(x.date)}</span></div>`).join('')}</td></tr>`).join('')}
+    </tbody></table></div></div>` : `<div class="card empty">Nothing pending. Clean desk.</div>`;
+  return sec('Pending follow-ups', tot, body, true, 'Lead follow-ups, project next actions, freelancer deliveries, invoices to collect and payouts due — today or earlier, plus the next 7 days — grouped by owner. Tap a person to see their list.');
+}
+function vNeeds(){
+  const list = needsInfo();
+  const body = list.length ? `<div class="card" style="padding:4px 6px"><div class="tablewrap"><table class="t"><thead><tr><th>Type</th><th>Record</th><th>Missing</th></tr></thead><tbody>
+    ${list.map(x=>`<tr><td><span class="chip">${x.kind}</span></td><td><b>${esc(x.name)}</b></td><td>${x.miss.map(m=>`<span class="chip warn">${esc(m)}</span>`).join(' ')}</td></tr>`).join('')}</tbody></table></div></div>` : `<div class="card empty">Every record has the basics filled in.</div>`;
+  return sec('Needs info', list.length, body, list.length < 12, 'Records missing fields the dashboard depends on. Fill them in Airtable, or use ＋ Add → Update a project.');
+}
+
+/* ---------- PIPELINE ---------- */
+function vPipeline(){
+  const own = S.filt.leadOwner || 'all';
+  const leads = D.T.leads.filter(l => own === 'all' || (F(l).Owner||[]).includes(own));
+  const st = {}; OPTS.stage.forEach(s => st[s] = { c:0, v:0, w:0 });
+  leads.forEach(l => { const s = F(l).Stage || 'New'; st[s] = st[s] || {c:0,v:0,w:0}; st[s].c++; st[s].v += n(F(l)['Estimated Value']); st[s].w += n(F(l)['Weighted Value']) });
+  const maxC = Math.max(1, ...OPEN_STAGES.map(s => st[s].c));
+  const open = leads.filter(l => OPEN_STAGES.includes(F(l).Stage || 'New'));
+  const won = leads.filter(l => F(l).Stage === 'Won'), lost = leads.filter(l => F(l).Stage === 'Lost'), nurture = leads.filter(l => F(l).Stage === 'Nurture');
+  const src = {}; leads.forEach(l => { const s = F(l).Source || 'Not set'; src[s] = src[s] || { c:0, v:0, won:0, lost:0, wv:0 }; src[s].c++; src[s].v += n(F(l)['Estimated Value']); if (F(l).Stage==='Won'){src[s].won++; src[s].wv += n(F(l)['Estimated Value'])} if (F(l).Stage==='Lost') src[s].lost++ });
+  const ownerChips = `<div class="chips" style="margin:0 0 6px"><span class="chip btn ${own==='all'?'on':''}" data-f="leadOwner" data-v="all">Everyone</span>${people().map(t=>`<span class="chip btn ${own===t.id?'on':''}" data-f="leadOwner" data-v="${t.id}">${esc(F(t).Name)}</span>`).join('')}</div>`;
+  const leadCard = l => { const f = F(l), fu = f['Next Follow-up'];
+    return `<div class="card pc"><div style="display:flex;justify-content:space-between;gap:8px"><div class="ttl">${esc(leadName(l))}</div><span class="chip dark">${esc(f.Stage||'New')}</span></div>
+      <div class="meta">${esc(f.Source||'source not set')} · ${esc(nm('team', f.Owner) || 'no owner')} · received ${fd(f['Date Received'] || l.createdTime)}</div>
+      ${f['Requirement Summary'] ? `<div style="font-size:12.5px;margin-top:8px">${esc(String(f['Requirement Summary']).slice(0,160))}</div>`:''}
+      <div class="stats"><div><b class="num">${inr(f['Estimated Value'])}</b><span>est. value</span></div><div><b class="num">${inr(f['Weighted Value'])}</b><span>weighted</span></div><div><b class="num">${f['Date Received'] ? dd(TODAY, pd(f['Date Received'])) + 'd' : '—'}</b><span>since received</span></div></div>
+      <div class="next"><span>${esc(f['Next Action'] || 'Next follow-up')}</span><span>${dueTxt(fu || f['Next Action Due'])}</span></div></div>` };
+  return head('Pipeline', 'Leads', false) + ownerChips + `
+  <div class="grid g4">
+    <div class="card tile"><span class="eyebrow">Open leads</span><div class="big num">${open.length}</div><div class="sub">${inr(sum(open,l=>F(l)['Estimated Value']))} on the table</div></div>
+    <div class="card tile"><div class="lab"><span class="eyebrow">Weighted</span>${info('Estimated Value × stage probability (Probability formula in Airtable).')}</div><div class="big num">${inr(sum(open,l=>F(l)['Weighted Value']))}</div><div class="sub">what the pipeline is likely worth</div></div>
+    <div class="card tile"><span class="eyebrow">Won</span><div class="big num">${won.length}</div><div class="sub">${inr(sum(won,l=>F(l)['Estimated Value']))}</div></div>
+    <div class="card tile"><div class="lab"><span class="eyebrow">Win rate</span>${info('Won ÷ (Won + Lost), all time.')}</div><div class="big num">${won.length+lost.length ? pct(won.length/(won.length+lost.length)) : '—'}</div><div class="sub">${lost.length} lost</div></div>
+  </div>
+  ${sec('Stage funnel', null, `<div class="card funnel">${OPEN_STAGES.map(s=>`<div class="row"><span style="font-size:12.5px">${s}</span><div class="track"><i style="width:${st[s].c/maxC*100}%"></i></div><span class="v num"><b>${st[s].c}</b> · ${inr(st[s].v)}</span></div>`).join('')}</div>`)}
+  ${sec('Open leads', open.length, open.length ? `<div class="cards">${open.sort((a,b)=>String(F(a)['Next Follow-up']||'9').localeCompare(String(F(b)['Next Follow-up']||'9'))).map(leadCard).join('')}</div>` : '<div class="card empty">No open leads.</div>')}
+  ${sec('Where leads come from', Object.keys(src).length, `<div class="card" style="padding:4px 6px"><div class="tablewrap"><table class="t"><thead><tr><th>Source</th><th class="r">Leads</th><th class="r">Est. value</th><th class="r">Won</th><th class="r">Won value</th><th class="r">Win rate</th></tr></thead><tbody>${Object.entries(src).sort((a,b)=>b[1].c-a[1].c).map(([s,x])=>`<tr><td>${esc(s)}</td><td class="r num">${x.c}</td><td class="r num">${inr(x.v)}</td><td class="r num">${x.won}</td><td class="r num">${inr(x.wv)}</td><td class="r num">${x.won+x.lost?pct(x.won/(x.won+x.lost)):'—'}</td></tr>`).join('')}</tbody></table></div></div>`)}
+  ${sec('Won', won.length, won.length?`<div class="cards">${won.map(leadCard).join('')}</div>`:'<div class="card empty">None yet.</div>', false)}
+  ${sec('Lost & nurture', lost.length + nurture.length, (lost.length+nurture.length)?`<div class="cards">${[...lost,...nurture].map(leadCard).join('')}</div>`:'<div class="card empty">None.</div>', false)}`;
+}
+
+/* ---------- PROJECTS ---------- */
+function projCard(p){
+  const f = F(p), as = D.T.assignments.filter(a => (F(a).Project||[]).includes(p.id));
+  const liveAs = as.filter(a => LIVE_ASSIGN.includes(F(a).Status));
+  const out = sum(as.filter(a => F(a).Status !== 'Dropped'), a => F(a)['Agreed Out Cost']);
+  const v = cv(p), gm = n(f['Est. Gross Margin']) || (v ? v - out : 0);
+  const td = pd(f['Target Delivery']), toGo = td ? dd(td, TODAY) : null;
+  return `<div class="card pc">
+    <div style="display:flex;justify-content:space-between;gap:8px"><div class="ttl">${esc(f['Project Name']||'Untitled')}</div><span class="chip">${esc(f.Priority||'')}</span></div>
+    <div class="meta">${esc(clientOf(p))} · ${esc(f['Engagement Type']||'')} · ${esc(nm('team', f['Project Owner'])||'no owner')}</div>
+    <div class="chips" style="margin-top:8px"><span class="chip dark">${esc(f.Status||'—')}</span>${healthChip(f.Health)}${liveAs.length?`<span class="chip">${liveAs.length} freelancer task${liveAs.length>1?'s':''} live</span>`:''}</div>
+    <div class="stats">
+      <div><b class="num ${toGo!=null&&toGo<0&&!DONE.includes(f.Status)?'neg':''}">${toGo==null?'—':toGo+'d'}</b><span>to delivery${td?` · ${fd(f['Target Delivery'])}`:''}</span></div>
+      <div><b class="num">${inr(v)}</b><span>${n(f['Contract Value'])?'contract value':'tentative'}</span></div>
+      <div><b class="num ${v && gm/v < CFG.marginTarget ? 'neg':''}">${v?pct(gm/v):'—'}</b><span>est. margin</span></div>
+      <div><b class="num">${inr(f.Invoiced)}</b><span>invoiced</span></div>
+      <div><b class="num">${inr(f.Received)}</b><span>received</span></div>
+      <div><b class="num">${inr(out)}</b><span>freelancer cost</span></div>
+    </div>
+    ${f.Blockers?`<div style="margin-top:10px;font-size:12.5px" class="neg">⛔ ${esc(f.Blockers)}</div>`:''}
+    <div class="next"><span>${esc(f['Next Action']||'No next action set')}</span><span>${f['Next Action Due']?dueTxt(f['Next Action Due']):''}</span></div>
+  </div>`;
+}
+function vProjects(){
+  const own = S.filt.projOwner || 'all';
+  const ps = D.T.projects.filter(p => own === 'all' || (F(p)['Project Owner']||[]).includes(own));
+  const live = ps.filter(p => ACTIVE.includes(F(p).Status)), req = ps.filter(p => F(p).Status === 'Proposal');
+  const done = ps.filter(p => DONE.includes(F(p).Status)), parked = ps.filter(p => PARKED.includes(F(p).Status));
+  const sortByDue = (a,b) => String(F(a)['Target Delivery']||'9').localeCompare(String(F(b)['Target Delivery']||'9'));
+  const ownerChips = `<div class="chips" style="margin:0 0 6px"><span class="chip btn ${own==='all'?'on':''}" data-f="projOwner" data-v="all">Everyone</span>${people().map(t=>`<span class="chip btn ${own===t.id?'on':''}" data-f="projOwner" data-v="${t.id}">${esc(F(t).Name)}</span>`).join('')}</div>`;
+  const statusCount = {}; live.forEach(p => statusCount[F(p).Status] = (statusCount[F(p).Status]||0)+1);
+  return head('Projects', 'Work', false) + ownerChips + `
+  <div class="grid g4">
+    <div class="card tile"><span class="eyebrow">Live</span><div class="big num">${live.length}</div><div class="sub">${inr(sum(live,cv))} contract value</div></div>
+    <div class="card tile"><span class="eyebrow">At risk / delayed</span><div class="big num ${live.filter(p=>['At risk','Delayed','Blocked'].includes(F(p).Health)).length?'neg':''}">${live.filter(p=>['At risk','Delayed','Blocked'].includes(F(p).Health)).length}</div><div class="sub">needs attention</div></div>
+    <div class="card tile"><div class="lab"><span class="eyebrow">Requests</span>${info('Projects with Status = Proposal. Anything added with ＋ Add → Project request lands here.')}</div><div class="big num">${req.length}</div><div class="sub">${inr(sum(req,cv))} asked for</div></div>
+    <div class="card tile"><span class="eyebrow">Delivered</span><div class="big num">${done.length}</div><div class="sub">${inr(sum(done,cv))}</div></div>
+  </div>
+  <div class="chips">${Object.entries(statusCount).map(([s,c])=>`<span class="chip">${esc(s)} · ${c}</span>`).join('')}</div>
+  ${sec('Live projects', live.length, live.length?`<div class="cards">${live.sort(sortByDue).map(projCard).join('')}</div>`:'<div class="card empty">No live projects.</div>')}
+  ${sec('Requests — not started', req.length, req.length?`<div class="cards">${req.map(projCard).join('')}</div>`:'<div class="card empty">No pending requests. Use ＋ Add → Project request.</div>')}
+  ${sec('Delivered & closed', done.length, done.length?`<div class="cards">${done.map(projCard).join('')}</div>`:'<div class="card empty">Nothing delivered yet.</div>', false)}
+  ${sec('On hold & cancelled', parked.length, parked.length?`<div class="cards">${parked.map(projCard).join('')}</div>`:'<div class="card empty">None.</div>', false)}`;
+}
+
+/* ---------- TIMELINES ---------- */
+function vTimelines(){
+  const start = new Date(TODAY); start.setDate(start.getDate() - ((start.getDay()+6)%7) - 21);
+  const WEEKS = 12, end = new Date(start); end.setDate(end.getDate() + WEEKS*7);
+  const span = dd(end, start), X = d => Math.max(0, Math.min(100, dd(d, start) / span * 100));
+  const ps = D.T.projects.filter(p => !PARKED.includes(F(p).Status) && !(DONE.includes(F(p).Status) && pd(F(p)['Target Delivery']) < start))
+    .sort((a,b)=>String(F(a)['Kickoff Date']||'9').localeCompare(String(F(b)['Kickoff Date']||'9')));
+  const bar = (a, b, cls, txt) => { if (!a && !b) return '<span class="muted" style="font-size:11px;position:absolute;top:9px;left:8px">no dates</span>';
+    const s = pd(a) || pd(b), e = pd(b) || pd(a); if (e < start || s > end) return '<span class="muted" style="font-size:11px;position:absolute;top:9px;left:8px">outside window</span>';
+    const l = X(s), w = Math.max(1.2, X(e) - l); return `<div class="gbar ${cls}" style="left:${l}%;width:${w}%" title="${esc(txt)} · ${fd(a)} → ${fd(b)}">${esc(txt)}</div>` };
+  const weeks = [...Array(WEEKS)].map((_,i) => { const d = new Date(start); d.setDate(d.getDate()+i*7); return d });
+  const tdx = X(TODAY);
+  const rows = ps.map(p => { const f = F(p);
+    const as = D.T.assignments.filter(a => (F(a).Project||[]).includes(p.id) && F(a).Status !== 'Dropped').sort((a,b)=>String(F(a)['Start Date']||F(a)['Due Date']||'').localeCompare(String(F(b)['Start Date']||F(b)['Due Date']||'')));
+    const hc = ({'On track':'good','At risk':'warn','Delayed':'bad','Blocked':'bad'})[f.Health] || '';
+    return `<div class="grow proj"><div class="gl" title="${esc(f['Project Name'])}">${esc(f['Project Name'])}<div class="muted" style="font-weight:500;font-size:11px">${esc(clientOf(p))} · ${esc(f.Status||'')}</div></div><div class="gt"><div class="gridlines">${weeks.map(()=>'<i></i>').join('')}</div>${bar(f['Kickoff Date'], f['Target Delivery'], hc, f['Project Name'])}</div></div>
+    ${as.map(a => { const g = F(a), doneA = ['Submitted','Approved','Payout Due','Paid'].includes(g.Status);
+      return `<div class="grow sub"><div class="gl" title="${esc(g.Assignment)}">${esc(nm('resources', g.Resource) || g.Assignment)} <span style="font-size:10.5px">· ${esc(g['Role on Project']||'')}</span></div><div class="gt"><div class="gridlines">${weeks.map(()=>'<i></i>').join('')}</div>${bar(g['Start Date'] || g['Brief Sent Date'], g['Due Date'], doneA?'done':(g['Due Date'] && pd(g['Due Date'])<TODAY?'bad':''), `${g.Status||''}`)}</div></div>` }).join('')}`;
+  }).join('');
+  const upcoming = [];
+  D.T.projects.forEach(p => { const f = F(p); if (ACTIVE.includes(f.Status) || f.Status==='Proposal') if (f['Target Delivery']) upcoming.push({ d: f['Target Delivery'], t: `Deliver · ${f['Project Name']}`, s: clientOf(p), k:'Project' }) });
+  D.T.assignments.forEach(a => { const g = F(a); if (WORKING_ASSIGN.includes(g.Status) && g['Due Date']) upcoming.push({ d: g['Due Date'], t: `${nm('resources', g.Resource)} hands in`, s: g.Assignment, k:'Freelancer' }) });
+  const soon = upcoming.filter(u => dd(pd(u.d), TODAY) <= 21).sort((a,b)=>a.d<b.d?-1:1);
+  return head('Timelines', 'Who delivers what, when', false) + `
+  <div class="gwrap"><div class="gantt">
+    <div class="grow ghead"><div class="gl eyebrow" style="font-size:10.5px">Project / freelancer</div><div class="gt">${weeks.map(w=>`<div class="wk">${fd(iso(w))}</div>`).join('')}</div></div>
+    <div style="position:relative">${rows || '<div class="empty" style="padding:16px">No projects with dates yet.</div>'}
+      <div style="position:absolute;top:0;bottom:0;left:230px;right:0;pointer-events:none"><div class="today" style="left:${tdx}%"><b>today</b></div></div></div>
+  </div></div>
+  <div class="muted" style="font-size:12px;margin-top:8px">Bars: project = kickoff → target delivery (green on track, amber at risk, red delayed/blocked). Grey rows = freelancer assignments, start → due; red if past due and not handed in.</div>
+  ${sec('Due in the next 3 weeks', soon.length, soon.length?`<div class="card" style="padding:4px 6px"><div class="tablewrap"><table class="t"><thead><tr><th>When</th><th>What</th><th>Detail</th></tr></thead><tbody>${soon.map(u=>`<tr><td style="white-space:nowrap">${dueTxt(u.d)}</td><td><span class="chip">${u.k}</span> <b>${esc(u.t)}</b></td><td class="muted">${esc(u.s)}</td></tr>`).join('')}</tbody></table></div></div>`:'<div class="card empty">Nothing due in the next 3 weeks.</div>')}`;
+}
+
+/* ---------- MONEY ---------- */
+function vMoney(){
+  const ps = D.T.projects.filter(p => !['Proposal','Cancelled'].includes(F(p).Status));
+  const inv = D.T.invoices, pays = D.T.payouts;
+  const contract = sum(ps, cv), invoiced = sum(inv, i => F(i).Total), received = sum(inv, i => F(i)['Amount Received']), recv = sum(inv, i => F(i).Balance);
+  const payDue = pays.filter(p => F(p).Status !== 'Paid' && !F(p)['Paid Date']);
+  const outCommitted = p => sum(D.T.assignments.filter(a => (F(a).Project||[]).includes(p.id) && F(a).Status !== 'Dropped'), a => F(a)['Agreed Out Cost']);
+  const gm = sum(ps, p => F(p)['Est. Gross Margin']);
+  const openInv = inv.filter(i => n(F(i).Balance) > 0).sort((a,b)=>String(F(a)['Due Date']).localeCompare(String(F(b)['Due Date'])));
+  const age = i => { const d = pd(F(i)['Due Date']); return d ? dd(TODAY, d) : null };
+  const buckets = { 'Not due': 0, '0–15d late': 0, '16–30d late': 0, '30d+ late': 0 };
+  openInv.forEach(i => { const a = age(i), b = n(F(i).Balance); if (a == null || a <= 0) buckets['Not due'] += b; else if (a <= 15) buckets['0–15d late'] += b; else if (a <= 30) buckets['16–30d late'] += b; else buckets['30d+ late'] += b });
+  const M = range('M'); const cashM = sum(inv.filter(i => n(F(i)['Amount Received'])>0 && inRange(F(i)['Received Date']||F(i)['Invoice Date'], M.a, M.b)), i => F(i)['Amount Received']);
+  return head('Money', 'Cash & margin', false) + `
+  <div class="grid g4">
+    <div class="card tile"><span class="eyebrow">Contract value</span><div class="big num">${inr(contract)}</div><div class="sub">${ps.length} confirmed projects</div></div>
+    <div class="card tile"><span class="eyebrow">Invoiced</span><div class="big num">${inr(invoiced)}</div><div class="sub">${contract?pct(invoiced/contract):'—'} of contract (incl. GST)</div></div>
+    <div class="card tile"><span class="eyebrow">Received</span><div class="big num">${inr(received)}</div><div class="sub">${inr(cashM)} this month · target ${inr(CFG.monthlyCashTarget)}</div><div class="bar"><i style="width:${Math.min(100,cashM/CFG.monthlyCashTarget*100)}%"></i></div></div>
+    <div class="card tile"><span class="eyebrow">Est. gross margin</span><div class="big num ${contract && gm/contract<CFG.marginTarget?'neg':''}">${contract?pct(gm/contract):'—'}</div><div class="sub">${inr(gm)} · target ${pct(CFG.marginTarget)}</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card tile"><div class="lab"><span class="eyebrow">To collect</span>${info('Balance on client invoices, aged by Due Date.')}</div><div class="big num">${inr(recv)}</div>
+      <div class="chips">${Object.entries(buckets).map(([k,v])=>`<span class="chip ${k==='Not due'?'':'bad'}">${k} · ${inr(v)}</span>`).join('')}</div></div>
+    <div class="card tile"><div class="lab"><span class="eyebrow">To pay freelancers</span>${info('Freelancer Payouts not marked Paid.')}</div><div class="big num">${inr(sum(payDue,p=>F(p)['Gross Amount']))}</div>
+      <div class="chips">${payDue.map(p=>`<span class="chip ${pd(F(p)['Due Date'])<TODAY?'bad':''}">${esc(nm('resources',F(p).Resource))} · ${inr(F(p)['Gross Amount'])} · ${fd(F(p)['Due Date'])}</span>`).join('') || '<span class="muted">All paid</span>'}</div></div>
+  </div>
+  ${sec('Open invoices', openInv.length, openInv.length?`<div class="card" style="padding:4px 6px"><div class="tablewrap"><table class="t"><thead><tr><th>Invoice</th><th>Project</th><th>Milestone</th><th class="r">Total</th><th class="r">Balance</th><th>Due</th><th>Owner</th></tr></thead><tbody>${openInv.map(i=>{const f=F(i);return `<tr><td><b>${esc(f['Invoice No.'])}</b><div class="muted" style="font-size:11.5px">${esc(f.Status||'')}</div></td><td>${esc(nm('projects',f.Project))}</td><td>${esc(f.Milestone||'')}</td><td class="r num">${inr(f.Total)}</td><td class="r num"><b>${inr(f.Balance)}</b></td><td style="white-space:nowrap">${dueTxt(f['Due Date'])}</td><td>${esc(nm('team',f.Owner))}</td></tr>`}).join('')}</tbody></table></div></div>`:'<div class="card empty">Nothing outstanding.</div>')}
+  ${sec('Project P&L', ps.length, `<div class="card" style="padding:4px 6px"><div class="tablewrap"><table class="t"><thead><tr><th>Project</th><th class="r">Contract</th><th class="r">Freelancer cost</th><th class="r">Est. margin</th><th class="r">Margin %</th><th class="r">Invoiced</th><th class="r">Received</th></tr></thead><tbody>${ps.map(p=>{const f=F(p),v=cv(p),o=outCommitted(p),g=n(f['Est. Gross Margin'])||v-o;return `<tr><td><b>${esc(f['Project Name'])}</b><div class="muted" style="font-size:11.5px">${esc(clientOf(p))} · ${esc(f.Status||'')}</div></td><td class="r num">${inr(v)}</td><td class="r num">${inr(o)}</td><td class="r num">${inr(g)}</td><td class="r num ${v&&g/v<CFG.marginTarget?'neg':'pos'}">${v?pct(g/v):'—'}</td><td class="r num">${inr(f.Invoiced)}</td><td class="r num">${inr(f.Received)}</td></tr>`}).join('')}
+    <tr><td><b>Total</b></td><td class="r num"><b>${inr(contract)}</b></td><td class="r num"><b>${inr(sum(ps,outCommitted))}</b></td><td class="r num"><b>${inr(gm)}</b></td><td class="r num"><b>${contract?pct(gm/contract):'—'}</b></td><td class="r num"><b>${inr(sum(ps,p=>F(p).Invoiced))}</b></td><td class="r num"><b>${inr(sum(ps,p=>F(p).Received))}</b></td></tr></tbody></table></div></div>
+    <div class="muted" style="font-size:12px;margin-top:6px">Freelancer cost = Agreed Out Cost on the project's resource assignments. Est. margin comes from Airtable's Est. Gross Margin formula where it's filled.</div>`)}`;
+}
+
+/* ---------- BENCH ---------- */
+function vBench(){
+  const fa = S.filt.avail || 'all', fc = S.filt.cat || 'all';
+  const capCat = id => F(D.by.capabilities[id]||{}).Category;
+  const rs = D.T.resources.filter(r => (fa==='all' || F(r).Availability===fa) && (fc==='all' || (F(r)['Primary Capability']||[]).some(id=>capCat(id)===fc)));
+  const cats = {}; D.T.resources.forEach(r => (F(r)['Primary Capability']||[]).forEach(id => { const c = capCat(id) || 'Other'; cats[c] = (cats[c]||0)+1 }));
+  const allCats = [...new Set(D.T.capabilities.map(c => F(c).Category).filter(Boolean))];
+  const missingCats = allCats.filter(c => !cats[c]);
+  const av = {}; D.T.resources.forEach(r => { const a = F(r).Availability || 'Not set'; av[a] = (av[a]||0)+1 });
+  const card = r => { const f = F(r);
+    const as = D.T.assignments.filter(a => (F(a).Resource||[]).includes(r.id));
+    const live = as.filter(a => WORKING_ASSIGN.includes(F(a).Status));
+    const paid = sum(as.filter(a=>F(a).Status!=='Dropped'), a=>F(a)['Agreed Out Cost']);
+    return `<div class="card pc"><div style="display:flex;justify-content:space-between;gap:8px"><div class="ttl">${esc(f.Name)}</div>${availChip(f.Availability)}</div>
+      <div class="meta">${esc(f.Type||'')} · ${esc(nm('bands',f.Band)||'no band')} · ${esc(f.City||'')}${f['Work Mode']?` · ${esc(f['Work Mode'])}`:''}</div>
+      <div class="chips"><span class="chip dark">${esc(nm('capabilities',f['Primary Capability'])||'capability not set')}</span>${(f['Secondary Capabilities']||[]).map(id=>`<span class="chip">${esc(nm('capabilities',[id]))}</span>`).join('')}<span class="chip ${f['Resource Status']==='Do not use'?'bad':f['Resource Status']==='Preferred'?'good':''}">${esc(f['Resource Status']||'')}</span></div>
+      <div class="stats"><div><b class="num">${f['Own Rate']?inr(f['Own Rate']):'—'}</b><span>${esc(f['Own Pricing Unit']||'rate')}</span></div><div><b class="num">${live.length}</b><span>live tasks</span></div><div><b class="num">${inr(paid)}</b><span>work given</span></div></div>
+      ${live.length?`<div class="next" style="display:block">${live.map(a=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:2px 0"><span>${esc(nm('projects',F(a).Project))} · ${esc(F(a)['Role on Project']||'')}</span><span>${dueTxt(F(a)['Due Date'])}</span></div>`).join('')}</div>`:''}
+      ${f.Portfolio?`<div style="margin-top:8px;font-size:12.5px"><a href="${esc(f.Portfolio)}" target="_blank" rel="noopener">Portfolio ↗</a></div>`:''}
+    </div>` };
+  return head('Bench', 'Resources & freelancers', false) + `
+  <div class="grid g4">${['Available','Partially available','Booked','Unavailable'].map(a=>`<div class="card tile"><span class="eyebrow">${a}</span><div class="big num">${av[a]||0}</div></div>`).join('')}</div>
+  <div class="card tile" style="margin-top:12px"><div class="lab"><span class="eyebrow">Coverage by capability</span>${info('How many resources have each capability category as their primary skill. Grey = nobody on the bench yet.')}</div>
+    <div class="chips">${Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,k])=>`<span class="chip">${esc(c)} · ${k}</span>`).join('')}${missingCats.map(c=>`<span class="chip warn">${esc(c)} · 0</span>`).join('')}</div></div>
+  <div class="chips" style="margin-top:14px"><span class="chip btn ${fa==='all'?'on':''}" data-f="avail" data-v="all">All</span>${OPTS.avail.map(a=>`<span class="chip btn ${fa===a?'on':''}" data-f="avail" data-v="${a}">${a}</span>`).join('')}</div>
+  <div class="chips"><span class="chip btn ${fc==='all'?'on':''}" data-f="cat" data-v="all">All skills</span>${allCats.map(c=>`<span class="chip btn ${fc===c?'on':''}" data-f="cat" data-v="${esc(c)}">${esc(c)}</span>`).join('')}</div>
+  ${sec('Resources', rs.length, rs.length?`<div class="cards">${rs.map(card).join('')}</div>`:'<div class="card empty">Nobody matches.</div>')}`;
+}
+
+/* ============================ RENDER ============================ */
+function render(){
+  if (!D) return;
+  $('#nav').innerHTML = TABS.map(([k,l]) => `<button data-tab="${k}" class="${S.tab===k?'on':''}">${l}</button>`).join('');
+  const v = { pulse: vPulse, pipeline: vPipeline, projects: vProjects, timelines: vTimelines, money: vMoney, bench: vBench }[S.tab];
+  $('#view').innerHTML = v() + `<footer>🐈‍⬛ Dost&amp; Co · the wire${S.demo?' · demo data':''}</footer>`;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab]'); if (t){ S.tab = t.dataset.tab; store.set('wire_tab', S.tab); render(); window.scrollTo(0,0); return }
+  const p = e.target.closest('[data-period]'); if (p){ S.period = p.dataset.period; render(); return }
+  const f = e.target.closest('[data-f]'); if (f){ S.filt[f.dataset.f] = f.dataset.v; render(); return }
+  const x = e.target.closest('[data-exp]'); if (x){ const r = document.getElementById(x.dataset.exp); if (r){ r.hidden = !r.hidden; x.firstElementChild.innerHTML = x.firstElementChild.innerHTML.replace(/^[▸▾]/, r.hidden ? '▸' : '▾') } return }
+  const i = e.target.closest('.i'); const tip = $('#tip');
+  if (i){ e.preventDefault(); e.stopPropagation(); const b = i.getBoundingClientRect(); tip.textContent = i.dataset.tip; tip.style.display = 'block';
+    tip.style.left = Math.min(window.innerWidth - 290, Math.max(8, b.left - 10)) + 'px'; tip.style.top = (b.bottom + 6) + 'px'; return }
+  tip.style.display = 'none';
+});
+$('#refresh').onclick = () => load(true);
+
+/* ============================ ADD / FORMS ============================ */
+const capOpts = () => D.T.capabilities.map(c => ({ v: c.id, l: F(c).Capability, g: F(c).Category })).sort((a,b)=>(a.g||'').localeCompare(b.g||'') || a.l.localeCompare(b.l));
+const teamOpts = () => people().map(t => ({ v: t.id, l: F(t).Name }));
+const bandOpts = () => D.T.bands.map(b => ({ v: b.id, l: `${F(b).Band}${F(b)['Experience Range']?` · ${F(b)['Experience Range']}`:''}` }));
+const clientOpts = () => D.T.clients.map(c => ({ v: c.id, l: F(c)['Client Name'] })).sort((a,b)=>a.l.localeCompare(b.l));
+const projOpts = (filter) => D.T.projects.filter(filter || (() => true)).map(p => ({ v: p.id, l: `${F(p)['Project Name']} · ${clientOf(p)}` }));
+const S2 = a => a.map(x => ({ v: x, l: x }));
+
+const FORMS = {
+  lead: { em:'🎯', title:'New lead', sub:'Someone who might hire us. Only the company is required — add what you know.', fields: () => [
+    { k:'Company', l:'Company / brand', req:1, ph:'e.g. Lumen Skincare' },
+    { row:[{ k:'Contact Name', l:'Contact person' }, { k:'Designation', l:'Their role' }] },
+    { row:[{ k:'Phone', l:'Phone', t:'tel' }, { k:'Email', l:'Email', t:'email' }] },
+    { row:[{ k:'Source', l:'How did it come in?', t:'select', o:S2(OPTS.source) }, { k:'Referred By', l:'Referred by' }] },
+    { k:'Services Interested', l:'What do they want?', t:'multi', o:capOpts() },
+    { k:'Requirement Summary', l:'The ask, in a few lines', t:'textarea', voice:1, ph:'Tap 🎙 and just say it' },
+    { row:[{ k:'Budget Band', l:'Budget', t:'select', o:S2(OPTS.budget) }, { k:'Estimated Value', l:'Est. value (₹)', t:'number' }] },
+    { row:[{ k:'Owner', l:'Who owns it?', t:'select', o:teamOpts(), link:1, def:'me' }, { k:'Next Follow-up', l:'Follow up on', t:'date', def: iso(new Date(TODAY.getTime()+2*864e5)) }] },
+  ], fixed: () => ({ Stage:'New', 'Date Received': iso(TODAY) }),
+    finish: (f, me) => { f['Lead Name'] = f.Company + (f['Services Interested']?.length ? ` – ${nm('capabilities', f['Services Interested'].slice(0,2))}` : ''); f['Requirement Summary'] = tag(f['Requirement Summary'], me) } },
+  resource: { em:'🧑‍🎨', title:'New resource', sub:'A freelancer, studio or vendor we can call on.', fields: () => [
+    { k:'Name', l:'Name', req:1 },
+    { row:[{ k:'Type', l:'Type', t:'select', o:S2(OPTS.resType), def:'Freelancer' }, { k:'Band', l:'Band', t:'select', o:bandOpts(), link:1 }] },
+    { k:'Primary Capability', l:'Main skill', t:'select', o:capOpts(), link:1 },
+    { k:'Secondary Capabilities', l:'Also does', t:'multi', o:capOpts() },
+    { row:[{ k:'Own Rate', l:'Their rate (₹)', t:'number' }, { k:'Own Pricing Unit', l:'Per', t:'select', o:S2(OPTS.unit) }] },
+    { row:[{ k:'Phone', l:'Phone', t:'tel' }, { k:'Email', l:'Email', t:'email' }] },
+    { row:[{ k:'City', l:'City', def:'Mumbai' }, { k:'Work Mode', l:'Works', t:'select', o:S2(OPTS.mode) }] },
+    { row:[{ k:'Availability', l:'Availability', t:'select', o:S2(OPTS.avail), def:'Available' }, { k:'Available From', l:'Free from', t:'date' }] },
+    { k:'Portfolio', l:'Portfolio link', t:'url' },
+    { k:'Tools', l:'Tools', t:'multi', o:S2(OPTS.tools) },
+    { k:'Languages', l:'Languages', t:'multi', o:S2(OPTS.langs) },
+    { k:'Internal Notes', l:'Notes', t:'textarea', voice:1, ph:'How we found them, what they’re great at…' },
+  ], fixed: () => ({ 'Resource Status':'Trial' }), finish: (f, me) => { f['Internal Notes'] = tag(f['Internal Notes'], me) } },
+  project: { em:'📁', title:'New project', sub:'Confirmed work we’re starting.', fields: () => [
+    { k:'Project Name', l:'Project name', req:1, ph:'e.g. Lumen Launch Campaign' },
+    { k:'Client', l:'Client', t:'select', o:[...clientOpts(), { v:'__new', l:'＋ New client…' }], link:1 },
+    { k:'__newClient', l:'New client name', show: v => v.Client === '__new' },
+    { row:[{ k:'Engagement Type', l:'Type', t:'select', o:S2(OPTS.engage), def:'One-time' }, { k:'Priority', l:'Priority', t:'select', o:S2(OPTS.priority), def:'P2' }] },
+    { k:'Requirements / Brief', l:'Brief', t:'textarea', voice:1 },
+    { k:'Capabilities Involved', l:'What we’re doing', t:'multi', o:capOpts() },
+    { row:[{ k:'Kickoff Date', l:'Kickoff', t:'date', def: iso(TODAY) }, { k:'Target Delivery', l:'Target delivery', t:'date' }] },
+    { row:[{ k:'Tentative Cost', l:'Value (₹, ex-GST)', t:'number' }, { k:'Status', l:'Status', t:'select', o:S2(['Confirmed','Kickoff','In Progress']), def:'Confirmed' }] },
+    { row:[{ k:'Project Owner', l:'Owner', t:'select', o:teamOpts(), link:1, def:'me' }, { k:'Creative Lead', l:'Creative lead', t:'select', o:teamOpts(), link:1 }] },
+    { k:'Drive Folder', l:'Drive folder link', t:'url' },
+    { row:[{ k:'Next Action', l:'Next step' }, { k:'Next Action Due', l:'By', t:'date' }] },
+  ], fixed: () => ({ Health:'On track' }), finish: (f, me) => { f['Requirements / Brief'] = tag(f['Requirements / Brief'], me) } },
+  request: { em:'📝', title:'Project request', sub:'A client asked for something — log it before it’s quoted or confirmed.', fields: () => [
+    { k:'Project Name', l:'What’s the ask?', req:1, ph:'e.g. Diwali packaging for 3 SKUs' },
+    { k:'__kind', l:'Kind', t:'select', o:S2(['New project','More work on a live project','Pitch / spec']), def:'New project' },
+    { k:'__parent', l:'Which live project?', t:'select', o:projOpts(p => ACTIVE.includes(F(p).Status)), show: v => v.__kind === 'More work on a live project' },
+    { k:'Client', l:'Client', t:'select', o:[...clientOpts(), { v:'__new', l:'＋ New client…' }], link:1 },
+    { k:'__newClient', l:'New client name', show: v => v.Client === '__new' },
+    { k:'Requirements / Brief', l:'What did they say?', t:'textarea', voice:1, ph:'Tap 🎙 and dictate the request' },
+    { k:'Capabilities Involved', l:'Skills needed', t:'multi', o:capOpts() },
+    { row:[{ k:'Tentative Cost', l:'Rough budget (₹)', t:'number' }, { k:'Target Delivery', l:'Needed by', t:'date' }] },
+    { k:'Project Owner', l:'Who’ll own it?', t:'select', o:teamOpts(), link:1, def:'me' },
+  ], fixed: () => ({ Status:'Proposal' }),
+    finish: (f, me, raw) => {
+      f['Engagement Type'] = ({ 'More work on a live project':'Change request', 'Pitch / spec':'Pitch/Spec' })[raw.__kind] || 'One-time';
+      const parent = raw.__parent && D.by.projects[raw.__parent];
+      if (parent){ f['Requirements / Brief'] = `Change request on: ${F(parent)['Project Name']}\n\n${f['Requirements / Brief']||''}`; if (!f.Client && F(parent).Client) f.Client = F(parent).Client }
+      f['Requirements / Brief'] = tag(f['Requirements / Brief'], me, 'Requested via Wire');
+    } },
+  update_project: { em:'⏱️', title:'Update a project', sub:'Move a status, shift a date, flag a blocker.', fields: () => [
+    { k:'__rec', l:'Project', t:'select', req:1, o:projOpts(p => !['Closed','Cancelled'].includes(F(p).Status)) },
+    { row:[{ k:'Status', l:'Status', t:'select', o:S2(OPTS.status) }, { k:'Health', l:'Health', t:'select', o:S2(OPTS.health) }] },
+    { row:[{ k:'Kickoff Date', l:'Kickoff', t:'date' }, { k:'Target Delivery', l:'Target delivery', t:'date' }] },
+    { row:[{ k:'Next Action', l:'Next step' }, { k:'Next Action Due', l:'By', t:'date' }] },
+    { k:'Blockers', l:'Blockers', t:'textarea', voice:1 },
+    { k:'_comment', l:'Note for the status log', t:'textarea', voice:1, ph:'Optional' },
+  ], prefill: id => { const f = F(D.by.projects[id]||{}); return { Status:f.Status, Health:f.Health, 'Kickoff Date':f['Kickoff Date'], 'Target Delivery':f['Target Delivery'], 'Next Action':f['Next Action'], 'Next Action Due':f['Next Action Due'], Blockers:f.Blockers } } },
+};
+function tag(text, me, verb='Added via Wire'){ const who = me ? nm('team',[me]) : ''; return `${(text||'').trim()}${text?'\n\n':''}— ${verb}${who?` by ${who}`:''} on ${fd(iso(TODAY))}`.trim() }
+
+let FORM = null, rec = null;
+function openSheet(html){ $('#sheet').innerHTML = `<div class="grab"></div>` + html; $('#sheet').classList.add('on'); $('#scrim').classList.add('on'); $('#sheet').scrollTop = 0 }
+function closeSheet(){ $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on'); stopRec() }
+$('#scrim').onclick = closeSheet;
+$('#fab').onclick = () => { if (!D) return; openSheet(`<h2>Add to the Wire</h2><div class="sub">Everything goes straight into the Dost&amp; Co Airtable.${S.demo?' <b>Demo mode:</b> nothing is saved.':''}</div>
+  <div class="menu">${Object.entries(FORMS).map(([k,f])=>`<button data-form="${k}"><span class="em">${f.em}</span><span><b>${f.title}</b><span>${f.sub}</span></span></button>`).join('')}</div>
+  <div class="actions" style="margin-top:12px"><button class="ghost" data-close style="flex:1">Close</button></div>`) };
+
+function meSel(){ const me = store.get('wire_me') || ''; return `<div class="me">You are <select id="meSel"><option value="">— pick your name —</option>${teamOpts().map(o=>`<option value="${o.v}" ${o.v===me?'selected':''}>${esc(o.l)}</option>`).join('')}</select></div>` }
+function fieldHTML(x, vals){
+  if (x.row) return `<div class="two">${x.row.map(y => fieldHTML(y, vals)).join('')}</div>`;
+  const id = 'f_' + x.k.replace(/[^a-z0-9]/gi,'_'), v = vals[x.k] ?? '';
+  const lab = `<label for="${id}">${esc(x.l)}${x.req?' <span class="req">*</span>':''}</label>`;
+  let inp;
+  if (x.t === 'select') inp = `<select id="${id}" data-k="${esc(x.k)}"><option value="">—</option>${x.o.map(o=>`<option value="${esc(o.v)}" ${String(v)===String(o.v)?'selected':''}>${esc(o.l)}</option>`).join('')}</select>`;
+  else if (x.t === 'multi') { let lastG = null; const sel = new Set(vals[x.k] || []);
+    inp = `<div class="pick" data-k="${esc(x.k)}" data-multi="1">${x.o.map(o => { const g = o.g && o.g !== lastG ? `<div class="cat">${esc(o.g)}</div>` : ''; lastG = o.g; return `${g}<span class="chip btn ${sel.has(o.v)?'on':''}" data-pick="${esc(o.v)}">${esc(o.l)}</span>` }).join('')}</div>` }
+  else if (x.t === 'textarea') inp = `<textarea id="${id}" data-k="${esc(x.k)}" placeholder="${esc(x.ph||'')}">${esc(v)}</textarea>${x.voice && SR ? `<button type="button" class="mic" data-mic="${id}">🎙 Speak</button>` : ''}`;
+  else inp = `<input id="${id}" data-k="${esc(x.k)}" type="${x.t||'text'}" ${x.t==='number'?'inputmode="numeric"':''} value="${esc(v)}" placeholder="${esc(x.ph||'')}">`;
+  return `<div class="fld" ${x.show?`data-show="${esc(x.k)}"`:''}>${lab}${inp}</div>`;
+}
+function flat(fields){ return fields.flatMap(x => x.row ? x.row : [x]) }
+function openForm(key, vals){
+  FORM = { key, def: FORMS[key], fields: FORMS[key].fields() };
+  const me = store.get('wire_me') || '';
+  vals = vals || {};
+  flat(FORM.fields).forEach(x => { if (vals[x.k] === undefined && x.def) vals[x.k] = x.def === 'me' ? me : x.def });
+  openSheet(`<h2>${FORM.def.em} ${FORM.def.title}</h2><div class="sub">${FORM.def.sub}</div>${meSel()}
+    <form class="f" id="theForm" novalidate>${FORM.fields.map(x => fieldHTML(x, vals)).join('')}
+    <div class="actions"><button type="button" class="ghost" data-back>Back</button><button type="submit" class="primary" id="saveBtn">Save to Airtable</button></div></form>`);
+  applyShow();
+}
+function readForm(){
+  const v = {};
+  $('#theForm').querySelectorAll('[data-k]').forEach(el => {
+    const k = el.dataset.k;
+    if (el.dataset.multi) v[k] = [...el.querySelectorAll('.chip.on')].map(c => c.dataset.pick);
+    else v[k] = el.value.trim();
+  });
+  return v;
+}
+function applyShow(){
+  if (!FORM) return; const v = readForm();
+  flat(FORM.fields).filter(x => x.show).forEach(x => { const el = $(`[data-show="${CSS.escape(x.k)}"]`); if (el) el.style.display = x.show(v) ? '' : 'none' });
+}
+$('#sheet').addEventListener('click', e => {
+  const fm = e.target.closest('[data-form]'); if (fm){ openForm(fm.dataset.form); return }
+  if (e.target.closest('[data-close]')){ closeSheet(); return }
+  if (e.target.closest('[data-back]')){ $('#fab').click(); return }
+  const pk = e.target.closest('[data-pick]'); if (pk){ pk.classList.toggle('on'); return }
+  const mic = e.target.closest('[data-mic]'); if (mic){ toggleRec(mic, document.getElementById(mic.dataset.mic)); return }
+});
+$('#sheet').addEventListener('change', e => {
+  if (e.target.id === 'meSel'){ store.set('wire_me', e.target.value); return }
+  if (FORM && FORM.key === 'update_project' && e.target.dataset.k === '__rec'){ const id = e.target.value; const pre = FORM.def.prefill(id); pre.__rec = id; rec = { id, old: pre }; openForm('update_project', { ...pre }); return }
+  applyShow();
+});
+$('#sheet').addEventListener('submit', async e => {
+  e.preventDefault(); if (!FORM) return;
+  const raw = readForm(), me = store.get('wire_me') || '', def = FORM.def, key = FORM.key;
+  const missing = flat(FORM.fields).filter(x => x.req && !(Array.isArray(raw[x.k]) ? raw[x.k].length : raw[x.k]));
+  if (missing.length){ toast(`Fill in: ${missing.map(x=>x.l).join(', ')}`); return }
+  const visible = new Set(flat(FORM.fields).filter(x => !x.show || x.show(raw)).map(x => x.k));
+  const fields = {}; let newClientName = null, recordId = null;
+  for (const x of flat(FORM.fields)){
+    const v = raw[x.k]; if (!visible.has(x.k) || x.k.startsWith('__') || x.k.startsWith('_')) continue;
+    if (v === '' || v == null || (Array.isArray(v) && !v.length)) continue;
+    if (x.k === 'Client' && v === '__new'){ newClientName = raw.__newClient; continue }
+    if (x.t === 'number') fields[x.k] = Number(String(v).replace(/[^\d.]/g,'')) || undefined;
+    else if (x.link) fields[x.k] = [v];
+    else fields[x.k] = v;
+  }
+  if (key === 'update_project'){
+    recordId = raw.__rec; const old = FORMS.update_project.prefill(recordId);
+    for (const k in fields) if (String(old[k] ?? '') === String(fields[k])) delete fields[k];
+    if (old.Status && fields.Status) fields._oldStatus = old.Status;
+    if (raw._comment) fields._comment = raw._comment;
+    if (!Object.keys(fields).filter(k=>!k.startsWith('_')).length){ toast('Nothing changed'); return }
+  } else {
+    Object.assign(fields, def.fixed ? def.fixed() : {});
+    if (def.finish) def.finish(fields, me, raw);
+  }
+  if ((key === 'project' || key === 'request') && raw.Client === '__new' && !newClientName){ toast('Type the new client’s name'); return }
+  const btn = $('#saveBtn'); btn.disabled = true; btn.textContent = 'Saving…';
+  try{
+    if (S.demo){ demoSave(key, fields, recordId, newClientName) }
+    else {
+      const r = await fetch('api/add', { method:'POST', headers:{ 'Content-Type':'application/json', 'x-team-key': store.get('wire_key') || '' }, body: JSON.stringify({ type:key, fields, recordId, newClientName, addedBy: me ? nm('team',[me]) : '' }) });
+      const body = await r.json().catch(()=>({}));
+      if (r.status === 401){ showGate(); throw new Error('Passcode needed') }
+      if (!r.ok) throw new Error(body.error || ('Error ' + r.status));
+    }
+    closeSheet(); toast(`${def.title.replace(/^New /,'')} saved ✓${S.demo?' (demo — not written to Airtable)':''}`);
+    if (!S.demo) await load(); else render();
+  }catch(err){ btn.disabled = false; btn.textContent = 'Save to Airtable'; toast(err.message) }
+});
+function demoSave(key, fields, recordId, newClientName){
+  const id = 'recDEMO' + Math.random().toString(36).slice(2,12);
+  const clean = {}; for (const k in fields) if (!k.startsWith('_')) clean[k] = fields[k];
+  if (newClientName){ const cid = id + 'c'; D.T.clients.push({ id: cid, fields: { 'Client Name': newClientName } }); clean.Client = [cid] }
+  const tbl = { lead:'leads', resource:'resources', project:'projects', request:'projects', update_project:'projects' }[key];
+  if (key === 'update_project') Object.assign(D.by.projects[recordId].fields, clean);
+  else D.T[tbl].push({ id, createdTime: new Date().toISOString(), fields: clean });
+  build(D.raw);
+}
+function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(()=>t.classList.remove('on'), 3200) }
+
+/* ---------- voice dictation (browser speech-to-text) ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recog = null, recBtn = null;
+function stopRec(){ if (recog){ try{ recog.stop() }catch(e){} } recog = null; if (recBtn){ recBtn.classList.remove('rec'); recBtn.textContent = '🎙 Speak' } recBtn = null }
+function toggleRec(btn, ta){
+  if (recog){ const same = recBtn === btn; stopRec(); if (same) return }
+  recog = new SR(); recog.lang = 'en-IN'; recog.interimResults = true; recog.continuous = true;
+  const base = ta.value ? ta.value.trim() + ' ' : '';
+  recog.onresult = ev => { let s = ''; for (let i = 0; i < ev.results.length; i++) s += ev.results[i][0].transcript; ta.value = base + s };
+  recog.onend = () => stopRec(); recog.onerror = ev => { toast('Mic: ' + ev.error); stopRec() };
+  recBtn = btn; btn.classList.add('rec'); btn.textContent = '■ Stop'; recog.start();
+}
+
+/* ---------- passcode gate ---------- */
+function showGate(){ $('#gate').classList.add('on'); setTimeout(()=>$('#passIn').focus(), 50) }
+$('#passGo').onclick = () => { store.set('wire_key', $('#passIn').value.trim()); $('#gate').classList.remove('on'); load(true) };
+$('#passIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('#passGo').click() });
+
+S.tab = store.get('wire_tab') || 'pulse';
+if (!TABS.some(t => t[0] === S.tab)) S.tab = 'pulse';
+load();
+</script>
+</body>
+</html>
