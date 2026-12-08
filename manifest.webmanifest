@@ -3,7 +3,7 @@
   "short_name": "Dost& Wire",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f5f4ef",
-  "theme_color": "#141414",
+  "background_color": "#ECECE8",
+  "theme_color": "#ECECE8",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }
