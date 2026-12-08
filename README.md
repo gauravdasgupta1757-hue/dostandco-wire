@@ -1,74 +1,64 @@
 # The Wire · Dost& Co
 
-A Wire-style dashboard and a phone-friendly "＋ Add" app on top of the **Dost& Co CRM** Airtable base.
+The Dost& Co dashboard and a phone-friendly "add anything" app, running on top of the **Dost& Co CRM** Airtable base. It's live at https://dostandco-wire.vercel.app.
 
-- **Pulse:** north-star (business booked this quarter vs target), live work, margin, receivables, pipeline, payouts, W/M/Q flow tiles, pending follow-ups by person, and a "needs info" list
-- **Pipeline:** stage funnel, open leads with follow-up dates, source table and win rate
-- **Projects:** live projects, requests that haven't started, and delivered or parked work
-- **Timelines:** a Gantt of projects and freelancer assignments, with a list of what's due in the next 3 weeks
-- **Money:** contract, invoiced and received amounts, receivables ageing, freelancer payouts and project P&L
-- **Bench:** freelancers and vendors by availability and skill, with what each one is working on
-- **＋ Add:** new lead, new resource, new project, project request, and update a project (status, health, dates, next step, blockers). Text boxes have a 🎙 Speak button for dictation in Chrome on Android and desktop, and in Safari.
+## What's in it
 
-## How it works
+- **Pulse**: the quarter's north-star figure (work booked against target), headline figures, W/M/Q trends, follow-ups by person, and a list of records with missing info.
+- **Leads**: each lead card has a progress bar and a black **→ Next step** button that moves it one stage with one tap. It also logs the contact and sets a follow-up 3 days out. The **⋯** button opens the lead so you can jump to any stage, add a note, set a follow-up, mark it lost (with a reason) or mark it **won**. Marking a lead won creates the client and the project, all linked to the lead. A **Board** view shows every stage as a column.
+- **Projects**, **Timelines**, **Money** and **Bench**, as before.
+- **＋**: new lead, project request, new project, new resource, or update a project.
+  - **Tap and say it all.** Speak naturally and the form fills itself: company, contact, phone, email, services, budget, dates and notes.
+  - Every long text box also has its own 🎙 button.
+  - **Budget toggle:** One-time (a tentative budget) or Retainer (amount per month × number of months).
+  - Essentials come first. Everything else sits under "More details".
+
+### How a lead moves
 
 ```
-phone / laptop ──► index.html (static) ──► /api/data  ─┐
-                                       └─► /api/add   ─┴─► Airtable REST API (token stays on the server)
+New → Contacted → Call booked → Call done → Brief in → Proposal WIP → Proposal sent → Negotiating → Won ─▶ client + project
+                                                                                              ↘ Lost (with reason) / Nurture
 ```
 
-The Airtable token lives only in the server's environment variables. Your team sees a passcode screen once per device.
+Every stage change is written to the **Status Log** table with who changed it, when, and any note.
 
-If `/api` can't be reached (for example on the Claude preview link), the page falls back to `snapshot.js`, a copy of the base from 6 Dec 2026. A "demo data" label appears in the header, and anything you add in demo mode is not saved.
+## Sign-in
 
-## Deploy (about 10 minutes, free)
+People sign in with **Google**, or with **email + team password**. Only emails listed in the Airtable **Team** table (with Active ticked) can get in. To give someone access, add their email to their row in Team.
 
-1. **Airtable token:** go to airtable.com/create/tokens → *Create token*.
-   - Scopes: `data.records:read` and `data.records:write`
-   - Access: only the **Dost& Co CRM** base
-   - Create it while logged in as gaurav@dostandco.in, because that account owns the base.
-2. **GitHub:** create an empty private repo, for example `dostandco-wire`, and push this folder:
-   ```bash
-   git init && git add . && git commit -m "The Wire"
-   git branch -M main
-   git remote add origin https://github.com/<you>/dostandco-wire.git
-   git push -u origin main
-   ```
-3. **Vercel:** go to vercel.com → *Add New → Project* → import the repo. The framework preset is **Other**, and there's no build command.
-   Under *Environment Variables*, add:
-   - `AIRTABLE_TOKEN` is the token from step 1
-   - `AIRTABLE_BASE_ID` is `appqIDspj2zqzYwYI`
-   - `TEAM_PASSCODE` is whatever your team will type once
-   Then click **Deploy**.
-4. **On phones:** open the Vercel URL → enter the passcode → pick "You are…" in the ＋ Add sheet → *Share → Add to Home Screen*. It then opens full-screen like an app.
-
-Every `git push` redeploys the app automatically. You can also point a domain such as `wire.dostandco.in` at it from Vercel → *Domains*.
-
-## Tuning
-
-At the top of the `<script>` in `index.html`:
-
-```js
-const CFG = { quarterTarget: 1500000, monthlyCashTarget: 500000, marginTarget: 0.5 };
-```
-
-## What writes where
-
-| Form | Table | Defaults it sets |
+| Vercel environment variable | Required | What it does |
 |---|---|---|
-| New lead | Leads | Stage = New, Date Received = today, Lead Name = Company – service |
-| New resource | Resources | Resource Status = Trial |
-| New project | Projects (+ Clients if new) | Health = On track |
-| Project request | Projects (+ Clients if new) | Status = Proposal; Engagement Type from "Kind" |
-| Update a project | Projects (+ Status Log if status changed) | only changed fields are sent |
+| `AIRTABLE_TOKEN` | yes | Airtable token with read/write record scopes on the Dost& Co CRM base |
+| `TEAM_PASSCODE` | for email sign-in | The shared team password |
+| `GOOGLE_CLIENT_ID` | for Google sign-in | An OAuth client ID (see below) |
+| `ANTHROPIC_API_KEY` | for smart voice fill | Turns speech into form fields with Claude. Without it, a simpler on-phone parser fills what it can and puts the rest in the notes box. |
+| `SESSION_SECRET` | optional | Any long random string used to sign login cookies. If it's not set, one is derived from the Airtable token. |
+| `AIRTABLE_BASE_ID` | optional | Defaults to `appqIDspj2zqzYwYI` |
 
-Every note or brief the app writes ends with "— Added via Wire by <name> on <date>", so you can see who entered what.
+### Setting up Google sign-in (about 5 minutes)
 
-Only whitelisted fields can be written (see `api/add.js`). The API uses `typecast`, so select values are matched by name. If you add a new select option in a form, Airtable will create it.
+1. Go to console.cloud.google.com → create a project, or pick an existing one → **APIs & Services → OAuth consent screen**. Choose External, enter the app name "Dost& Co Wire", then save.
+2. Go to **Credentials → Create credentials → OAuth client ID → Web application**.
+   - Authorised JavaScript origins: `https://dostandco-wire.vercel.app`
+3. Copy the **Client ID** (it ends in `.apps.googleusercontent.com`). In Vercel, open **Settings → Environment Variables**, add `GOOGLE_CLIENT_ID`, then redeploy.
+
+### Setting up voice AI
+
+1. Create an API key at console.anthropic.com.
+2. In Vercel, add it as `ANTHROPIC_API_KEY`, then redeploy.
+
+Each voice fill costs a fraction of a rupee.
+
+## Deploying
+
+Pushing to `main` on GitHub makes Vercel redeploy automatically.
 
 ## Files
 
-- `index.html`: the whole front end (no build step)
-- `snapshot.js`: demo data fallback
-- `api/_airtable.js`, `api/data.js` and `api/add.js`: serverless functions
-- `manifest.webmanifest` and `icon.svg`: add-to-home-screen support
+- `index.html`: the whole front end. Targets are in `CFG` at the top of the script.
+- `snapshot.js`: demo data, used when there's no server (for example, the Claude preview link).
+- `api/_airtable.js`: Airtable access and session cookies.
+- `api/auth.js`: sign in, sign out, and "who am I".
+- `api/data.js`: reads all the tables.
+- `api/add.js`: creates and updates records, moves leads between stages, and converts won leads.
+- `api/parse.js`: turns speech into form fields.

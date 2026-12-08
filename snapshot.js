@@ -4,7 +4,7 @@ window.SNAPSHOT = {
   generatedAt: '2026-12-06T17:00:00.000Z',
   tables: {
     team: [
-      { id: 'recxeniUfnxGCtpfH', fields: { Name: 'Gaurav Dasgupta', Role: 'Founder', Active: true } },
+      { id: 'recxeniUfnxGCtpfH', fields: { Name: 'Gaurav Dasgupta', Role: 'Founder', Active: true, Email: 'gaurav@dostandco.in' } },
       { id: 'recCbfRXIsKDFENYU', fields: { Name: 'Saurav Arya', Role: 'Founder', Active: true } },
       { id: 'recaE7eq6SeC5ioM9', fields: { Name: 'Mallika Garg', Role: 'Founder', Active: true } },
       { id: 'recsLNWKkktiSqMtC', fields: { Name: 'Tammana Punjabi', Role: 'Founder', Active: true } },
