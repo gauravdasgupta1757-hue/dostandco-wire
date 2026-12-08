@@ -3,7 +3,19 @@
   "short_name": "Dost& Wire",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ECECE8",
-  "theme_color": "#ECECE8",
-  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "background_color": "#EDBE58",
+  "theme_color": "#EDBE58",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
 }

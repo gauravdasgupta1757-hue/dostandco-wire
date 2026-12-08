@@ -5,7 +5,7 @@ The Dost& Co dashboard and a phone-friendly "add anything" app, running on top o
 ## What's in it
 
 - **Pulse**: the quarter's north-star figure (work booked against target), headline figures, W/M/Q trends, follow-ups by person, and a list of records with missing info.
-- **Leads**: each lead card has a progress bar and a black **→ Next step** button that moves it one stage with one tap. It also logs the contact and sets a follow-up 3 days out. The **⋯** button opens the lead so you can jump to any stage, add a note, set a follow-up, mark it lost (with a reason) or mark it **won**. Marking a lead won creates the client and the project, all linked to the lead. A **Board** view shows every stage as a column.
+- **Leads**: each lead card has a progress bar and a purple **→ Next step** button that moves it one stage with one tap. It also logs the contact and sets a follow-up 3 days out. The **⋯** button opens the lead so you can jump to any stage, add a note, set a follow-up, mark it lost (with a reason) or mark it **won**. Marking a lead won creates the client and the project, all linked to the lead. A **Board** view shows every stage as a column.
 - **Projects**, **Timelines**, **Money** and **Bench**, as before.
 - **＋**: new lead, project request, new project, new resource, or update a project.
   - **Tap and say it all.** Speak naturally and the form fills itself: company, contact, phone, email, services, budget, dates and notes.
