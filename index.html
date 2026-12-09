@@ -53,23 +53,32 @@ a{color:var(--pd)}
 .pulled.demo .dot{background:var(--p)}
 .ibtn{width:40px;height:40px;border-radius:50%;border:0;background:var(--card);display:grid;place-items:center;font-weight:800}
 .ava{width:40px;height:40px;border-radius:50%;background:var(--p);color:#fff;font-family:var(--mono);display:grid;place-items:center;font-weight:800;border:0}
-/* ---------- dock ---------- */
-.dock{position:sticky;top:0;z-index:20;max-width:1200px;margin:4px auto 0;padding:6px 18px}
-.dock .bar{display:flex;align-items:center;gap:4px;background:var(--p);border-radius:999px;padding:6px;box-shadow:0 8px 24px rgba(86,51,245,.28)}
-.dock .tab{flex:0 0 auto;border:0;background:none;color:#D4CBFF;border-radius:999px;padding:9px 15px;font-weight:700;display:flex;align-items:center;gap:7px;font-size:14px}
-.dock .tab svg{width:18px;height:18px}
+/* ---------- left sidebar + floating add ---------- */
+:root{--side:216px}
+body{padding-left:var(--side)}
+.hdr .logo{display:none}
+.dock{position:fixed;left:0;top:0;bottom:0;width:var(--side);z-index:20;padding:14px 0 14px 14px;display:flex}
+.dock .bar{flex:1;display:flex;flex-direction:column;gap:3px;background:var(--p);border-radius:24px;padding:14px 10px;box-shadow:0 8px 28px rgba(86,51,245,.25);overflow-y:auto}
+.dock .brand{display:flex;align-items:center;gap:10px;padding:2px 6px 18px}
+.dock .brand img{width:46px;height:46px;border-radius:13px;flex:none}
+.dock .brand span{font-family:var(--mono);font-size:11.5px;color:#E6E0FF;line-height:1.2}
+.dock .tab{display:flex;align-items:center;gap:11px;border:0;background:none;color:#DCD4FF;border-radius:14px;padding:11px 12px;font-weight:700;font-size:14.5px;text-align:left;width:100%}
+.dock .tab svg{width:20px;height:20px;flex:none}
+.dock .tab:hover{background:rgba(255,255,255,.1)}
 .dock .tab.on{background:var(--yellow);color:var(--ink)}
-.dock .plus{margin-left:auto;border:0;background:var(--yellow);color:var(--ink);border-radius:999px;padding:10px 18px;font-weight:800;display:flex;gap:6px;align-items:center}
-.dock .more{display:none}
+.dock .who{margin-top:auto;display:flex;align-items:center;gap:9px;border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:14px;padding:9px 10px;font-weight:700;font-size:13px;text-align:left;width:100%}
+.dock .who i{width:30px;height:30px;border-radius:50%;background:var(--yellow);color:var(--ink);display:grid;place-items:center;font-style:normal;font-family:var(--mono);flex:none}
+.plus{position:fixed;z-index:30;bottom:calc(22px + env(safe-area-inset-bottom));left:calc(50% + var(--side) / 2);transform:translateX(-50%);border:4px solid #fff;background:var(--yellow);color:var(--ink);border-radius:999px;padding:13px 24px;font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px;box-shadow:0 10px 28px rgba(86,51,245,.35)}
+.plus b{font-size:22px;line-height:1}
 @media(max-width:760px){
-  .dock{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0;padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
-  .dock .bar{justify-content:space-between;padding:7px 8px}
-  .dock .tab{flex-direction:column;gap:2px;font-size:10.5px;padding:7px 8px;min-width:58px}
-  .dock .tab.x{display:none}
-  .dock .more{display:flex}
-  .dock .plus{order:3;margin:0;width:58px;height:58px;padding:0;justify-content:center;border-radius:50%;font-size:28px;transform:translateY(-14px);border:5px solid var(--y);box-shadow:0 6px 16px rgba(86,51,245,.4)}
-  .dock .plus span{display:none}
-  .dock .t-pipeline{order:2}.dock .t-projects{order:4}.dock .more{order:5}.dock .t-pulse{order:1}
+  :root{--side:74px}
+  .dock{padding:8px 0 8px 8px}
+  .dock .bar{padding:10px 5px;border-radius:20px}
+  .dock .brand{padding:0 0 12px;justify-content:center}.dock .brand img{width:40px;height:40px}.dock .brand span{display:none}
+  .dock .tab{flex-direction:column;gap:3px;font-size:10px;padding:9px 2px;text-align:center;border-radius:12px}
+  .dock .who{justify-content:center;padding:6px}.dock .who span{display:none}
+  .plus{padding:0;width:62px;height:62px;justify-content:center;border-radius:50%}.plus span{display:none}.plus b{font-size:30px}
+  .hdr .ava{display:none}
 }
 main{max-width:1200px;margin:0 auto;padding:14px 18px 130px}
 /* ---------- type ---------- */
@@ -120,7 +129,7 @@ details.sec>summary h2{font-family:var(--disp);font-weight:800;letter-spacing:-.
 details.sec>summary .count{font-family:var(--mono);font-weight:400;font-size:12px;background:var(--ink);color:var(--y);border-radius:999px;padding:2px 9px}
 details.sec>summary .car{margin-left:auto;width:32px;height:32px;border-radius:50%;background:var(--card);display:grid;place-items:center;transition:transform .15s}
 details.sec[open]>summary .car{transform:rotate(180deg)}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
 .empty{display:flex;align-items:center;gap:14px;color:var(--mute);font-weight:600}
 .empty .cat{width:90px;flex:none}
 /* ---------- lead + project cards ---------- */
@@ -136,6 +145,7 @@ details.sec[open]>summary .car{transform:rotate(180deg)}
 .steps-l{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--mute);margin-top:-4px}
 .acts{display:flex;gap:8px;align-items:center}
 .go{flex:1;border:0;background:var(--p);color:#fff;font-weight:800;border-radius:999px;padding:11px 14px;font-size:14px;text-align:left;display:flex;justify-content:space-between;align-items:center}
+.go>span:first-child{white-space:nowrap;flex:none}.go>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:10px;text-align:right}
 .go.won{background:var(--mintd);color:#fff}
 .dots{border:0;width:44px;height:44px;border-radius:50%;background:rgba(27,25,21,.07);font-weight:900;font-size:18px}
 .due{font-size:12.5px;font-weight:600}
@@ -190,13 +200,13 @@ table.t tr.click{cursor:pointer}
 .sheet h2{font-family:var(--disp);font-weight:800;letter-spacing:-.03em;font-size:28px;margin:0;line-height:1.05}
 .sheet .lead{color:var(--mute);font-size:13.5px;margin:4px 0 14px;font-weight:500}
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.menu button{border:0;text-align:left;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:6px;min-height:120px;position:relative;overflow:hidden}
-.menu button b{font-family:var(--disp);font-weight:800;letter-spacing:-.03em;font-size:19px;line-height:1.05}
-.menu button span{font-size:12.5px;color:var(--mute);font-weight:500}
-.menu button .em{font-size:24px}
+.menu button{border:0;text-align:left;border-radius:16px;padding:11px 12px;display:flex;flex-direction:column;gap:3px;min-height:0;position:relative;overflow:hidden}
+.menu button b{font-family:var(--disp);font-weight:800;letter-spacing:-.02em;font-size:15px;line-height:1.1}
+.menu button span{font-size:11.5px;color:var(--mute);font-weight:500}
+.menu button .em{font-size:18px}
 .menu .m1{background:var(--p);color:#fff}.menu .m1 span{color:#DCD4FF}
 .menu .m2{background:var(--pl)}.menu .m3{background:var(--b)}.menu .m4{background:var(--card)}.menu .m5{background:var(--card);border:1.5px solid var(--line)}
-@media(max-width:420px){.menu{grid-template-columns:1fr}}
+
 /* voice */
 .voice{display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:22px;padding:12px 14px;margin:4px 0 14px;border:0;width:100%;text-align:left}
 .voice .mic{width:48px;height:48px;border-radius:50%;background:var(--p);display:grid;place-items:center;flex:none}
@@ -711,16 +721,17 @@ const ICON = {
 const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
 function render(){
   if (!D) return;
-  const xs = ['timelines','money','bench'];
-  $('#dock').innerHTML = `<div class="bar">${TABS.map(([k,l]) => `<button class="tab t-${k} ${xs.includes(k)?'x':''} ${S.tab===k?'on':''}" data-tab="${k}">${ico(k)}<span>${l}</span></button>`).join('')}
-    <button class="tab more ${xs.includes(S.tab)?'on':''}" data-moretabs="1">${ico('more')}<span>More</span></button>
-    <button class="plus" id="plus" aria-label="Add">＋<span>Add</span></button></div>`;
+  $('#dock').innerHTML = `<nav class="bar" aria-label="Sections"><div class="brand"><img src="logo.png" alt="Dost&amp; Co"><span>[the wire]</span></div>
+    ${TABS.map(([k,l]) => `<button class="tab ${S.tab===k?'on':''}" data-tab="${k}">${ico(k)}<span>${l}</span></button>`).join('')}
+    <button class="who" id="whoBtn"><i>${esc((S.user?.name||'·').trim()[0].toUpperCase())}</i><span>${esc(first(S.user?.name)||'You')}</span></button></nav>`;
+  if (!$('#plus')){ const b = document.createElement('button'); b.id = 'plus'; b.className = 'plus'; b.setAttribute('aria-label','Add'); b.innerHTML = '<b>＋</b><span>Add</span>'; document.body.appendChild(b) }
   const v = { pulse: vPulse, pipeline: vPipeline, projects: vProjects, timelines: vTimelines, money: vMoney, bench: vBench }[S.tab];
   $('#view').innerHTML = v() + `<footer>${cat('sit')}<span>Dost&amp; Co · the wire${S.demo?' · demo data, nothing is saved':''}</span></footer>`;
 }
 document.addEventListener('click', e => {
   const tip = $('#tip');
   const t = e.target.closest('[data-tab]'); if (t){ S.tab = t.dataset.tab; store.set('wire_tab', S.tab); closeSheet(); render(); window.scrollTo(0,0); return }
+  if (e.target.closest('#whoBtn')){ $('#ava').click(); return }
   if (e.target.closest('[data-moretabs]')){ openSheet(`<h2>More</h2><div class="menu" style="margin-top:14px">${[['timelines','Timelines','Who delivers what, when','m4'],['money','Money','Cash in, cash out','m2'],['bench','Bench','Freelancers & vendors','m3']].map(([k,l,s,c])=>`<button class="${c}" data-tab="${k}">${ico(k)}<b>${l}</b><span>${s}</span></button>`).join('')}</div>`); return }
   if (e.target.closest('#plus')){ openAddMenu(); return }
   const p = e.target.closest('[data-period]'); if (p){ S.period = p.dataset.period; render(); return }
