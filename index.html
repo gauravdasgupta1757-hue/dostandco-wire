@@ -53,7 +53,42 @@ a{color:var(--pd)}
 .pulled.demo .dot{background:var(--p)}
 .ibtn{width:40px;height:40px;border-radius:50%;border:0;background:var(--card);display:grid;place-items:center;font-weight:800}
 .ava{width:40px;height:40px;border-radius:50%;background:var(--p);color:#fff;font-family:var(--mono);display:grid;place-items:center;font-weight:800;border:0}
-/* ---------- bottom dock (collapsible) with centre Add ---------- */
+/* ---------- bottom dock with centre Add + More pop-up ---------- */
+.morepop{position:absolute;right:0;bottom:calc(100% + 10px);background:#fff;border-radius:18px;padding:6px;box-shadow:0 14px 34px rgba(30,30,28,.18);display:flex;flex-direction:column;min-width:176px;border:1px solid var(--line)}
+.morepop button{display:flex;gap:10px;align-items:center;border:0;background:none;padding:10px 12px;border-radius:12px;font-weight:700;font-size:14px;color:var(--ink);text-align:left}
+.morepop button svg{width:18px;height:18px;flex:none}
+.morepop button.on,.morepop button:hover{background:var(--pl);color:var(--pd)}
+/* follow-up board */
+.fu{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) 92px minmax(0,1.3fr) auto;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.fu:last-child{border-bottom:0}
+.fu.head{font-family:var(--mono);font-size:11px;text-transform:uppercase;color:var(--mute);padding-top:8px;padding-bottom:8px}
+.fu b{display:block;font-size:14.5px}.fu small{color:var(--mute);font-size:12px;font-weight:600}
+.fu select,.fu input{width:100%;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 9px;font-size:14px;font-weight:600}
+.fu .days{display:flex;align-items:center;gap:6px}.fu .days input{width:64px;text-align:center}
+.fu .btns{display:flex;gap:6px}
+.fu .btns button{border:0;border-radius:10px;padding:9px 12px;font-weight:800;font-size:13px;white-space:nowrap}
+.fu .save{background:var(--p);color:#fff}.fu .mob{display:none}.fu .spoke{background:var(--pl);color:var(--pd)}
+@media(max-width:760px){.fu .mob{display:block}.fu{grid-template-columns:1fr 1fr;row-gap:8px}.fu.head{display:none}.fu .who{grid-column:1/-1}.fu .btns{grid-column:1/-1}.fu .btns button{flex:1}}
+/* form tabs + multiselect dropdown */
+.ftabs{display:flex;gap:6px;background:var(--pl);border-radius:14px;padding:4px;margin-bottom:14px}
+.ftabs button{flex:1;border:0;background:none;border-radius:11px;padding:10px;font-weight:800;font-size:14px;color:var(--pd)}
+.ftabs button.on{background:var(--p);color:#fff}
+.ftabs button i{font-style:normal;font-family:var(--mono);font-size:11px;margin-left:4px;opacity:.8}
+.pane{display:grid;gap:14px}
+.msel{position:relative}
+.msel-btn{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 13px;font-size:15px;font-weight:500;text-align:left}
+.msel-val{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.msel-val.ph{color:var(--faint)}
+.msel-pop{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:5;background:#fff;border:1.5px solid var(--line);border-radius:16px;box-shadow:0 14px 34px rgba(30,30,28,.14);padding:8px;max-height:300px;overflow:auto}
+.msel-q{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;font-size:15px;margin-bottom:4px}
+.msel-opt{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer}
+.msel-opt:hover{background:var(--pl)}.fld .msel-opt input{width:18px;height:18px;padding:0;border:0;box-shadow:none;accent-color:var(--p);flex:none}
+.fld .msel-q{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;font-size:15px;margin-bottom:4px}
+.msel .cat-h{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);font-weight:800;margin:8px 8px 2px}
+.fld.filled .msel-btn{border-color:var(--p);background:#F4F1FF}
+.heard{display:none;margin:-6px 0 14px}.heard.on{display:block}
+.heard textarea{width:100%;border:1.5px dashed var(--p);background:#fff;border-radius:14px;padding:10px 12px;font-size:14.5px;min-height:70px;resize:vertical}
+.heard button{margin-top:6px;border:0;background:var(--p);color:#fff;border-radius:999px;padding:7px 14px;font-weight:800;font-size:13px}
+
 .dock{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;max-width:calc(100vw - 20px)}
 .dock .bar{display:flex;align-items:center;gap:2px;background:var(--p);border-radius:999px;padding:6px;box-shadow:0 10px 30px rgba(86,51,245,.35)}
 .dock .tab{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:#DCD4FF;border-radius:999px;padding:7px 12px;font-weight:700;font-size:11px;min-width:58px}
@@ -577,31 +612,41 @@ function leadCard(l){
       <span class="chip ${st==='Won'?'good':st==='Lost'?'bad':st==='Nurture'?'info':'dark'}">${esc(SHORT[st]||st)}</span></div>
     <div class="money">${money(f)}</div>
     ${stepper(st)}
-    ${open ? `<div class="acts"><button class="go ${nx==='Won'?'won':''}" data-move="${l.id}" data-to="${esc(nx)}"><span>${nx==='Won'?'Mark won':`→ ${esc(SHORT[nx])}`}</span><span style="opacity:.6;font-size:12px">${esc(STAGE_HINT[nx]||'')}</span></button><button class="dots" data-lead="${l.id}" aria-label="More">⋯</button></div>
-    <div class="due">Follow up: ${dueTxt(f['Next Follow-up'])}</div>` : `<div class="acts"><button class="go" data-lead="${l.id}" style="background:rgba(27,25,21,.08);color:var(--ink)"><span>${st==='Won'?(f['Converted Project']?.length?'Won · project created':'Create the project'):'Reopen or update'}</span><span>⋯</span></button></div>`}
+    ${open ? `<div class="acts"><button class="go ${nx==='Won'?'won':''}" data-move="${l.id}" data-to="${esc(nx)}"><span>${nx==='Won'?'Mark won':`→ ${esc(SHORT[nx])}`}</span><span style="opacity:.6;font-size:12px">${esc(STAGE_HINT[nx]||'')}</span></button><button class="dots" data-lead="${l.id}" aria-label="More">⋯</button></div>` : `<div class="acts"><button class="go" data-lead="${l.id}" style="background:rgba(27,25,21,.08);color:var(--ink)"><span>${st==='Won'?(f['Converted Project']?.length?'Won · project created':'Create the project'):'Reopen or update'}</span><span>⋯</span></button></div>`}
   </div>`;
 }
+function vFollowups(open){
+  const rows = [...open].sort((a,b)=>String(F(a)['Next Follow-up']||'9').localeCompare(String(F(b)['Next Follow-up']||'9')));
+  if (!rows.length) return empty('No leads to follow up. Tap ＋ and add one.','sleep');
+  return `<div class="card" style="padding:0">
+    <div class="fu head"><span>Lead</span><span>Status</span><span>Last contact</span><span>Follow up in</span><span></span></div>
+    ${rows.map(l => { const f = F(l), st = f.Stage || 'New', due = pd(f['Next Follow-up']), dl = due ? dd(due, TODAY) : null, lc = pd(f['Last Contacted']);
+      return `<div class="fu" data-furow="${l.id}">
+        <div class="who"><b data-lead="${l.id}" style="cursor:pointer">${esc(leadName(l))}</b><small>${esc([f['Contact Name'], nm('team', f.Owner)].filter(Boolean).join(' · '))}</small></div>
+        <select data-fustage aria-label="Status">${[...FLOW,'Nurture','Lost'].map(s2=>`<option value="${esc(s2)}" ${s2===st?'selected':''}>${esc(SHORT[s2])}</option>`).join('')}</select>
+        <div><small class="mob">Last contact</small><b class="num ${lc && dd(TODAY,lc)>7?'neg':''}">${lc ? (dd(TODAY,lc) ? dd(TODAY,lc)+'d ago' : 'today') : '—'}</b></div>
+        <div><div class="days"><input type="number" min="0" inputmode="numeric" data-fudays value="${dl==null?3:Math.max(0,dl)}" aria-label="Days until follow-up"><span class="muted" style="font-size:13px;font-weight:700">days</span></div>
+          <small class="${dl!=null&&dl<0?'neg':''}">${dl==null?'not set':dl<0?`${-dl}d overdue`:dl===0?'due today':`due ${fd(f['Next Follow-up'])}`}</small></div>
+        <div class="btns"><button class="spoke" data-fuspoke="${l.id}" title="Mark that we spoke today">Spoke today</button><button class="save" data-fusave="${l.id}">Save</button></div>
+      </div>` }).join('')}</div>`;
+}
 function vPipeline(){
-  const own = S.filt.leadOwner || 'all';
-  const leads = D.T.leads.filter(l => own === 'all' || (F(l).Owner||[]).includes(own));
+  const leads = D.T.leads;
   const open = leads.filter(l => FLOW.includes(F(l).Stage || 'New')), won = leads.filter(l => F(l).Stage === 'Won'), lost = leads.filter(l => F(l).Stage === 'Lost'), nur = leads.filter(l => F(l).Stage === 'Nurture');
   const st = {}; FLOW.forEach(s => st[s] = { c:0, v:0 }); open.forEach(l => { const s = F(l).Stage || 'New'; st[s].c++; st[s].v += n(F(l)['Estimated Value']) });
   const maxC = Math.max(1, ...FLOW.map(s => st[s].c));
   const src = {}; leads.forEach(l => { const s = F(l).Source || 'Not set'; src[s] = src[s] || { c:0, won:0, lost:0, wv:0 }; src[s].c++; if (F(l).Stage==='Won'){src[s].won++; src[s].wv += n(F(l)['Estimated Value'])} if (F(l).Stage==='Lost') src[s].lost++ });
-  const sortFU = (a,b) => String(F(a)['Next Follow-up']||'9').localeCompare(String(F(b)['Next Follow-up']||'9'));
-  const board = `<div class="board">${[...FLOW,'Won'].map(s => { const ls = (s==='Won'?won:open.filter(l=>(F(l).Stage||'New')===s)).sort(sortFU);
-    return `<div class="col"><h3><span>${SHORT[s]}</span><span class="muted">${ls.length}</span></h3>${ls.map(l=>`<div class="mini" data-lead="${l.id}"><b>${esc(leadName(l))}</b><span>${inr(F(l)['Estimated Value'])} · ${F(l)['Next Follow-up']?fd(F(l)['Next Follow-up']):'no follow-up'}</span></div>`).join('') || '<div class="muted" style="font-size:12px;padding:6px">—</div>'}</div>` }).join('')}</div>`;
+  const overdue = open.filter(l => { const d = pd(F(l)['Next Follow-up']); return d && d <= TODAY }).length;
   return `<div class="hello"><div><h1>Leads</h1><div class="sub">Tap the purple button to move a lead to its next step.</div></div></div>
-  <div class="row" style="margin-bottom:10px"><div class="seg">${[['cards','Cards'],['board','Board']].map(([k,l])=>`<button data-lv="${k}" class="${S.leadView===k?'on':''}">${l}</button>`).join('')}</div><div class="sp"></div>
-    <div class="chips" style="margin:0"><span class="chip btn ${own==='all'?'on':''}" data-f="leadOwner" data-v="all">Everyone</span>${people().map(t=>`<span class="chip btn ${own===t.id?'on':''}" data-f="leadOwner" data-v="${t.id}">${esc(first(F(t).Name))}</span>`).join('')}</div></div>
   <div class="grid g4">
     <div class="card purple"><div class="lab">Open</div><div class="big num">${open.length}</div><div class="sub">${inr(sum(open,l=>F(l)['Estimated Value']))} on the table</div></div>
     <div class="card"><div class="lab">Likely value ${info('Each lead’s value × the chance of winning at its stage.')}</div><div class="big num">${inr(sum(open,wv))}</div></div>
-    <div class="card mint"><div class="lab">Won</div><div class="big num">${won.length}</div><div class="sub">${inr(sum(won,l=>F(l)['Estimated Value']))}</div></div>
-    <div class="card peach"><div class="lab">Win rate</div><div class="big num">${won.length+lost.length ? pct(won.length/(won.length+lost.length)) : '—'}</div><div class="sub">${lost.length} lost</div></div>
+    <div class="card mint"><div class="lab">Follow-ups due</div><div class="big num ${overdue?'neg':''}">${overdue}</div><div class="sub">today or overdue</div></div>
+    <div class="card peach"><div class="lab">Win rate</div><div class="big num">${won.length+lost.length ? pct(won.length/(won.length+lost.length)) : '—'}</div><div class="sub">${won.length} won · ${lost.length} lost</div></div>
   </div>
-  ${S.leadView==='board' ? sec('Board', open.length + won.length, board) : sec('Open leads', open.length, open.length ? `<div class="cards">${open.sort(sortFU).map(leadCard).join('')}</div>` : empty('No open leads yet. Tap ＋ and say who you met.','sleep'))}
-  ${sec('How leads travel', null, `<div class="card funnel">${FLOW.map(s=>`<div class="fr"><span>${SHORT[s]}</span><div class="tr"><i style="width:${st[s].c/maxC*100}%"></i></div><span class="v num"><b>${st[s].c}</b> · ${inr(st[s].v)}</span></div>`).join('')}</div>`, S.leadView!=='board')}
+  ${sec('Open leads', open.length, open.length ? `<div class="cards">${open.sort((a,b)=>FLOW.indexOf(F(b).Stage||'New')-FLOW.indexOf(F(a).Stage||'New')).map(leadCard).join('')}</div>` : empty('No open leads yet. Tap ＋ and say who you met.','sleep'))}
+  ${sec('Lead follow-ups', [...open,...nur].length, vFollowups([...open,...nur]), true, 'Set the status and how many days until the next follow-up, then Save. “Spoke today” logs today as the last contact.')}
+  ${sec('How leads travel', null, `<div class="card funnel">${FLOW.map(s=>`<div class="fr"><span>${SHORT[s]}</span><div class="tr"><i style="width:${st[s].c/maxC*100}%"></i></div><span class="v num"><b>${st[s].c}</b> · ${inr(st[s].v)}</span></div>`).join('')}</div>`, false)}
   ${sec('Where they come from', Object.keys(src).length, Object.keys(src).length ? `<div class="card" style="padding:8px"><div class="scroll"><table class="t"><thead><tr><th>Source</th><th class="r">Leads</th><th class="r">Won</th><th class="r">Won value</th><th class="r">Win rate</th></tr></thead><tbody>${Object.entries(src).sort((a,b)=>b[1].c-a[1].c).map(([s,x])=>`<tr><td><b>${esc(s)}</b></td><td class="r num">${x.c}</td><td class="r num">${x.won}</td><td class="r num">${inr(x.wv)}</td><td class="r num">${x.won+x.lost?pct(x.won/(x.won+x.lost)):'—'}</td></tr>`).join('')}</tbody></table></div></div>` : empty('No leads yet.'), false)}
   ${sec('Won', won.length, won.length?`<div class="cards">${won.map(leadCard).join('')}</div>`:empty('First win incoming.','sit'), false)}
   ${sec('Lost & later', lost.length + nur.length, (lost.length+nur.length)?`<div class="cards">${[...lost,...nur].map(leadCard).join('')}</div>`:empty('None.','sit'), false)}`;
@@ -623,12 +668,11 @@ function projCard(p){
   </div>`;
 }
 function vProjects(){
-  const own = S.filt.projOwner || 'all', ps = D.T.projects.filter(p => own === 'all' || (F(p)['Project Owner']||[]).includes(own));
+  const ps = D.T.projects;
   const live = ps.filter(p => ACTIVE.includes(F(p).Status)), req = ps.filter(p => F(p).Status === 'Proposal'), done = ps.filter(p => DONE.includes(F(p).Status)), parked = ps.filter(p => PARKED.includes(F(p).Status));
   const risky = live.filter(p => ['At risk','Delayed','Blocked'].includes(F(p).Health)).length;
   const byDue = (a,b) => String(F(a)['Target Delivery']||'9').localeCompare(String(F(b)['Target Delivery']||'9'));
   return `<div class="hello"><div><h1>Projects</h1><div class="sub">Live work, new requests and what’s done.</div></div></div>
-  <div class="chips" style="margin:0 0 10px"><span class="chip btn ${own==='all'?'on':''}" data-f="projOwner" data-v="all">Everyone</span>${people().map(t=>`<span class="chip btn ${own===t.id?'on':''}" data-f="projOwner" data-v="${t.id}">${esc(first(F(t).Name))}</span>`).join('')}</div>
   <div class="grid g4">
     <div class="card purple"><div class="lab">Live</div><div class="big num">${live.length}</div><div class="sub">${inr(sum(live,cv))}</div></div>
     <div class="card ${risky?'peach':''}"><div class="lab">At risk</div><div class="big num ${risky?'neg':''}">${risky}</div></div>
@@ -717,22 +761,25 @@ const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 function render(){
   if (!D) return;
   const tabBtn = ([k,l]) => `<button class="tab ${S.tab===k?'on':''}" data-tab="${k}" title="${l}">${ico(k)}<span>${l}</span></button>`;
-  const dock = $('#dock'); dock.classList.toggle('min', store.get('wire_dock') === 'min');
-  dock.innerHTML = `<nav class="bar" aria-label="Sections"><span class="menulab">${esc(TABS.find(t=>t[0]===S.tab)?.[1]||'')}</span>${TABS.slice(0,3).map(tabBtn).join('')}
-    <button class="plus" id="plus" aria-label="Add">＋</button>${TABS.slice(3).map(tabBtn).join('')}
-    <button class="fold" id="fold" aria-label="Collapse or expand menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></nav>`;
+  const more = ['timelines','money','bench'], dock = $('#dock'); dock.classList.remove('min');
+  dock.innerHTML = `<nav class="bar" aria-label="Sections">${tabBtn(TABS[0])}${tabBtn(TABS[1])}<button class="plus" id="plus" aria-label="Add">＋</button>${tabBtn(TABS[2])}
+    <button class="tab ${more.includes(S.tab)?'on':''}" id="moreBtnNav" aria-haspopup="true">${ico('more')}<span>${more.includes(S.tab) ? TABS.find(t=>t[0]===S.tab)[1] : 'More'}</span></button></nav>
+    <div class="morepop" id="morePop" hidden>${TABS.filter(t=>more.includes(t[0])).map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-tab="${k}">${ico(k)}${l}</button>`).join('')}</div>`;
   const v = { pulse: vPulse, pipeline: vPipeline, projects: vProjects, timelines: vTimelines, money: vMoney, bench: vBench }[S.tab];
   $('#view').innerHTML = v() + `<footer>${cat('sit')}<span>Dost&amp; Co · the wire${S.demo?' · demo data, nothing is saved':''}</span></footer>`;
 }
 document.addEventListener('click', e => {
   const tip = $('#tip');
   const t = e.target.closest('[data-tab]'); if (t){ S.tab = t.dataset.tab; store.set('wire_tab', S.tab); closeSheet(); render(); window.scrollTo(0,0); return }
+  const mp = $('#morePop'); if (e.target.closest('#moreBtnNav')){ mp.hidden = !mp.hidden; return } if (mp && !mp.hidden && !e.target.closest('#morePop')) mp.hidden = true;
   if (e.target.closest('#fold')){ const d = $('#dock'); d.classList.toggle('min'); store.set('wire_dock', d.classList.contains('min') ? 'min' : 'open'); return }
   if (e.target.closest('[data-moretabs]')){ openSheet(`<h2>More</h2><div class="menu" style="margin-top:14px">${[['timelines','Timelines','Who delivers what, when','m4'],['money','Money','Cash in, cash out','m2'],['bench','Bench','Freelancers & vendors','m3']].map(([k,l,s,c])=>`<button class="${c}" data-tab="${k}">${ico(k)}<b>${l}</b><span>${s}</span></button>`).join('')}</div>`); return }
   if (e.target.closest('#plus')){ openAddMenu(); return }
   const p = e.target.closest('[data-period]'); if (p){ S.period = p.dataset.period; render(); return }
   const lv = e.target.closest('[data-lv]'); if (lv){ S.leadView = lv.dataset.lv; render(); return }
   const f = e.target.closest('[data-f]'); if (f){ S.filt[f.dataset.f] = f.dataset.v; render(); return }
+  const fs = e.target.closest('[data-fusave]'); if (fs){ saveFollowup(fs.dataset.fusave, false); return }
+  const fsp = e.target.closest('[data-fuspoke]'); if (fsp){ saveFollowup(fsp.dataset.fuspoke, true); return }
   const mv = e.target.closest('[data-move]'); if (mv){ quickMove(mv.dataset.move, mv.dataset.to); return }
   const ld = e.target.closest('[data-lead]'); if (ld && !e.target.closest('#sheet')){ openLead(ld.dataset.lead); return }
   const up = e.target.closest('[data-upd]'); if (up){ openForm('update_project', null, up.dataset.upd); return }
@@ -771,6 +818,19 @@ function demoSave(type, fields, recordId, newClientName){
 }
 async function afterSave(msg){ toast(msg + (S.demo ? ' (demo)' : '')); if (!S.demo) await loadData().catch(()=>{}); else render() }
 
+/* ---------- lead follow-ups ---------- */
+async function saveFollowup(id, spoke){
+  const row = document.querySelector(`[data-furow="${id}"]`), l = D.by.leads[id], f = F(l), old = f.Stage || 'New';
+  const stage = row.querySelector('[data-fustage]').value, days = Math.max(0, parseInt(row.querySelector('[data-fudays]').value || '0', 10));
+  if (stage === 'Lost'){ openLead(id); MOVE.to = 'Lost'; document.querySelectorAll('#stagePick .chip').forEach(c => c.classList.toggle('on', c.dataset.stage === 'Lost')); drawMoveExtra(); return }
+  const fields = { 'Next Follow-up': plus(days) };
+  if (stage !== old){ fields.Stage = stage; fields._old = old }
+  if (spoke || stage !== old) fields['Last Contacted'] = iso(TODAY);
+  Object.assign(f, fields); render();
+  try { await send('update_lead', fields, id); afterSave(spoke ? `Logged a chat with ${leadName(l)}` : `${leadName(l)}: follow up in ${days} day${days===1?'':'s'}`) }
+  catch(e){ toast(e.message, 'sleep') }
+}
+
 /* ---------- lead movement ---------- */
 const PROB_ = { 'New':.05,'Contacted':.1,'Discovery Scheduled':.15,'Discovery Done':.25,'Brief Received':.35,'Proposal in Progress':.4,'Proposal Sent':.5,'Negotiation':.7,'Won':1 };
 async function quickMove(id, to){
@@ -802,7 +862,6 @@ function drawMoveExtra(){
   let h = '';
   if (to === 'Lost') h += `<div class="fld" style="margin-top:14px"><div class="fl">Why did we lose it?</div><div class="pick" id="lostPick">${OPTS.lost.map(r=>`<span class="chip btn ${MOVE.reason===r?'on':''}" data-reason="${esc(r)}">${esc(r)}</span>`).join('')}</div></div>`;
   if (to === 'Proposal Sent') h += `<div class="fld" style="margin-top:14px"><label for="propLink">Proposal link</label><input id="propLink" type="url" placeholder="https://…" value="${esc(F(D.by.leads[MOVE.id])['Proposal Link']||'')}"></div>`;
-  if (FLOW.includes(to) || to === 'Nurture') h += `<div class="fld" style="margin-top:14px"><div class="fl">Next follow-up</div><div class="quick">${[['Tomorrow',1],['In 3 days',3],['Next week',7],['In 2 weeks',14]].map(([l,k])=>`<span class="chip btn ${MOVE.fu===plus(k)?'on':''}" data-fu="${plus(k)}">${l}</span>`).join('')}</div><input type="date" id="fuDate" value="${MOVE.fu}"></div>`;
   if (to === 'Won') h += `<div class="card mint" style="margin-top:14px;font-weight:700">Saving will mark it won and open the project form, already filled in.</div>`;
   box.innerHTML = h; $('#moveSave').textContent = to === 'Won' ? 'Won! Create the project' : 'Save';
   $('#moveSave').classList.toggle('green', to === 'Won');
@@ -845,19 +904,18 @@ const BUDGET = { k:'__budget', t:'budget', l:'Budget' };
 
 const FORMS = {
   lead: { em:'🎯', cls:'m1', title:'New lead', sub:'Someone who might hire us', main:'Requirement Summary',
-    say:'e.g. “Met Riya from Lumen Skincare at an event. They want a launch campaign and reels, about 1.5 lakh a month for 6 months. Her number is 98200…”',
+    tabs:[['client','Client'],['project','Project details']],
+    say:'e.g. “Met Riya Shah, founder of Lumen Skincare, at an event. They want reels and a logo, about 1.5 lakh a month for 6 months. Her number is 98200 12345.”',
     fields: () => [
-      { k:'Company', l:'Company / brand', req:1, ph:'Lumen Skincare' },
-      { row:[{ k:'Contact Name', l:'Contact person' }, { k:'Phone', l:'Phone', t:'tel' }] },
-      { k:'Services Interested', l:'What do they want?', t:'multi', o:capOpts(), box:1 },
-      BUDGET,
-      { k:'Requirement Summary', l:'The ask, in their words', t:'textarea', ph:'Context, deliverables, deadlines…' },
-      { k:'Source', l:'How did it come in?', t:'chips', o:S2(OPTS.source), more:1 },
-      { k:'Referred By', l:'Referred by', more:1 },
-      { row:[{ k:'Designation', l:'Their role' }, { k:'Email', l:'Email', t:'email' }], more:1 },
-      { k:'Owner', l:'Who owns it?', t:'chips', o:teamOpts(), link:1, def:'me', more:1 },
-      { k:'Next Follow-up', l:'Follow up on', t:'date', def: plus(2), more:1 },
-    ], fixed: () => ({ Stage:'New', 'Date Received': iso(TODAY) }),
+      { k:'Company', l:'Company / brand', req:1, ph:'Lumen Skincare', tab:'client' },
+      { row:[{ k:'Contact Name', l:'Contact person' }, { k:'Designation', l:'Their role' }], tab:'client' },
+      { row:[{ k:'Phone', l:'Phone', t:'tel' }, { k:'Email', l:'Email', t:'email' }], tab:'client' },
+      { row:[{ k:'Source', l:'How did it come in?', t:'select', o:S2(OPTS.source) }, { k:'Referred By', l:'Referred by' }], tab:'client' },
+      { k:'Owner', l:'Who owns it?', t:'select', o:teamOpts(), link:1, def:'me', tab:'client' },
+      { k:'Services Interested', l:'What do they want?', t:'msel', o:capOpts(), tab:'project' },
+      { ...BUDGET, tab:'project' },
+      { k:'Requirement Summary', l:'The ask, in their words', t:'textarea', ph:'Context, deliverables, deadlines…', tab:'project' },
+    ], fixed: () => ({ Stage:'New', 'Date Received': iso(TODAY), 'Next Follow-up': plus(2) }),
     finish: f => { f['Lead Name'] = f.Company + (f['Services Interested']?.length ? ` – ${nm('capabilities', f['Services Interested'].slice(0,2))}` : '') } },
   request: { em:'📝', cls:'m4', title:'Project request', sub:'A client asked for something new', main:'Requirements / Brief',
     say:'e.g. “Kesar Foods wants Diwali packaging for three SKUs, budget around 2 lakh, needed by 20th October.”',
@@ -869,8 +927,8 @@ const FORMS = {
       BUDGET,
       { k:'Requirements / Brief', l:'What did they say?', t:'textarea' },
       { k:'Target Delivery', l:'Needed by', t:'date' },
-      { k:'Capabilities Involved', l:'Skills needed', t:'multi', o:capOpts(), box:1, more:1 },
-      { k:'Project Owner', l:'Who’ll own it?', t:'chips', o:teamOpts(), link:1, def:'me', more:1 },
+      { k:'Capabilities Involved', l:'Skills needed', t:'msel', o:capOpts() },
+      { k:'Project Owner', l:'Who’ll own it?', t:'select', o:teamOpts(), link:1, def:'me', more:1 },
     ], fixed: () => ({ Status:'Proposal' }),
     finish: (f, raw) => { const p = raw.__parent && D.by.projects[raw.__parent];
       if (raw.__kind === 'More work on a live project') f['Engagement Type'] = 'Change request'; else if (raw.__kind === 'Pitch') f['Engagement Type'] = 'Pitch/Spec';
@@ -884,9 +942,9 @@ const FORMS = {
       { row:[{ k:'Kickoff Date', l:'Kickoff', t:'date', def: iso(TODAY) }, { k:'Target Delivery', l:'Target delivery', t:'date' }] },
       { k:'Requirements / Brief', l:'Brief', t:'textarea' },
       { k:'Priority', l:'Priority', t:'chips', o:S2(OPTS.priority), def:'P2', more:1 },
-      { k:'Capabilities Involved', l:'What we’re doing', t:'multi', o:capOpts(), box:1, more:1 },
-      { k:'Project Owner', l:'Owner', t:'chips', o:teamOpts(), link:1, def:'me', more:1 },
-      { k:'Creative Lead', l:'Creative lead', t:'chips', o:teamOpts(), link:1, more:1 },
+      { k:'Capabilities Involved', l:'What we’re doing', t:'msel', o:capOpts(), more:1 },
+      { k:'Project Owner', l:'Owner', t:'select', o:teamOpts(), link:1, def:'me', more:1 },
+      { k:'Creative Lead', l:'Creative lead', t:'select', o:teamOpts(), link:1, more:1 },
       { k:'Drive Folder', l:'Drive folder link', t:'url', more:1 },
       { row:[{ k:'Next Action', l:'Next step' }, { k:'Next Action Due', l:'By', t:'date' }], more:1 },
     ], fixed: () => ({ Status:'Confirmed', Health:'On track' }) },
@@ -901,7 +959,7 @@ const FORMS = {
       { k:'Internal Notes', l:'Notes', t:'textarea', ph:'How we found them, what they’re great at…' },
       { k:'Type', l:'Type', t:'chips', o:S2(OPTS.resType), def:'Freelancer', more:1 },
       { k:'Band', l:'Band', t:'chips', o:bandOpts(), link:1, more:1 },
-      { k:'Secondary Capabilities', l:'Also does', t:'multi', o:capOpts(), box:1, more:1 },
+      { k:'Secondary Capabilities', l:'Also does', t:'msel', o:capOpts(), more:1 },
       { row:[{ k:'Email', l:'Email', t:'email' }, { k:'Available From', l:'Free from', t:'date' }], more:1 },
       { k:'Portfolio', l:'Portfolio link', t:'url', more:1 },
       { k:'Work Mode', l:'Works', t:'chips', o:S2(OPTS.mode), more:1 },
@@ -928,7 +986,7 @@ function openAddMenu(){
 }
 
 let FORM = null;
-const flat = fs => fs.flatMap(x => x.row ? x.row.map(r => ({ ...r, more: r.more || x.more })) : [x]);
+const flat = fs => fs.flatMap(x => x.row ? x.row.map(r => ({ ...r, more: r.more || x.more, tab: r.tab || x.tab })) : [x]);
 function fieldHTML(x, v){
   if (x.row) return `<div class="two">${x.row.map(y => fieldHTML(y, v)).join('')}</div>`;
   const id = 'f_' + x.k.replace(/[^a-z0-9]/gi,'_'), val = v[x.k] ?? '';
@@ -941,6 +999,9 @@ function fieldHTML(x, v){
       <div class="total" id="bTotal"></div></div>`) }
   if (x.t === 'chips' || x.t === 'multi'){ const sel = new Set([].concat(val || [])); let g0 = null;
     return wrap(`<div class="fl">${esc(x.l)}${x.req?' <span class="req">*</span>':''}</div><div class="pick ${x.box?'box':''}" data-k="${esc(x.k)}" data-${x.t==='multi'?'multi':'single'}="1">${x.o.map(o => { const g = o.g && o.g !== g0 ? `<div class="cat-h">${esc(o.g)}</div>` : ''; g0 = o.g; return `${g}<span class="chip btn ${sel.has(o.v)?'on':''}" data-pick="${esc(o.v)}">${esc(o.l)}</span>` }).join('')}</div>`) }
+  if (x.t === 'msel'){ const sel = new Set([].concat(val || [])); let g0 = null; const names = x.o.filter(o => sel.has(o.v)).map(o => o.l);
+    return wrap(`<div class="fl">${esc(x.l)}</div><div class="msel" data-k="${esc(x.k)}" data-msel="1"><button type="button" class="msel-btn"><span class="msel-val ${names.length?'':'ph'}">${esc(names.join(', ') || 'Select one or more…')}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="msel-pop" hidden><input class="msel-q" placeholder="Search…" aria-label="Search options"><div class="msel-list">${x.o.map(o => { const g = o.g && o.g !== g0 ? `<div class="cat-h">${esc(o.g)}</div>` : ''; g0 = o.g; return `${g}<label class="msel-opt" data-g="${esc(o.g||'')}"><input type="checkbox" value="${esc(o.v)}" ${sel.has(o.v)?'checked':''}><span>${esc(o.l)}</span></label>` }).join('')}</div></div></div>`) }
   if (x.t === 'select') return wrap(`${lab}<select id="${id}" data-k="${esc(x.k)}"><option value="">—</option>${x.o.map(o=>`<option value="${esc(o.v)}" ${String(val)===String(o.v)?'selected':''}>${esc(o.l)}</option>`).join('')}</select>`);
   if (x.t === 'client') return wrap(`${lab}<select id="${id}" data-k="Client"><option value="">—</option>${clientOpts().map(o=>`<option value="${o.v}" ${val===o.v?'selected':''}>${esc(o.l)}</option>`).join('')}<option value="__new" ${val==='__new'?'selected':''}>＋ New client…</option></select>
     <input id="f___newClient" data-k="__newClient" style="margin-top:8px;${val==='__new'?'':'display:none'}" placeholder="New client name" value="${esc(v.__newClient||'')}">`);
@@ -954,19 +1015,22 @@ function openForm(key, vals, recId){
   flat(FORM.fields).forEach(x => { if (vals[x.k] === undefined && x.def) vals[x.k] = x.def === 'me' ? S.user?.id : x.def });
   if (vals.__btype === undefined) vals.__btype = 'One-time';
   const main = FORM.fields.filter(x => !x.more), more = FORM.fields.filter(x => x.more);
-  const editing = key === 'lead' && recId;
+  const editing = key === 'lead' && recId, tabs = def.tabs;
+  const body = tabs ? `<div class="ftabs" role="tablist">${tabs.map(([k,l],i)=>`<button type="button" class="${i?'':'on'}" data-ftab="${k}">${l}<i></i></button>`).join('')}</div>${tabs.map(([k],i)=>`<div class="pane" data-pane="${k}" ${i?'hidden':''}>${FORM.fields.filter(x=>x.tab===k).map(x=>fieldHTML(x, vals)).join('')}</div>`).join('')}`
+    : `${main.map(x => fieldHTML(x, vals)).join('')}${more.length ? `<button type="button" class="morebtn" id="moreBtn">More details ⌄</button><div class="morebox" id="moreBox">${more.map(x => fieldHTML(x, vals)).join('')}</div>` : ''}`;
   openSheet(`<h2>${def.em} ${editing ? 'Edit lead' : def.title}</h2><div class="lead">${def.sub}</div>
     <button class="voice" type="button" id="voiceAll"><span class="mic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b id="vTitle">Tap and say it all</b><span id="vSub">${esc(def.say)}</span></span></button>
-    <div class="transcript" id="transcript"></div>
-    <form class="f" id="theForm" novalidate>${main.map(x => fieldHTML(x, vals)).join('')}
-      ${more.length ? `<button type="button" class="morebtn" id="moreBtn">More details ⌄</button><div class="morebox" id="moreBox">${more.map(x => fieldHTML(x, vals)).join('')}</div>` : ''}
+    <div class="heard" id="heardBox"><textarea id="heardTxt" placeholder="What I heard — edit it, or paste a WhatsApp message here"></textarea><button type="button" id="refill">Fill the form from this</button></div>
+    <div class="row" style="margin:-8px 0 12px"><button type="button" class="mic-s" id="pasteBtn" style="margin:0">or paste / type a message</button></div>
+    <form class="f" id="theForm" novalidate>${body}
       <div class="savebar"><button type="button" class="ghost" data-back>Back</button><button type="submit" class="primary" id="saveBtn">Save</button></div></form>`);
   applyShow(); budgetTotal();
 }
 function readForm(){
   const v = {}, form = $('#theForm'); if (!form) return v;
   form.querySelectorAll('[data-k]').forEach(el => { const k = el.dataset.k;
-    if (el.dataset.multi) v[k] = [...el.querySelectorAll('.chip.on')].map(c => c.dataset.pick);
+    if (el.dataset.msel) v[k] = [...el.querySelectorAll('input[type=checkbox]:checked')].map(c => c.value);
+    else if (el.dataset.multi) v[k] = [...el.querySelectorAll('.chip.on')].map(c => c.dataset.pick);
     else if (el.dataset.single) v[k] = el.querySelector('.chip.on')?.dataset.pick || '';
     else v[k] = el.value.trim() });
   v.__btype = form.querySelector('[data-btype] .on')?.dataset.b || 'One-time';
@@ -980,6 +1044,11 @@ function budgetTotal(){ const t = $('#bTotal'); if (!t) return; const v = readFo
 
 $('#sheet').addEventListener('click', e => {
   const fm = e.target.closest('[data-form]'); if (fm){ openForm(fm.dataset.form); return }
+  const ft = e.target.closest('[data-ftab]'); if (ft){ showPane(ft.dataset.ftab); return }
+  const mb = e.target.closest('.msel-btn'); if (mb){ const pop = mb.nextElementSibling, was = pop.hidden; document.querySelectorAll('.msel-pop').forEach(p => p.hidden = true); pop.hidden = !was; if (!pop.hidden) pop.querySelector('.msel-q').focus(); return }
+  if (!e.target.closest('.msel')) document.querySelectorAll('.msel-pop').forEach(p => p.hidden = true);
+  if (e.target.closest('#pasteBtn')){ $('#heardBox').classList.add('on'); $('#heardTxt').focus(); return }
+  if (e.target.closest('#refill')){ const t = $('#heardTxt').value.trim(); if (t) fillFromSpeech(t); return }
   if (e.target.closest('[data-close]')){ closeSheet(); return }
   if (e.target.closest('#signout')){ api('api/auth', { method:'DELETE' }).finally(() => location.reload()); return }
   if (e.target.closest('[data-back]')){ openAddMenu(); return }
@@ -995,21 +1064,28 @@ $('#sheet').addEventListener('click', e => {
   if (e.target.closest('#voiceAll')){ voiceAll(); return }
   const mic = e.target.closest('[data-mic]'); if (mic){ dictate(mic, document.getElementById(mic.dataset.mic)); return }
 });
-$('#sheet').addEventListener('input', e => { if (e.target.closest('.budget')) budgetTotal() });
+$('#sheet').addEventListener('input', e => { if (e.target.closest('.budget')) budgetTotal();
+  if (e.target.classList.contains('msel-q')){ const q = e.target.value.toLowerCase(), list = e.target.nextElementSibling;
+    list.querySelectorAll('.msel-opt').forEach(o => o.hidden = q && !o.textContent.toLowerCase().includes(q));
+    list.querySelectorAll('.cat-h').forEach(h => { let n2 = h.nextElementSibling, any = false; while (n2 && n2.classList.contains('msel-opt')){ if (!n2.hidden) any = true; n2 = n2.nextElementSibling } h.hidden = !any }) } });
+function mselLabel(box){ const names = [...box.querySelectorAll('input:checked')].map(c => c.nextElementSibling.textContent), v = box.querySelector('.msel-val'); v.textContent = names.join(', ') || 'Select one or more…'; v.classList.toggle('ph', !names.length) }
+function showPane(k){ document.querySelectorAll('[data-ftab]').forEach(b => b.classList.toggle('on', b.dataset.ftab === k)); document.querySelectorAll('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== k) }
+function tabBadges(){ document.querySelectorAll('[data-ftab]').forEach(b => { const c = document.querySelectorAll(`[data-pane="${b.dataset.ftab}"] .fld.filled`).length; b.querySelector('i').textContent = c ? `· ${c}` : '' }) }
 $('#sheet').addEventListener('change', e => {
+  const ms = e.target.closest('.msel'); if (ms){ mselLabel(ms); return }
   if (FORM?.key === 'update_project' && e.target.dataset.k === '__rec'){ openForm('update_project', null, e.target.value); return }
   applyShow();
 });
 function editLead(id){ const f = F(D.by.leads[id]), ret = f.Engagement === 'Retainer';
   openForm('lead', { Company: f.Company, 'Contact Name': f['Contact Name'], Phone: f.Phone, 'Services Interested': f['Services Interested'] || [], __btype: ret ? 'Retainer' : 'One-time',
     __total: ret ? '' : f['Estimated Value'], __monthly: f['Monthly Budget'], __months: f['Retainer Months'], 'Requirement Summary': f['Requirement Summary'], Source: f.Source,
-    'Referred By': f['Referred By'], Designation: f.Designation, Email: f.Email, Owner: (f.Owner||[])[0], 'Next Follow-up': f['Next Follow-up'] }, id) }
+    'Referred By': f['Referred By'], Designation: f.Designation, Email: f.Email, Owner: (f.Owner||[])[0] }, id) }
 
 $('#sheet').addEventListener('submit', async e => {
   if (e.target.id !== 'theForm') return; e.preventDefault(); if (!FORM) return;
   const raw = readForm(), { key, def } = FORM, all = flat(FORM.fields);
   const missing = all.filter(x => x.req && !(Array.isArray(raw[x.k]) ? raw[x.k].length : raw[x.k]));
-  if (missing.length){ toast(`Fill in: ${missing.map(x=>x.l).join(', ')}`, 'sit'); return }
+  if (missing.length){ if (missing[0].tab) showPane(missing[0].tab); toast(`Fill in: ${missing.map(x=>x.l).join(', ')}`, 'sit'); return }
   if (raw.Client === '__new' && !raw.__newClient){ toast('Type the new client’s name', 'sit'); return }
   const fields = {}; let newClientName = null, type = key, recordId = FORM.recId;
   for (const x of all){
@@ -1043,7 +1119,7 @@ function startRec(onText, onEnd){
   if (!SR){ toast('Voice isn’t supported in this browser. Try Chrome, or Safari on iPhone.', 'sit'); return false }
   recog = new SR(); recog.lang = 'en-IN'; recog.interimResults = true; recog.continuous = true;
   recog.onresult = ev => { let s = ''; for (let i = 0; i < ev.results.length; i++) s += ev.results[i][0].transcript; onText(s) };
-  recog.onerror = ev => { if (ev.error !== 'no-speech' && ev.error !== 'aborted') toast('Mic: ' + ev.error, 'sit') };
+  recog.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') toast('The mic is blocked. Allow microphone access for this site in your browser, then try again.', 'sit'); else if (ev.error === 'network') toast('Voice needs an internet connection.', 'sit'); else if (ev.error !== 'no-speech' && ev.error !== 'aborted') toast('Mic: ' + ev.error, 'sit') };
   recog.onend = () => { recog = null; onEnd && onEnd() };
   try { recog.start(); return true } catch(e){ toast('Mic: ' + e.message, 'sit'); return false }
 }
@@ -1054,14 +1130,15 @@ function dictate(btn, ta){
 }
 let heard = '';
 function voiceAll(){
-  const btn = $('#voiceAll'), tr = $('#transcript');
+  const btn = $('#voiceAll');
   if (recog && recBtn === btn){ stopRec(); return } if (recog) stopRec();
   heard = '';
-  const ok = startRec(s => { heard = s; tr.textContent = s; tr.classList.add('on') }, async () => {
+  const box = $('#heardBox'), ta = $('#heardTxt');
+  const ok = startRec(s => { heard = s; ta.value = s; box.classList.add('on') }, async () => {
     btn.classList.remove('rec'); recBtn = null; $('#vTitle').textContent = 'Tap and say it all';
-    if (heard.trim()) await fillFromSpeech(heard.trim());
+    if (heard.trim()) await fillFromSpeech(heard.trim()); else $('#vSub').textContent = 'I didn’t catch anything. Tap and try again, a little closer to the mic.';
   });
-  if (ok){ recBtn = btn; btn.classList.add('rec'); $('#vTitle').textContent = 'Listening… tap to stop'; tr.textContent = '…'; tr.classList.add('on') }
+  if (ok){ recBtn = btn; btn.classList.add('rec'); $('#vTitle').textContent = 'Listening… tap again when you’re done'; ta.value = ''; box.classList.add('on') }
 }
 function voiceSpec(){
   const out = [];
@@ -1071,7 +1148,7 @@ function voiceSpec(){
     if (x.k === '__rec' || x.k === '__parent') { out.push({ key:x.k, label:x.l, type:'choice', options:x.o.map(o=>o.l) }); continue }
     if (x.t === 'client'){ out.push({ key:'Client', label:'Client / company name (may be new)', type:'text' }); continue }
     const o = x.o ? x.o.map(o => o.l) : undefined;
-    out.push({ key:x.k, label:x.l + (x.k === FORM.def.main ? ' (main notes: put the substance here)' : ''), type: x.t === 'multi' ? 'multi' : x.t === 'chips' || x.t === 'select' ? 'choice' : (x.t || 'text'), options:o });
+    out.push({ key:x.k, label:x.l + (x.k === FORM.def.main ? ' (main notes: put the substance here)' : ''), type: x.t === 'multi' || x.t === 'msel' ? 'multi' : x.t === 'chips' || x.t === 'select' ? 'choice' : (x.t || 'text'), options:o });
   }
   return out;
 }
@@ -1086,6 +1163,7 @@ async function fillFromSpeech(text){
   const count = applyValues(vals);
   $('#vSub').textContent = count ? `Filled ${count} field${count>1?'s':''}. Check them, then Save. Tap again to add more.` : 'Couldn’t pick out details. Your words went into the notes box.';
   if (!count){ const ta = document.querySelector(`[data-k="${CSS.escape(FORM.def.main)}"]`); if (ta) ta.value = (ta.value ? ta.value + ' ' : '') + text }
+  tabBadges();
 }
 function applyValues(vals){
   let c = 0; const all = flat(FORM.fields), mark = k => { const w = document.querySelector(`[data-fk="${CSS.escape(k)}"]`) || document.querySelector(`[data-k="${CSS.escape(k)}"]`)?.closest('.fld'); if (w){ w.classList.add('filled'); if (w.closest('#moreBox')) $('#moreBox').classList.add('on') } c++ };
@@ -1094,32 +1172,84 @@ function applyValues(vals){
   for (const k of ['__total','__monthly','__months']) if (vals[k]){ const el = document.querySelector(`[data-k="${k}"]`); if (el){ el.value = n(vals[k]); mark('__budget') } }
   for (const x of all){ const v = vals[x.k]; if (v == null || v === '' || x.t === 'budget') continue;
     if (x.t === 'client' || x.k === 'Client'){ const sel = $('#f_Client'); const m = match(clientOpts(), v); if (m) sel.value = m.v; else { sel.value = '__new'; $('#f___newClient').value = v } mark(x.k); continue }
+    if (x.t === 'msel'){ const box = document.querySelector(`.msel[data-k="${CSS.escape(x.k)}"]`); if (!box) continue; let hit = false;
+      [].concat(v).forEach(lbl => { const m = match(x.o, lbl); if (m){ const cb = box.querySelector(`input[value="${CSS.escape(m.v)}"]`); if (cb){ cb.checked = true; hit = true } } }); if (hit){ mselLabel(box); mark(x.k) } continue }
     if (x.t === 'chips' || x.t === 'multi'){ const box = document.querySelector(`.pick[data-k="${CSS.escape(x.k)}"]`); if (!box) continue; let hit = false;
       if (x.t === 'chips') box.querySelectorAll('.chip').forEach(c2 => c2.classList.remove('on'));
       [].concat(v).forEach(lbl => { const m = match(x.o, lbl); if (m){ box.querySelector(`[data-pick="${CSS.escape(m.v)}"]`)?.classList.add('on'); hit = true } }); if (hit) mark(x.k); continue }
-    if (x.t === 'select'){ const m = match(x.o, v); if (m){ document.querySelector(`[data-k="${CSS.escape(x.k)}"]`).value = m.v; mark(x.k); if (x.k === '__rec') { openForm('update_project', null, m.v); return c } } continue }
+    if (x.t === 'select'){ const m = match(x.o, v) || x.o.find(o => first(o.l).toLowerCase() === String(v).toLowerCase()); if (m){ document.querySelector(`[data-k="${CSS.escape(x.k)}"]`).value = m.v; mark(x.k); if (x.k === '__rec') { openForm('update_project', null, m.v); return c } } continue }
     const el = document.querySelector(`[data-k="${CSS.escape(x.k)}"]`); if (!el) continue;
     if (x.t === 'textarea' && el.value) el.value = el.value + '\n' + v; else el.value = x.t === 'number' ? n(v) : v; mark(x.k) }
   applyShow(); budgetTotal(); return c;
 }
-// Rough on-device fallback for when the voice AI isn't configured.
+// On-device parser, used when the voice AI key isn't set. Works on lower-case speech.
+const STOPW = new Set('who that which and they she he it wants want needs need is are was were for about at from with in on to the a an her his their our we us budget number phone email contact around roughly approx also but so via over by of this said asked looking'.split(' '));
+const NOTCO = new Set(['event','events','an event','the event','a party','office','home','work','instagram','linkedin','whatsapp','coffee','lunch','dinner','meeting','call']);
+const SYN = [['reels','Reels Editing'],['reel','Reels Editing'],['social media','Content Calendar & Management'],['content calendar','Content Calendar & Management'],['community','Community Management'],['carousel','Carousels'],['static post','Static Posts'],['posts','Static Posts'],['logo animation','Logo Animation'],['logo','Identity Design'],['brand identity','Identity Design'],['branding','Identity Design'],['rebrand','Identity Design'],['brand strategy','Brand Strategy'],['strategy','Brand Strategy'],['naming','Naming'],['name for','Naming'],['packaging','Packaging Graphics'],['label','Label Design'],['dieline','Packaging Structure / Dieline'],['mockup','3D Packaging Mockups'],['website','Webflow / No-code Build'],['web site','Webflow / No-code Build'],['landing page','Webflow / No-code Build'],['webflow','Webflow / No-code Build'],['app design','UI Design'],['app','UI Design'],['ui','UI Design'],['ux','UX Research'],['wireframe','Wireframing'],['prototype','Prototyping'],['design system','Design Systems'],['video','Videography'],['shoot','Videography'],['film','Videography'],['photo','Photography'],['explainer','Explainer Animation'],['character','Character Animation'],['3d','3D Modelling & Rendering'],['animation','2D Motion Graphics'],['motion','2D Motion Graphics'],['copy','Copywriting'],['script','Scriptwriting'],['content strategy','Content Strategy'],['ads','Paid Social'],['paid','Paid Social'],['performance','Paid Social'],['illustration','Illustration'],['deck','Presentation Design'],['presentation','Presentation Design'],['print','Print Collateral'],['brochure','Print Collateral'],['graphic','Graphic Design'],['voiceover','Voiceover'],['voice over','Voiceover'],['music','Music / SFX']];
+const CITIES = ['Mumbai','Pune','Bengaluru','Bangalore','Delhi','Gurgaon','Gurugram','Noida','Hyderabad','Chennai','Kolkata','Ahmedabad','Goa','Jaipur','Indore','Chandigarh','Kochi','Lucknow','Surat','Thane','Navi Mumbai'];
+const MONTHS = ['january','february','march','april','may','june','july','august','september','october','november','december'];
+const capW = s => s.replace(/(^|\s)([a-z])/g, (m, sp, c) => sp + c.toUpperCase());
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function phrase(after, max){ const out = []; for (const w0 of after.trim().split(/\s+/)){ const end = /[.,!?;:]$/.test(w0), w = w0.replace(/[.,!?;:]+$/,''), wl = w.toLowerCase(); if (!w || STOPW.has(wl) || /^\d/.test(w) || out.length >= max) break; out.push(w); if (end) break } return out.join(' ') }
 function localParse(t){
-  const out = {}, low = t.toLowerCase(), all = flat(FORM.fields), has = k => all.some(x => x.k === k);
-  const em = t.match(/[\w.+-]+@[\w-]+\.[\w.]+/); if (em && has('Email')) out.Email = em[0];
-  const ph = t.replace(/(\d)\s+(?=\d)/g,'$1').match(/(\+?91)?[6-9]\d{9}/); if (ph && has('Phone')) out.Phone = ph[0];
-  const amt = s => { const m = s.match(/(\d+(?:\.\d+)?)\s*(crore|cr|lakhs?|lacs?|l\b|k\b|thousand)?/i); if (!m) return 0; const u = (m[2]||'').toLowerCase(); return Math.round(parseFloat(m[1]) * (u.startsWith('cr') ? 1e7 : /^l/.test(u) ? 1e5 : /^(k|th)/.test(u) ? 1e3 : 1)) };
+  const out = {}, all = flat(FORM.fields), has = k => all.some(x => x.k === k), key = FORM.key;
+  const W = { one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,eighteen:18,twenty:20,thirty:30,fifty:50,hundred:100 };
+  let s = ' ' + t.replace(/\s+/g, ' ').trim() + ' ';
+  s = s.replace(/\b([a-z0-9._-]+)\s+(?:at the rate|at|@)\s+([a-z0-9-]+)\s+dot\s+([a-z]{2,6})(?:\s+dot\s+([a-z]{2,6}))?\b/gi, (m, a, b, c, d) => ` ${a}@${b}.${c}${d ? '.' + d : ''} `);
+  const em = s.match(/[\w.+-]+@[\w-]+\.[a-z.]{2,}/i); if (em && has('Email')){ out.Email = em[0].replace(/\.$/,'').toLowerCase(); s = s.replace(em[0], ' ') }
+  const ph = s.replace(/(\d)[\s-]+(?=\d)/g, '$1').match(/(?:\+?91)?[6-9]\d{9}\b/); if (ph && has('Phone')) out.Phone = ph[0];
+  let low = s.toLowerCase().replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|eighteen|twenty|thirty|fifty|hundred)\b/g, w => W[w]).replace(/(\d),(?=\d)/g, '$1').replace(/(\d)\s*(?:and a half|\.5)\s*(lakhs?|lacs?|crores?|k)/g, '$1.5 $2');
+  low = low.replace(/(\+?91)?[6-9]\d{9}/g, ' ').replace(/(\d)[\s-]+(\d{3,})/g, '$1$2');
+  const mult = u => /^c/.test(u) ? 1e7 : /^(l|lakh|lac)/.test(u) ? 1e5 : /^(k|th)/.test(u) ? 1e3 : 1;
+  const AMT = '(\\d+(?:\\.\\d+)?)\\s*(crores?|cr|lakhs?|lacs?|l|k|thousand)?';
   if (all.some(x => x.t === 'budget')){
-    const mo = low.match(/(\d+)\s*months?/), pm = low.match(/(\d+(?:\.\d+)?\s*(?:crore|cr|lakhs?|lacs?|l|k|thousand)?)\s*(?:rupees\s*)?(?:a|per|every)\s*month|monthly\s*(?:of\s*)?(\d+(?:\.\d+)?\s*(?:lakhs?|k|thousand)?)/);
-    if (pm || /retainer/.test(low)){ out.__btype = 'Retainer'; if (pm) out.__monthly = amt(pm[1] || pm[2]); if (mo) out.__months = +mo[1] }
-    else { const bm = low.match(/(?:budget|around|about|₹|rs\.?|rupees)\s*(?:of\s*|is\s*)?(\d+(?:\.\d+)?\s*(?:crore|cr|lakhs?|lacs?|l|k|thousand)?)/); if (bm){ out.__btype = 'One-time'; out.__total = amt(bm[1]) } }
+    const mo = low.match(/(\d+)\s*months?/), pm = low.match(new RegExp(AMT + '\\s*(?:rupees|rs\\.?|inr)?\\s*(?:a|per|every|each|\\/)\\s*month')) || low.match(new RegExp('(?:monthly|per month|retainer)\\D{0,25}?' + AMT));
+    if (pm){ out.__btype = 'Retainer'; out.__monthly = Math.round(parseFloat(pm[1]) * mult((pm[2]||'').toLowerCase())); if (mo) out.__months = +mo[1] }
+    else if (/retainer|monthly|every month/.test(low)){ out.__btype = 'Retainer'; if (mo) out.__months = +mo[1] }
+    else { const bm = low.match(new RegExp('(?:budget|around|about|approx\\w*|roughly|₹|rs\\.?|inr|rupees|worth|costs?|quote)\\D{0,15}?' + AMT)) || low.match(/(\d+(?:\.\d+)?)\s*(crores?|cr|lakhs?|lacs?|k|thousand)\b/);
+      if (bm){ const v = Math.round(parseFloat(bm[1]) * mult((bm[2]||'').toLowerCase())); if (v >= 1000){ out.__btype = 'One-time'; out.__total = v } } }
   }
-  const co = t.match(/\b(?:from|at|with|for|client is|company is|brand is|called)\s+([A-Z][\w&.'-]*(?:\s+(?:[A-Z][\w&.'-]*|&|and|of))*)/);
-  if (co){ if (has('Company')) out.Company = co[1].trim(); if (has('Client')) out.Client = co[1].trim() }
-  const pn = t.match(/\b(?:[Mm]et|[Ss]poke (?:to|with)|[Cc]all(?:ed)? with|contact is|[Tt]alked to)\s+([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)/); if (pn && has('Contact Name')) out['Contact Name'] = pn[1];
-  for (const x of all) if ((x.t === 'multi' || x.t === 'chips') && x.o){ const hits = x.o.filter(o => low.includes(o.l.toLowerCase())).map(o => o.l); if (hits.length) out[x.k] = x.t === 'multi' ? hits : hits[0] }
-  const src = [['instagram','Instagram DM'],['linkedin','LinkedIn'],['referr','Referral'],['website','Inbound website'],['event','Event/network']].find(([k]) => low.includes(k)); if (src && has('Source')) out.Source = src[1];
-  if (/tomorrow/.test(low)){ const dk = all.find(x => x.t === 'date' && !x.def)?.k || 'Next Follow-up'; if (has(dk)) out[dk] = plus(1) }
-  if (FORM.def.main && has(FORM.def.main)) out[FORM.def.main] = t;
+  // company / client
+  const coKeys = ['Company','Client'].filter(has);
+  if (coKeys.length){
+    let co = '';
+    const m1 = s.match(/\b(?:company|brand|client|business|startup)\s+(?:is\s+|called\s+|named\s+)?(?:called\s+|named\s+)?(.+)/i); if (m1) co = phrase(m1[1], 4);
+    if (!co){ const m0 = s.match(/\b(?:co-?founder|founder|ceo|cmo|owner|head|manager|director|works)\s+(?:of|at)\s+(.+)/i); if (m0) co = phrase(m0[1], 4) }
+    if (!co) for (const m of s.matchAll(/\b(?:from|at|with)\s+(?=\S)/gi)){ const p2 = phrase(s.slice(m.index + m[0].length), 4); if (p2 && !NOTCO.has(p2.toLowerCase())){ co = p2; break } }
+    if (!co){ const m2 = s.match(/([A-Za-z0-9&.'-]+(?:\s+[A-Za-z0-9&.'-]+){0,2})\s+(?:wants|needs|is looking|are looking|asked)/i); if (m2){ const w = m2[1].split(' ').filter(x => !STOPW.has(x.toLowerCase())); if (w.length) co = w.join(' ') } }
+    if (co) coKeys.forEach(k => out[k] = capW(co));
+  }
+  // person
+  const pm2 = s.match(/\b(?:met|meeting with|spoke to|spoke with|talked to|call with|called|contact(?: person)? is|point of contact is|name is|this is|her name is|his name is)\s+(.+)/i);
+  if (pm2){ const p3 = phrase(pm2[1], 2); if (p3 && !NOTCO.has(p3.toLowerCase())){ if (has('Contact Name')) out['Contact Name'] = capW(p3); if (key === 'resource' && has('Name')) out.Name = capW(p3) } }
+  if (key === 'resource' && !out.Name){ const r1 = s.match(/^\s*([A-Za-z]+\s+[A-Za-z]+)[,\s]/); if (r1 && !STOPW.has(r1[1].split(' ')[0].toLowerCase())) out.Name = capW(r1[1]) }
+  const role = low.match(/\b(co-?founder|founder|ceo|cmo|coo|cto|marketing head|head of marketing|brand manager|marketing manager|brand head|creative director|director|owner|manager)\b/); if (role && has('Designation')) out.Designation = capW(role[1]);
+  // source
+  const src = [[/insta(gram)?/, 'Instagram DM'], [/linkedin/, 'LinkedIn'], [/referr|reference|recommended/, 'Referral'], [/website|site form|inbound/, 'Inbound website'], [/event|conference|meetup|summit|party/, 'Event/network'], [/cold|outbound|we reached out/, 'Outbound'], [/existing client|upsell/, 'Existing-client upsell']].find(([re]) => re.test(low));
+  if (src && has('Source')) out.Source = src[1];
+  const rb = s.match(/\breferred (?:by|from)\s+(.+)/i); if (rb && has('Referred By')){ const p4 = phrase(rb[1], 3); if (p4){ out['Referred By'] = capW(p4); out.Source = 'Referral' } }
+  // options: exact names + synonyms
+  for (const x of all){ if (!x.o || !['msel','multi','chips','select'].includes(x.t) || ['__rec','__parent','__kind'].includes(x.k)) continue;
+    if (x.link && x.o.some(o => people().some(t => t.id === o.v))){ const who = x.o.find(o => { const f1 = reEsc(first(o.l).toLowerCase()); return new RegExp(`\\b${f1}\\s+(?:owns|will own|is handling|handles|will handle|is owning)|\\b(?:owner is|owned by|assigned to|handled by|give it to)\\s+${f1}\\b`).test(low) }); if (who) out[x.k] = who.l; continue }
+    let hits = x.o.filter(o => new RegExp('\\b' + reEsc(o.l.toLowerCase()) + '\\b').test(low)).map(o => o.l);
+    if (x.o.some(o => o.g)) SYN.forEach(([w, cap]) => { if (new RegExp('\\b' + reEsc(w) + '\\b').test(low) && x.o.some(o => o.l === cap) && !hits.includes(cap)) hits.push(cap) });
+    if (x.link && !hits.length) hits = x.o.filter(o => new RegExp('\\b' + reEsc(first(o.l).toLowerCase()) + '\\b').test(low)).map(o => o.l);
+    if (x.k === 'Secondary Capabilities' && out['Primary Capability']) hits = hits.filter(h => h !== out['Primary Capability']);
+    if (hits.length) out[x.k] = (x.t === 'msel' || x.t === 'multi') ? hits : hits[0] }
+  if (has('__kind')){ if (/\b(more work|change request|additional|add-?on|extra)\b/.test(low)) out.__kind = 'More work on a live project'; else if (/\bpitch(?:ing)? (?:for|to)\b|\bspec work\b|\bon spec\b/.test(low)) out.__kind = 'Pitch' }
+  if (has('City')){ const c = CITIES.find(c2 => new RegExp('\\b' + c2.toLowerCase() + '\\b').test(low)); if (c) out.City = c === 'Bangalore' ? 'Bengaluru' : c }
+  if (has('Own Rate')){ const r = low.match(new RegExp(AMT + '\\s*(?:rupees|rs)?\\s*(?:per|a|an|for each)\\s*(hour|day|second|screen|sku|deliverable|post|month|project)')); if (r){ out['Own Rate'] = Math.round(parseFloat(r[1]) * mult((r[2]||'').toLowerCase())); out['Own Pricing Unit'] = ({hour:'Per hour',day:'Per day',second:'Per second (animation)',screen:'Per screen (UI)',sku:'Per SKU (packaging)',deliverable:'Per deliverable',post:'Per deliverable',month:'Per month (retainer)',project:'Fixed project'})[r[3]] } }
+  // project name for requests/projects
+  if (has('Project Name') && !out['Project Name']){ const pn2 = s.match(/\b(?:wants?|needs?|asked for|looking for|requested)\s+(?:a |an |some |us to do |us to make )?(.+)/i); if (pn2){ const p5 = pn2[1].split(/[,.;]| budget| for \d| by | around | about /i)[0].trim().split(' ').slice(0,6).join(' '); if (p5) out['Project Name'] = p5.charAt(0).toUpperCase() + p5.slice(1) } }
+  if (has('__rec')){ const pr = D.T.projects.find(p => low.includes(String(F(p)['Project Name']||'').toLowerCase())); if (pr) out.__rec = `${F(pr)['Project Name']} · ${clientOf(pr)}` }
+  // dates
+  const dateKey = all.find(x => x.t === 'date' && !x.def)?.k || all.find(x => x.t === 'date')?.k;
+  if (dateKey){ let d = null;
+    if (/\btomorrow\b/.test(low)) d = plus(1); else if (/\bnext week\b/.test(low)) d = plus(7); else if (/\bin (\d+) days?\b/.test(low)) d = plus(+low.match(/\bin (\d+) days?\b/)[1]);
+    const dm = low.match(new RegExp('\\b(?:by|before|on|till|until|deadline)\\s+(?:the\\s+)?(\\d{1,2})(?:st|nd|rd|th)?(?:\\s+(?:of\\s+)?(' + MONTHS.join('|') + '|' + MONTHS.map(m=>m.slice(0,3)).join('|') + '))?'));
+    if (dm){ const day = +dm[1], mi = dm[2] ? MONTHS.findIndex(m => m.startsWith(dm[2].slice(0,3))) : TODAY.getMonth(); let dt = new Date(TODAY.getFullYear(), mi, day); if (dt < TODAY) dt = new Date(dt.getFullYear() + (dm[2] ? 1 : 0), dm[2] ? mi : mi + 1, day); d = iso(dt) }
+    if (d) out[dateKey] = d }
+  if (FORM.def.main && has(FORM.def.main)) out[FORM.def.main] = t.trim();
   return out;
 }
 
