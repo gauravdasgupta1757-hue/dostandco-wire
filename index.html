@@ -54,9 +54,9 @@ a{color:var(--pd)}
 .ibtn{width:40px;height:40px;border-radius:50%;border:0;background:var(--card);display:grid;place-items:center;font-weight:800}
 .ava{width:40px;height:40px;border-radius:50%;background:var(--p);color:#fff;font-family:var(--mono);display:grid;place-items:center;font-weight:800;border:0}
 /* ---------- bottom dock with centre Add + More pop-up ---------- */
-.morepop{position:absolute;right:0;bottom:calc(100% + 10px);background:#fff;border-radius:18px;padding:6px;box-shadow:0 14px 34px rgba(30,30,28,.18);display:flex;flex-direction:column;min-width:176px;border:1px solid var(--line)}
-.morepop button{display:flex;gap:10px;align-items:center;border:0;background:none;padding:10px 12px;border-radius:12px;font-weight:700;font-size:14px;color:var(--ink);text-align:left}
-.morepop button svg{width:18px;height:18px;flex:none}
+.morepop{position:absolute;right:0;bottom:calc(100% + 14px);background:#fff;border-radius:18px;padding:6px;box-shadow:0 14px 34px rgba(30,30,28,.18);display:flex;flex-direction:column;min-width:210px;border:1px solid var(--line)}
+.morepop button{display:flex;gap:12px;align-items:center;border:0;background:none;padding:13px 14px;border-radius:14px;font-weight:800;font-size:15.5px;color:var(--ink);text-align:left}
+.morepop button svg{width:22px;height:22px;flex:none}
 .morepop button.on,.morepop button:hover{background:var(--pl);color:var(--pd)}
 /* follow-up board */
 .fu{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) 92px minmax(0,1.3fr) auto;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
@@ -90,12 +90,13 @@ a{color:var(--pd)}
 .heard button{margin-top:6px;border:0;background:var(--p);color:#fff;border-radius:999px;padding:7px 14px;font-weight:800;font-size:13px}
 
 .dock{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;max-width:calc(100vw - 20px)}
-.dock .bar{display:flex;align-items:center;gap:2px;background:var(--p);border-radius:999px;padding:6px;box-shadow:0 10px 30px rgba(86,51,245,.35)}
-.dock .tab{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:#DCD4FF;border-radius:999px;padding:7px 12px;font-weight:700;font-size:11px;min-width:58px}
-.dock .tab svg{width:19px;height:19px}
-.dock .tab:hover{background:rgba(255,255,255,.1)}
+.dock .bar{display:flex;align-items:center;justify-content:space-between;gap:4px;background:var(--p);border-radius:999px;padding:8px 10px;box-shadow:0 12px 34px rgba(86,51,245,.38);min-width:min(560px,calc(100vw - 20px))}
+.dock .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:#E2DBFF;border-radius:22px;padding:10px 16px;font-weight:800;font-size:13px;min-width:78px}
+.dock .tab svg{width:24px;height:24px}
+.dock .tab:hover{background:rgba(255,255,255,.12)}
+.dock .tab span{white-space:nowrap}
 .dock .tab.on{background:var(--yellow);color:var(--ink)}
-.dock .plus{border:4px solid #fff;background:var(--yellow);color:var(--ink);width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:700;line-height:1;margin:-18px 6px 0;box-shadow:0 8px 20px rgba(30,30,28,.25);flex:none}
+.dock .plus{border:5px solid #fff;background:var(--yellow);color:var(--ink);width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:36px;font-weight:700;line-height:1;margin:-26px 8px 0;box-shadow:0 10px 24px rgba(30,30,28,.28);flex:none}
 .dock .fold{border:0;background:rgba(255,255,255,.14);color:#fff;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;margin-left:4px;flex:none}
 .dock .fold svg{width:16px;height:16px;transition:transform .2s}
 .dock.min .tab{display:none}
@@ -104,13 +105,13 @@ a{color:var(--pd)}
 .dock .menulab{display:none;color:#fff;font-weight:800;font-size:13px;padding:0 10px 0 6px}
 .dock.min .menulab{display:block}
 @media(max-width:600px){
-  .dock .tab{min-width:0;padding:7px 7px;font-size:9.5px}
-  .dock .tab svg{width:18px;height:18px}
-  .dock .plus{width:52px;height:52px;font-size:26px;margin:-16px 3px 0}
-  .dock .fold{width:30px;height:30px;margin-left:2px}
+  .dock{bottom:calc(10px + env(safe-area-inset-bottom))}
+  .dock .bar{padding:7px 8px}
+  .dock .tab{min-width:0;padding:9px 6px;font-size:11.5px;border-radius:18px}
+  .dock .tab svg{width:23px;height:23px}
+  .dock .plus{width:64px;height:64px;font-size:32px;margin:-22px 4px 0}
 }
-@media(max-width:380px){.dock .tab span{display:none}.dock .tab{padding:9px 7px}}
-main{max-width:1200px;margin:0 auto;padding:14px 18px 130px}
+main{max-width:1200px;margin:0 auto;padding:14px 18px 150px}
 /* ---------- type ---------- */
 .hello{display:flex;align-items:flex-end;gap:12px;margin:6px 0 14px}
 .hello h1{font-family:var(--disp);font-weight:800;letter-spacing:-.03em;font-size:clamp(30px,5vw,44px);line-height:1;margin:0;letter-spacing:.005em}
@@ -364,7 +365,7 @@ const OPTS = {
 const S = { tab: 'pulse', period: 'Q', demo: false, user: null, auth: {}, pulledAt: null, filt: {}, leadView: 'cards' };
 let D = null;
 const store = { get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } }, set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} } };
-const TABS = [['pulse','Pulse'],['pipeline','Leads'],['projects','Projects'],['timelines','Timelines'],['money','Money'],['bench','Bench']];
+const TABS = [['pulse','Pulse'],['pipeline','Leads'],['projects','Projects'],['followups','Follow-ups'],['timelines','Timelines'],['money','Money'],['bench','Bench']];
 
 /* ============================ UTILS ============================ */
 const $ = (s, el=document) => el.querySelector(s);
@@ -630,6 +631,19 @@ function vFollowups(open){
         <div class="btns"><button class="spoke" data-fuspoke="${l.id}" title="Mark that we spoke today">Spoke today</button><button class="save" data-fusave="${l.id}">Save</button></div>
       </div>` }).join('')}</div>`;
 }
+function vFollowPage(){
+  const list = D.T.leads.filter(l => FLOW.includes(F(l).Stage || 'New') || F(l).Stage === 'Nurture');
+  const k = l => { const d = pd(F(l)['Next Follow-up']); return d ? dd(d, TODAY) : null };
+  const over = list.filter(l => k(l) != null && k(l) < 0), today = list.filter(l => k(l) === 0), week = list.filter(l => k(l) > 0 && k(l) <= 7), none = list.filter(l => k(l) == null);
+  return `<div class="hello">${cat('sit')}<div><h1>Follow-ups</h1><div class="sub">Set each lead’s status and when to chase it next.</div></div></div>
+  <div class="grid g4">
+    <div class="card purple"><div class="lab">Overdue</div><div class="big num">${over.length}</div><div class="sub">chase these first</div></div>
+    <div class="card peach"><div class="lab">Due today</div><div class="big num">${today.length}</div></div>
+    <div class="card mint"><div class="lab">Next 7 days</div><div class="big num">${week.length}</div></div>
+    <div class="card"><div class="lab">No date set</div><div class="big num">${none.length}</div></div>
+  </div>
+  ${sec('All open leads', list.length, vFollowups(list), true, 'Pick the status and the number of days until the next follow-up, then Save. “Spoke today” logs today as the last contact.')}`;
+}
 function vPipeline(){
   const leads = D.T.leads;
   const open = leads.filter(l => FLOW.includes(F(l).Stage || 'New')), won = leads.filter(l => F(l).Stage === 'Won'), lost = leads.filter(l => F(l).Stage === 'Lost'), nur = leads.filter(l => F(l).Stage === 'Nurture');
@@ -641,11 +655,10 @@ function vPipeline(){
   <div class="grid g4">
     <div class="card purple"><div class="lab">Open</div><div class="big num">${open.length}</div><div class="sub">${inr(sum(open,l=>F(l)['Estimated Value']))} on the table</div></div>
     <div class="card"><div class="lab">Likely value ${info('Each lead’s value × the chance of winning at its stage.')}</div><div class="big num">${inr(sum(open,wv))}</div></div>
-    <div class="card mint"><div class="lab">Follow-ups due</div><div class="big num ${overdue?'neg':''}">${overdue}</div><div class="sub">today or overdue</div></div>
+    <div class="card mint" data-tab="followups" style="cursor:pointer"><div class="lab">Follow-ups due</div><div class="big num ${overdue?'neg':''}">${overdue}</div><div class="sub">today or overdue → open</div></div>
     <div class="card peach"><div class="lab">Win rate</div><div class="big num">${won.length+lost.length ? pct(won.length/(won.length+lost.length)) : '—'}</div><div class="sub">${won.length} won · ${lost.length} lost</div></div>
   </div>
   ${sec('Open leads', open.length, open.length ? `<div class="cards">${open.sort((a,b)=>FLOW.indexOf(F(b).Stage||'New')-FLOW.indexOf(F(a).Stage||'New')).map(leadCard).join('')}</div>` : empty('No open leads yet. Tap ＋ and say who you met.','sleep'))}
-  ${sec('Lead follow-ups', [...open,...nur].length, vFollowups([...open,...nur]), true, 'Set the status and how many days until the next follow-up, then Save. “Spoke today” logs today as the last contact.')}
   ${sec('How leads travel', null, `<div class="card funnel">${FLOW.map(s=>`<div class="fr"><span>${SHORT[s]}</span><div class="tr"><i style="width:${st[s].c/maxC*100}%"></i></div><span class="v num"><b>${st[s].c}</b> · ${inr(st[s].v)}</span></div>`).join('')}</div>`, false)}
   ${sec('Where they come from', Object.keys(src).length, Object.keys(src).length ? `<div class="card" style="padding:8px"><div class="scroll"><table class="t"><thead><tr><th>Source</th><th class="r">Leads</th><th class="r">Won</th><th class="r">Won value</th><th class="r">Win rate</th></tr></thead><tbody>${Object.entries(src).sort((a,b)=>b[1].c-a[1].c).map(([s,x])=>`<tr><td><b>${esc(s)}</b></td><td class="r num">${x.c}</td><td class="r num">${x.won}</td><td class="r num">${inr(x.wv)}</td><td class="r num">${x.won+x.lost?pct(x.won/(x.won+x.lost)):'—'}</td></tr>`).join('')}</tbody></table></div></div>` : empty('No leads yet.'), false)}
   ${sec('Won', won.length, won.length?`<div class="cards">${won.map(leadCard).join('')}</div>`:empty('First win incoming.','sit'), false)}
@@ -756,16 +769,16 @@ function vBench(){
 const ICON = {
   pulse:'<path d="M3 12h4l3-8 4 16 3-8h4"/>', pipeline:'<path d="M3 5h18l-7 8v6l-4 2v-8z"/>', projects:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   timelines:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', money:'<path d="M7 5h10M7 9h10M13 9c0 4-3 5-6 5l7 6M7 5c4 0 6 1 6 4"/>', bench:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4 3.4-6 6.5-6s5.7 2 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .6 3.2 2.6 3.5 6"/>',
-  more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>' };
+  followups:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/>', more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>' };
 const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
 function render(){
   if (!D) return;
   const tabBtn = ([k,l]) => `<button class="tab ${S.tab===k?'on':''}" data-tab="${k}" title="${l}">${ico(k)}<span>${l}</span></button>`;
-  const more = ['timelines','money','bench'], dock = $('#dock'); dock.classList.remove('min');
+  const more = ['followups','timelines','money','bench'], dock = $('#dock'); dock.classList.remove('min');
   dock.innerHTML = `<nav class="bar" aria-label="Sections">${tabBtn(TABS[0])}${tabBtn(TABS[1])}<button class="plus" id="plus" aria-label="Add">＋</button>${tabBtn(TABS[2])}
     <button class="tab ${more.includes(S.tab)?'on':''}" id="moreBtnNav" aria-haspopup="true">${ico('more')}<span>${more.includes(S.tab) ? TABS.find(t=>t[0]===S.tab)[1] : 'More'}</span></button></nav>
     <div class="morepop" id="morePop" hidden>${TABS.filter(t=>more.includes(t[0])).map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-tab="${k}">${ico(k)}${l}</button>`).join('')}</div>`;
-  const v = { pulse: vPulse, pipeline: vPipeline, projects: vProjects, timelines: vTimelines, money: vMoney, bench: vBench }[S.tab];
+  const v = { pulse: vPulse, pipeline: vPipeline, followups: vFollowPage, projects: vProjects, timelines: vTimelines, money: vMoney, bench: vBench }[S.tab];
   $('#view').innerHTML = v() + `<footer>${cat('sit')}<span>Dost&amp; Co · the wire${S.demo?' · demo data, nothing is saved':''}</span></footer>`;
 }
 document.addEventListener('click', e => {
