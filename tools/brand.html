@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Brand kit · Dost& Co</title>
+<link rel="icon" href="../logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/wire.css">
+<style>
+.logos{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:560px){.logos{grid-template-columns:1fr}}
+.lg{border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+.lg .stage{aspect-ratio:16/10;display:grid;place-items:center;padding:24px}
+.lg .stage img{max-width:72%;max-height:78%}
+.lg .stage{overflow:hidden}
+.lg .stage img.sq{max-width:none;max-height:none;width:auto;height:clamp(110px,22vw,200px);border-radius:14px;box-shadow:0 0 0 1px rgba(30,30,28,.06)}
+.lg .bar{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid var(--line)}
+.lg .bar b{font-size:14px;flex:1}
+.lg .bar .note{font-family:var(--mono);font-size:11px;color:var(--mute)}
+.sw{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#fff;display:flex;flex-direction:column}
+.sw .chip-c{height:120px;border:0;width:100%;display:flex;align-items:flex-end;padding:12px;font-family:var(--mono);font-weight:700;font-size:13px;text-align:left}
+.sw .meta{padding:12px;display:grid;gap:2px}
+.sw .meta b{font-size:16px}
+.sw .meta span{font-size:13px;color:var(--mute)}
+.vals{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}
+.val{border:1px solid var(--line);background:#fff;border-radius:9px;padding:5px 8px;font-family:var(--mono);font-size:11.5px;display:inline-flex;gap:6px;align-items:center}
+.val:hover{border-color:var(--purple);color:var(--pd)}
+.val svg{width:13px;height:13px}
+.sw.small .chip-c{height:72px}
+.pairs{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:700px){.pairs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pair{border-radius:16px;padding:16px;min-height:108px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--line)}
+.pair .big{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.pair .r{font-family:var(--mono);font-size:11px;display:flex;justify-content:space-between;gap:6px;margin-top:10px}
+.pair .r i{font-style:normal;border-radius:999px;padding:1px 7px;background:rgba(255,255,255,.85);color:var(--ink)}
+.type{display:grid;gap:12px}
+.spec{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.spec .sample{flex:1;min-width:220px}
+.cats{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:700px){.cats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.catc{background:var(--card);border-radius:18px;padding:14px 10px 10px;display:grid;justify-items:center;gap:8px;border:1px solid rgba(86,51,245,.08)}
+.catc svg{height:78px;width:auto;max-width:100%}
+.catc span{font-family:var(--mono);font-size:11.5px;color:var(--mute)}
+.secrow{display:flex;align-items:end;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.secrow h2{margin:0}
+.secrow p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.callout{display:flex;gap:12px;align-items:center;background:var(--pl);border-radius:16px;padding:12px 14px;font-size:14px;margin-top:12px}
+.callout svg.cat{width:44px;flex:none}
+</style>
+</head>
+<body>
+<main class="wrap wide" id="app"><div class="loading">Loading…</div></main>
+<script src="../assets/wire.js"></script>
+<script>
+const { $, esc, ico, cat, gate, copy, toolHeader, toast } = DC;
+
+const COLOURS = [
+  { name:'Dost& Yellow', hex:'#EDBE58', role:'The ground of the logo. Backgrounds, highlights, big moments.' },
+  { name:'Dost& Purple', hex:'#5633F5', role:'The ampersand. Buttons, links, anything you tap.' },
+  { name:'Ink',          hex:'#1E1E1C', role:'Body text and the cat. Never pure black.' },
+  { name:'Paper',        hex:'#FFFFFF', role:'Page background. Lets the two brand colours breathe.' },
+];
+const TINTS = [
+  { name:'Yellow light', hex:'#FBE3A6', role:'Soft highlight' },
+  { name:'Cream',        hex:'#FFF8E8', role:'Card background' },
+  { name:'Purple light', hex:'#EFEBFF', role:'Selected / soft button' },
+  { name:'Purple deep',  hex:'#3E1FD6', role:'Link text on white' },
+];
+const LOGOS = [
+  { file:'logo-square.png',          bg:'#EDBE58', label:'Primary', note:'social avatar, favicon', sq:true },
+  { file:'wordmark-ink.png',         bg:'#FFFFFF', label:'On white',  note:'docs, decks, email' },
+  { file:'wordmark-white-yellow.png',bg:'#5633F5', label:'On purple', note:'& turns yellow' },
+  { file:'wordmark-white.png',       bg:'#1E1E1C', label:'On dark',   note:'photos, video end-cards' },
+];
+const POSES = ['sit','walk','yay','peek','sleep'];
+
+/* colour maths for the copy formats and contrast checks */
+const rgb = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
+function hsl(h){ let [r,g,b] = rgb(h).map(v => v/255); const mx = Math.max(r,g,b), mn = Math.min(r,g,b); let H=0,S=0; const L=(mx+mn)/2;
+  if (mx!==mn){ const d = mx-mn; S = L>.5 ? d/(2-mx-mn) : d/(mx+mn); H = mx===r ? (g-b)/d+(g<b?6:0) : mx===g ? (b-r)/d+2 : (r-g)/d+4; H*=60 }
+  return `hsl(${Math.round(H)}, ${Math.round(S*100)}%, ${Math.round(L*100)}%)` }
+const lum = h => { const c = rgb(h).map(v => { v/=255; return v<=.03928 ? v/12.92 : Math.pow((v+.055)/1.055,2.4) }); return .2126*c[0]+.7152*c[1]+.0722*c[2] };
+const ratio = (a,b) => { const [x,y] = [lum(a),lum(b)].sort((m,n) => n-m); return (x+.05)/(y+.05) };
+const textOn = h => ratio(h,'#1E1E1C') >= ratio(h,'#FFFFFF') ? '#1E1E1C' : '#FFFFFF';
+const varName = n => '--dc-' + n.toLowerCase().replace(/dost& /,'').replace(/\s+/g,'-');
+
+function swatch(c, small){
+  const r = rgb(c.hex).join(', ');
+  return `<div class="sw ${small?'small':''}">
+    <button class="chip-c" style="background:${c.hex};color:${textOn(c.hex)};${c.hex==='#FFFFFF'?'box-shadow:inset 0 -1px 0 var(--line)':''}" data-copy="${c.hex}" data-label="${esc(c.name)} ${c.hex}" aria-label="Copy ${esc(c.name)} hex">${c.hex}</button>
+    <div class="meta"><b>${esc(c.name)}</b>${small?'':`<span>${esc(c.role)}</span>`}${small?`<span>${esc(c.role)}</span>`:''}</div>
+    <div class="vals">
+      <button class="val" data-copy="${c.hex}" data-label="${c.hex}">${ico('copy')}HEX</button>
+      <button class="val" data-copy="rgb(${r})" data-label="rgb(${r})">${ico('copy')}RGB</button>
+      ${small?'':`<button class="val" data-copy="${hsl(c.hex)}" data-label="${hsl(c.hex)}">${ico('copy')}HSL</button>`}
+    </div></div>`;
+}
+function pair(bg, fg, label){
+  const r = ratio(bg, fg), ok = r >= 4.5 ? 'body text ✓' : r >= 3 ? 'big text only' : 'logo / decor only';
+  return `<div class="pair" style="background:${bg};color:${fg}"><span class="big">${esc(label)}</span><span class="r"><span>${fg} on ${bg}</span><i>${r.toFixed(1)}:1 · ${ok}</i></span></div>`;
+}
+function catFile(p){ return cat(p,'').replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace(' class=""','') }
+
+function render(){
+  const cssVars = ':root{\n' + [...COLOURS,...TINTS].map(c => `  ${varName(c.name)}: ${c.hex};`).join('\n') + '\n}';
+  $('#app').innerHTML = `${toolHeader('brand')}
+
+  <section class="sec"><div class="secrow"><div><h2>Logo</h2><p>Pick the version that matches the background. Tap to download a transparent PNG.</p></div></div>
+    <div class="grid logos">${LOGOS.map(l => `<div class="lg"><div class="stage" style="background:${l.sq?'#FFF8E8':l.bg}"><img ${l.sq?'class="sq"':''} src="../assets/brand/${l.file}" alt="Dost& Co logo, ${esc(l.label)}"></div>
+      <div class="bar"><b>${esc(l.label)}</b><span class="note">${esc(l.note)}</span><a class="btn small ghost" href="../assets/brand/${l.file}" download="DostandCo-${l.file}">${ico('down')}PNG</a></div></div>`).join('')}</div>
+    <div class="callout">${cat('peek','cat')}<span>Keep clear space of one “o” around the wordmark. Don’t recolour the letters, stretch it, or put it on a busy photo without the dark version.</span></div>
+  </section>
+
+  <section class="sec"><div class="secrow"><div><h2>Colours</h2><p>Tap a swatch to copy its hex.</p></div>
+    <button class="btn small" data-copy="${esc(cssVars)}" data-label="CSS variables">${ico('copy')}Copy all as CSS</button></div>
+    <div class="grid g4">${COLOURS.map(c => swatch(c)).join('')}</div>
+    <div class="eyebrow" style="margin:18px 0 10px">Tints for UI</div>
+    <div class="grid g4">${TINTS.map(c => swatch(c,true)).join('')}</div>
+  </section>
+
+  <section class="sec"><div class="secrow"><div><h2>What goes on what</h2><p>Checked for readability (WCAG contrast).</p></div></div>
+    <div class="grid pairs">
+      ${pair('#5633F5','#FFFFFF','Book a call')}
+      ${pair('#EDBE58','#1E1E1C','We make brands loud')}
+      ${pair('#FFFFFF','#1E1E1C','Body copy lives here')}
+      ${pair('#1E1E1C','#EDBE58','Dark with yellow')}
+      ${pair('#FFFFFF','#5633F5','Links and buttons')}
+      ${pair('#EDBE58','#FFFFFF','Dost& (logo only)')}
+    </div>
+  </section>
+
+  <section class="sec"><div class="secrow"><div><h2>Type</h2><p>Both are free on Google Fonts.</p></div>
+    <button class="btn small ghost" data-copy="https://fonts.google.com/share?selection.family=Inter:wght@400;600;700;800|Space+Mono:wght@400;700" data-label="Google Fonts link">${ico('copy')}Fonts link</button></div>
+    <div class="type">
+      <div class="card spec"><div class="sample"><div style="font-size:40px;font-weight:800;letter-spacing:-.035em;line-height:1">Inter ExtraBold</div><div style="color:var(--mute);margin-top:6px">Headlines and titles · weight 800 · tight tracking (−3%)</div></div><button class="btn small ghost" data-copy="font-family: 'Inter', sans-serif; font-weight: 800; letter-spacing: -0.03em;" data-label="Inter headline CSS">${ico('copy')}CSS</button></div>
+      <div class="card spec"><div class="sample"><div style="font-size:18px">Inter Regular for body text. Friendly, plain and easy to read at any size.</div><div style="color:var(--mute);margin-top:6px">Body · weight 400–600 · 15–18px</div></div><button class="btn small ghost" data-copy="font-family: 'Inter', sans-serif; font-weight: 400;" data-label="Inter body CSS">${ico('copy')}CSS</button></div>
+      <div class="card spec"><div class="sample"><div style="font-family:var(--mono);font-size:14px;text-transform:uppercase">Space Mono · labels · numbers · tags</div><div style="color:var(--mute);margin-top:6px">Small labels, stats and metadata only</div></div><button class="btn small ghost" data-copy="font-family: 'Space Mono', monospace; text-transform: uppercase; font-size: 12px;" data-label="Space Mono label CSS">${ico('copy')}CSS</button></div>
+    </div>
+  </section>
+
+  <section class="sec"><div class="secrow"><div><h2>The cat</h2><p>Our mascot. Tap a pose to download it as an SVG.</p></div></div>
+    <div class="grid cats">${POSES.map(p => `<button class="catc" data-cat="${p}" aria-label="Download ${p} cat SVG">${cat(p,'')}<span>${p} ↓</span></button>`).join('')}</div>
+  </section>`;
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-copy]'); if (c){ copy(c.dataset.copy, c.dataset.label); return }
+  const k = e.target.closest('[data-cat]');
+  if (k){ const b = new Blob([catFile(k.dataset.cat)], { type:'image/svg+xml' }); const a = document.createElement('a');
+    a.href = URL.createObjectURL(b); a.download = `DostandCo-cat-${k.dataset.cat}.svg`; document.body.appendChild(a); a.click(); a.remove(); toast('Cat downloaded') }
+});
+gate().then(render);
+</script>
+</body>
+</html>
