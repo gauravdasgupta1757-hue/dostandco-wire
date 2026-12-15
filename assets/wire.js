@@ -6,7 +6,7 @@ const ROOT = document.currentScript.src.replace(/assets\/wire\.js.*$/, '');
 
 /* ---------- the tools ---------- */
 const TOOLS = [
-  { id:'leads',    name:'Leads',               sub:'People and brands who might hire us', group:'Our work', icon:'target', sheet:true },
+  { id:'leads',    name:'Leads',               sub:'People and brands who might hire us', group:'Our work', icon:'target', airtable:true },
   { id:'projects', name:'Live projects',       sub:'Work we are doing right now',         group:'Our work', icon:'layers', sheet:true },
   { id:'talent',   name:'Talent',              sub:'Freelancers and studios we work with', group:'Our work', icon:'people', sheet:true },
   { id:'finance',  name:'Financial dashboard', sub:'Money in and money out',              group:'Our work', icon:'rupee',  sheet:true },
@@ -102,6 +102,37 @@ async function saveSheet(tool, file, columns, rows){
   const r = await api('api/sheets', { method:'POST', body });
   if (r._status !== 200) throw new Error(r.error || 'Could not save');
   return r;
+}
+
+/* ---------- leads: live from the Airtable Leads table; in a preview, kept in this browser ---------- */
+const STAGES = ['New','Contacted','Discovery Scheduled','Discovery Done','Brief Received','Proposal in Progress','Proposal Sent','Negotiation','Won','Lost','Nurture'];
+const DEMO_TEAM = [['recDemoGaurav00001','Gaurav Dasgupta'],['recDemoSaurav00001','Saurav Arya'],['recDemoMallika0001','Mallika Garg'],['recDemoTammana0001','Tammana Punjabi'],['recDemoKartik00001','Kartik Mallapur']].map(([id,name]) => ({ id, name, active:true }));
+const demoLeads = () => { try{ return JSON.parse(localStorage.getItem('dc_leads')) || [] }catch(e){ return [] } };
+const demoSave = l => { try{ localStorage.setItem('dc_leads', JSON.stringify(l)) }catch(e){} };
+function demoOwner(o){ if (!o) return undefined; const list = Array.isArray(o) ? o : String(o).split(/[,&/]| and /i);
+  const ids = list.map(x => String(x).trim().toLowerCase()).filter(Boolean).map(x => (DEMO_TEAM.find(t => t.id.toLowerCase() === x || t.name.toLowerCase() === x || t.name.split(' ')[0].toLowerCase() === x || (x === 'gd' && /gaurav/i.test(t.name))) || {}).id).filter(Boolean);
+  return ids.length ? ids : undefined }
+async function getLeads(){
+  if (W.demo) return { leads: demoLeads(), team: DEMO_TEAM, stages: STAGES };
+  const r = await api('api/leads'); if (r._status !== 200) throw new Error(r.error || 'Could not load leads'); return r;
+}
+async function leadAction(body){
+  if (W.demo){
+    const L = demoLeads(), today = new Date().toISOString().slice(0,10);
+    const prep = f => { const o = { ...f }; Object.keys(o).forEach(k => (o[k] === '' || o[k] == null) && delete o[k]); if (o.Owner) o.Owner = demoOwner(o.Owner); if (!o.Owner) delete o.Owner;
+      ['Estimated Value','Monthly Budget','Retainer Months'].forEach(k => { if (o[k] != null){ const n = num(o[k]); n == null ? delete o[k] : o[k] = n } });
+      if (o.Stage){ const m = STAGES.find(x => x.toLowerCase() === String(o.Stage).toLowerCase()); m ? o.Stage = m : delete o.Stage } return o };
+    if (body.action === 'add'){ const f = prep(body.fields); if (!f.Company && !f['Contact Name']) throw new Error('Add at least a company or a contact name.');
+      const rec = { id:'recDemo' + Math.random().toString(36).slice(2,12), fields:{ Stage:'New', 'Date Received':today, Owner:[DEMO_TEAM[0].id], ...f } }; L.unshift(rec); demoSave(L); return { ok:true, lead:rec } }
+    if (body.action === 'update'){ const r = L.find(x => x.id === body.id); if (!r) throw new Error('Lead not found');
+      const f = prep(body.fields); Object.keys(body.fields).forEach(k => { if (body.fields[k] === '' || body.fields[k] == null) delete r.fields[k] }); Object.assign(r.fields, f); demoSave(L); return { ok:true, lead:r } }
+    if (body.action === 'import'){ const seen = new Set(L.map(r => `${(r.fields.Company||'').toLowerCase()}|${(r.fields['Contact Name']||'').toLowerCase()}`)); let added = 0, dupes = 0, blank = 0;
+      body.rows.forEach(x => { const f = prep(x); if (!f.Company && !f['Contact Name']){ blank++; return } const k = `${(f.Company||'').toLowerCase()}|${(f['Contact Name']||'').toLowerCase()}`;
+        if (seen.has(k)){ dupes++; return } seen.add(k); L.push({ id:'recDemo' + Math.random().toString(36).slice(2,12), fields:{ Stage:'New', 'Date Received':today, ...f } }); added++ });
+      demoSave(L); return { ok:true, added, dupes, blank, failed:[] } }
+  }
+  const r = await api('api/leads', { method:'POST', body: JSON.stringify(body) });
+  if (r._status !== 200) throw new Error(r.error || 'Could not save'); return r;
 }
 
 /* ---------- small helpers ---------- */
@@ -226,5 +257,5 @@ function listPage(toolId){
   });
 }
 
-window.DC = { $, esc, ROOT, TOOLS, GROUPS, SHEET_TOOLS, ico, api, gate, W, toast, copy, toolHeader, avatar, signOut, sheetSummary, getSheet, saveSheet, listPage, ago, num, inr };
+window.DC = { STAGES, getLeads, leadAction, $, esc, ROOT, TOOLS, GROUPS, SHEET_TOOLS, ico, api, gate, W, toast, copy, toolHeader, avatar, signOut, sheetSummary, getSheet, saveSheet, listPage, ago, num, inr };
 })();

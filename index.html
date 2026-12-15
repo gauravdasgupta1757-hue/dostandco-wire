@@ -15,25 +15,26 @@
 <div class="splash" id="splash" aria-hidden="true"><div class="in"><div class="ic" id="spIc"></div><b id="spName"></b></div></div>
 <script src="assets/wire.js"></script>
 <script>
-const { $, esc, TOOLS, GROUPS, ico, gate, W, avatar, sheetSummary, ago } = DC;
+const { $, esc, TOOLS, GROUPS, ico, gate, W, avatar, sheetSummary, getLeads, ago } = DC;
 const PIN_KEY = 'dc_pins';
 const getPins = () => { try{ return JSON.parse(localStorage.getItem(PIN_KEY)) || ['leads','upload'] }catch(e){ return ['leads','upload'] } };
 const setPins = p => { try{ localStorage.setItem(PIN_KEY, JSON.stringify(p)) }catch(e){} };
-const S = { q:'', group:'All', pins:getPins(), sum:{} };
+const S = { q:'', group:'All', pins:getPins(), sum:{}, leadCount:null };
 const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening' };
 
 function meta(t){
+  if (t.id === 'leads'){ return S.leadCount == null ? '' : S.leadCount ? `${S.leadCount} leads` : 'no leads yet' }
   if (t.sheet){ const s = S.sum[t.id]; return s ? `${s.rows} rows · ${ago(s.at)}` : 'empty' }
-  if (t.id === 'pitch') return 'soon';
+  if (t.id === 'pitch') return 'coming soon';
   return '';
 }
 function row(t){
-  const on = S.pins.includes(t.id);
-  return `<a class="tool ${t.yellow?'y':''}" href="tools/${t.id}.html" data-go="${t.id}">
+  const on = S.pins.includes(t.id), m = meta(t);
+  return `<a class="tile ${t.yellow?'y':''}" href="tools/${t.id}.html" data-go="${t.id}">
     <span class="ic">${ico(t.icon)}</span>
+    <button class="pin ${on?'on':''}" data-pin="${t.id}" aria-label="${on?'Unpin':'Pin'} ${esc(t.name)}" aria-pressed="${on}">${ico('pin')}</button>
     <span class="tx"><b>${esc(t.name)}</b><span class="sub">${esc(t.sub)}</span></span>
-    <span class="meta">${esc(meta(t))}</span>
-    <button class="pin ${on?'on':''}" data-pin="${t.id}" aria-label="${on?'Unpin':'Pin'} ${esc(t.name)}" aria-pressed="${on}">${ico('pin')}</button></a>`;
+    ${m ? `<span class="meta ${/rows|leads$/.test(m) && !/no leads/.test(m) ? 'live' : ''}">${esc(m)}</span>` : ''}</a>`;
 }
 function render(){
   const first = (W.user?.name || '').split(' ')[0];
@@ -46,8 +47,8 @@ function render(){
     <h1>${greet()}${first && !W.demo ? ', '+esc(first) : ''}.</h1>
     <div style="margin-top:20px"><label class="search">${ico('search')}<input id="q" type="search" placeholder="Find a tool" value="${esc(S.q)}" autocomplete="off" aria-label="Find a tool"></label></div>
     <div class="chips">${['All',...GROUPS].map(g => `<button class="chip ${S.group===g?'on':''}" data-g="${esc(g)}" aria-pressed="${S.group===g}">${esc(g)}</button>`).join('')}</div>
-    ${pinned.length ? `<div class="label">Your tools</div><div class="rows">${pinned.map(row).join('')}</div>` : ''}
-    ${groups.map(([g,l]) => `<div class="label">${esc(g)}</div><div class="rows">${l.map(row).join('')}</div>`).join('')}
+    ${pinned.length ? `<div class="label">Your tools</div><div class="tiles">${pinned.map(row).join('')}</div>` : ''}
+    ${groups.map(([g,l]) => `<div class="label">${esc(g)}</div><div class="tiles">${l.map(row).join('')}</div>`).join('')}
     ${!groups.length ? `<p class="empty">No tool called “${esc(S.q)}”.</p>` : ''}
     <footer><span>Missing a tool? Tell GD.</span><a href="tools/upload.html">Upload a sheet</a></footer>`;
 }
@@ -63,7 +64,7 @@ document.addEventListener('click', e => {
     setTimeout(() => location.href = a.getAttribute('href'), 320) }
 });
 addEventListener('pageshow', () => $('#splash').classList.remove('on'));
-gate().then(() => { render(); sheetSummary().then(s => { S.sum = s; render() }).catch(() => {}) });
+gate().then(() => { render(); sheetSummary().then(s => { S.sum = s; render() }).catch(() => {}); getLeads().then(r => { S.leadCount = (r.leads || []).length; render() }).catch(() => {}) });
 </script>
 </body>
 </html>

@@ -9,10 +9,150 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/wire.css">
+<style>
+.acts-top{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.chip .n{font-family:var(--mono);font-size:11px;opacity:.65;margin-left:4px}
+.due{color:var(--red);font-weight:700}
+.edit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.edit .full{grid-column:1/-1}
+.f{display:grid;gap:5px}
+.f label{font-family:var(--mono);font-size:11px;text-transform:uppercase;color:var(--mute)}
+.f input,.f select,.f textarea{border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:15px;background:#fff;outline:none;width:100%}
+.f textarea{min-height:76px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--pl)}
+.edit .btns{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.sheet{position:fixed;inset:0;z-index:60;background:rgba(30,30,28,.35);display:grid;align-items:end;justify-items:center}
+.sheet .panel{background:#fff;width:min(620px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet{align-items:center}.sheet .panel{border-radius:22px}}
+.sheet .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.sheet .grid2 .full{grid-column:1/-1}
+@media(max-width:420px){.edit,.sheet .grid2{grid-template-columns:1fr}}
+.sheet .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+</style>
 </head>
 <body>
 <main class="wrap" id="app"><div class="loading">Loading…</div></main>
 <script src="../assets/wire.js"></script>
-<script>DC.gate().then(() => DC.listPage('leads'));</script>
+<script>
+const { $, esc, ico, gate, toolHeader, getLeads, leadAction, STAGES, toast, inr, num, ROOT } = DC;
+const SOURCES = ['Referral','Inbound website','Instagram DM','LinkedIn','Outbound','Existing-client upsell','Event/network','Freelancer referral'];
+const OPEN = s => !['Won','Lost'].includes(s || 'New');
+const S = { leads:[], team:[], q:'', stage:'Open', owner:'', open:new Set(), busy:false };
+const F = l => l.fields || {};
+const todayISO = () => { const d = new Date(Date.now() + 5.5*3600e3); return d.toISOString().slice(0,10) };
+const fmtDate = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day:'numeric', month:'short' }) : '';
+const ownerNames = l => (F(l).Owner || []).map(id => (S.team.find(t => t.id === id) || {}).name).filter(Boolean);
+const first = n => String(n||'').split(' ')[0];
+const nameOf = l => F(l).Company || F(l)['Lead Name'] || F(l)['Contact Name'] || 'Untitled lead';
+
+async function load(){
+  try{ const r = await getLeads(); S.leads = r.leads || []; S.team = (r.team || []).filter(t => t.active !== false); draw() }
+  catch(e){ $('#app').innerHTML = toolHeader('leads') + `<div class="blank"><h2>Couldn’t load leads</h2><p>${esc(e.message)}</p></div>` }
+}
+function filtered(){
+  const q = S.q.toLowerCase();
+  return S.leads.filter(l => {
+    const f = F(l), st = f.Stage || 'New';
+    if (S.stage === 'Open' && !OPEN(st)) return false;
+    if (S.stage !== 'Open' && S.stage !== 'All' && st !== S.stage) return false;
+    if (S.owner && !(f.Owner || []).includes(S.owner)) return false;
+    return !q || [nameOf(l), f['Contact Name'], f.Phone, f.Email, f.Source, f['Requirement Summary'], ownerNames(l).join(' ')].join(' ').toLowerCase().includes(q);
+  }).sort((a,b) => (F(a)['Next Follow-up'] || '9999').localeCompare(F(b)['Next Follow-up'] || '9999') || nameOf(a).localeCompare(nameOf(b)));
+}
+function draw(){
+  const t = todayISO();
+  const open = S.leads.filter(l => OPEN(F(l).Stage));
+  const pipe = open.reduce((s,l) => s + (num(F(l)['Estimated Value']) || 0), 0);
+  const due = open.filter(l => F(l)['Next Follow-up'] && F(l)['Next Follow-up'] <= t).length;
+  const count = st => S.leads.filter(l => (F(l).Stage || 'New') === st).length;
+  const chips = [['Open', open.length], ['All', S.leads.length], ...STAGES.map(s => [s, count(s)]).filter(([,n]) => n)];
+  const list = filtered();
+  $('#app').innerHTML = toolHeader('leads') + `
+    <div class="acts-top"><button class="btn" id="addBtn">＋ Add a lead</button><a class="btn line" href="${ROOT}tools/upload.html?to=leads">${ico('upload')}Upload Excel</a></div>
+    ${S.leads.length ? `
+    <div class="summary" style="margin-top:18px"><b>${open.length}</b> open · pipeline <b>₹${inr(pipe)}</b>${due ? ` · <span class="due">${due} follow-up${due>1?'s':''} due</span>` : ''}</div>
+    <div style="margin-top:14px"><label class="search">${ico('search')}<input id="q" type="search" placeholder="Search leads" value="${esc(S.q)}" autocomplete="off" aria-label="Search leads"></label></div>
+    <div class="chips">${chips.map(([s,n]) => `<button class="chip ${S.stage===s?'on':''}" data-stage="${esc(s)}" aria-pressed="${S.stage===s}">${esc(s)}<span class="n">${n}</span></button>`).join('')}</div>
+    <div class="bar"><select class="sel ${S.owner?'on':''}" id="owner" aria-label="Owner"><option value="">Owner: everyone</option>${S.team.map(m => `<option value="${m.id}" ${S.owner===m.id?'selected':''}>Owner: ${esc(m.name)}</option>`).join('')}</select></div>
+    <div class="rows items">${list.length ? list.map(row).join('') : '<div class="empty">No leads match.</div>'}</div>`
+    : `<div class="blank"><h2>No leads yet</h2><p>Add your first lead, or upload an Excel sheet of leads. Everything is saved in Airtable.</p></div>`}`;
+}
+function row(l){
+  const f = F(l), open = S.open.has(l.id), t = todayISO();
+  const fu = f['Next Follow-up'];
+  const sub = [f['Contact Name'] ? esc(f['Contact Name']) : '', ownerNames(l)[0] ? esc(first(ownerNames(l)[0])) : '', fu ? `<span class="${fu <= t && OPEN(f.Stage) ? 'due' : ''}">follow up ${esc(fmtDate(fu))}</span>` : ''].filter(Boolean).join(' · ');
+  const val = num(f['Estimated Value']);
+  return `<div class="item ${open?'open':''}" data-id="${l.id}"><button data-row="${l.id}" aria-expanded="${open}"><span class="t"><b>${esc(nameOf(l))}</b><span>${sub || '&nbsp;'}</span></span>
+    <span class="r">${val ? `<span style="display:block;margin-bottom:3px">₹${inr(val)}</span>` : ''}<span class="tag">${esc(f.Stage || 'New')}</span></span>${ico('chev','chev')}</button>
+    <div class="detail">${open ? detail(l) : ''}</div></div>`;
+}
+function detail(l){
+  const f = F(l);
+  const show = [['Contact', f['Contact Name']], ['Role', f.Designation], ['Phone', f.Phone], ['Email', f.Email], ['Source', f.Source], ['Referred by', f['Referred By']],
+    ['What they want', f['Requirement Summary']], ['Budget', f['Estimated Value'] ? '₹' + inr(num(f['Estimated Value'])) : f['Budget Band']], ['Type', f.Engagement],
+    ['Owner', ownerNames(l).join(', ')], ['Received', fmtDate(f['Date Received'])], ['Last spoke', fmtDate(f['Last Contacted'])], ['Next step', f['Next Action']], ['Lost because', f['Lost Reason']]].filter(([,v]) => v);
+  const i = STAGES.indexOf(f.Stage || 'New'), next = i >= 0 && i < 8 ? STAGES[i+1] : null;
+  return `<dl class="kv">${show.map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    <div class="edit" data-edit="${l.id}">
+      <div class="f"><label>Stage</label><select name="Stage">${STAGES.map(s => `<option ${s===(f.Stage||'New')?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div class="f"><label>Follow up on</label><input type="date" name="Next Follow-up" value="${esc(f['Next Follow-up'] || '')}"></div>
+      <div class="f"><label>Owner</label><select name="Owner"><option value="">—</option>${S.team.map(m => `<option value="${m.id}" ${(f.Owner||[])[0]===m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</select></div>
+      <div class="f"><label>Next step</label><input name="Next Action" value="${esc(f['Next Action'] || '')}" placeholder="e.g. Send proposal"></div>
+      <div class="btns"><button class="btn small" data-save="${l.id}">Save</button>${next ? `<button class="btn small ghost" data-next="${l.id}">Move to ${esc(next)} →</button>` : ''}
+        ${f.Phone ? `<a class="btn small line" href="tel:${esc(String(f.Phone).replace(/\s/g,''))}">Call</a><a class="btn small line" target="_blank" rel="noopener" href="https://wa.me/${esc(String(f.Phone).replace(/\D/g,'').replace(/^(\d{10})$/,'91$1'))}">WhatsApp</a>` : ''}</div>
+    </div>`;
+}
+async function save(id, fields, msg){
+  if (S.busy) return; S.busy = true;
+  try{ const r = await leadAction({ action:'update', id, fields }); const i = S.leads.findIndex(l => l.id === id); if (i >= 0) S.leads[i] = { id, fields: { ...S.leads[i].fields, ...r.lead.fields } }; toast(msg || 'Saved'); draw() }
+  catch(e){ toast(e.message) }
+  S.busy = false;
+}
+function addForm(){
+  const d = document.createElement('div'); d.className = 'sheet'; d.id = 'sheet';
+  d.innerHTML = `<form class="panel" id="addForm" aria-label="Add a lead"><h2>Add a lead</h2><p class="lede" style="margin:4px 0 0">Only the company or a name is needed. Fill the rest later.</p>
+    <div class="grid2">
+      <div class="f"><label for="a1">Company / brand</label><input id="a1" name="Company" autocomplete="off"></div>
+      <div class="f"><label for="a2">Contact name</label><input id="a2" name="Contact Name" autocomplete="off"></div>
+      <div class="f"><label for="a3">Phone</label><input id="a3" name="Phone" type="tel" inputmode="tel"></div>
+      <div class="f"><label for="a4">Email</label><input id="a4" name="Email" type="email"></div>
+      <div class="f"><label for="a5">Where they came from</label><select id="a5" name="Source"><option value="">—</option>${SOURCES.map(s => `<option>${s}</option>`).join('')}</select></div>
+      <div class="f"><label for="a6">Budget (₹)</label><input id="a6" name="Estimated Value" inputmode="numeric" placeholder="e.g. 300000"></div>
+      <div class="f"><label for="a7">Stage</label><select id="a7" name="Stage">${STAGES.map(s => `<option>${s}</option>`).join('')}</select></div>
+      <div class="f"><label for="a8">Owner</label><select id="a8" name="Owner">${S.team.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select></div>
+      <div class="f"><label for="a9">Follow up on</label><input id="a9" name="Next Follow-up" type="date"></div>
+      <div class="f"><label for="a10">Next step</label><input id="a10" name="Next Action" placeholder="e.g. Intro call"></div>
+      <div class="f full"><label for="a11">What they want</label><textarea id="a11" name="Requirement Summary" placeholder="A line or two"></textarea></div>
+    </div><p class="err" id="addErr" role="alert"></p>
+    <div class="foot"><button type="button" class="btn line" data-close>Cancel</button><button class="btn" id="addSave">Add lead</button></div></form>`;
+  document.body.appendChild(d);
+  const me = S.team.find(m => DC.W.user && (m.id === DC.W.user.id || m.name === DC.W.user.name)); if (me) $('#a8').value = me.id;
+  $('#a1').focus();
+}
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'addForm') return; e.preventDefault();
+  const fd = Object.fromEntries(new FormData(e.target)); if (fd.Owner) fd.Owner = [fd.Owner];
+  if (!fd.Company && !fd['Contact Name']){ $('#addErr').textContent = 'Add a company or a contact name.'; return }
+  $('#addSave').disabled = true;
+  try{ const r = await leadAction({ action:'add', fields: fd }); S.leads.unshift(r.lead); $('#sheet').remove(); S.stage = 'Open'; draw(); toast('Lead added') }
+  catch(err){ $('#addErr').textContent = err.message; $('#addSave').disabled = false }
+});
+document.addEventListener('input', e => { if (e.target.id === 'q'){ S.q = e.target.value; const p = e.target.selectionStart; draw(); const i = $('#q'); i.focus(); i.setSelectionRange(p,p) } });
+document.addEventListener('change', e => { if (e.target.id === 'owner'){ S.owner = e.target.value; draw() } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#sheet')) $('#sheet').remove() });
+document.addEventListener('click', e => {
+  if (e.target.closest('#addBtn')) return addForm();
+  if (e.target.closest('[data-close]') || e.target.id === 'sheet') return $('#sheet')?.remove();
+  const st = e.target.closest('[data-stage]'); if (st){ S.stage = st.dataset.stage; draw(); return }
+  const r = e.target.closest('[data-row]'); if (r){ const id = r.dataset.row; S.open.has(id) ? S.open.delete(id) : S.open.add(id); draw(); return }
+  const sv = e.target.closest('[data-save]');
+  if (sv){ const box = $(`[data-edit="${sv.dataset.save}"]`), f = {};
+    box.querySelectorAll('[name]').forEach(i => f[i.name] = i.value); f.Owner = f.Owner ? [f.Owner] : '';
+    return save(sv.dataset.save, f) }
+  const nx = e.target.closest('[data-next]');
+  if (nx){ const l = S.leads.find(x => x.id === nx.dataset.next), i = STAGES.indexOf(F(l).Stage || 'New'); return save(l.id, { Stage: STAGES[i+1] }, 'Moved to ' + STAGES[i+1]) }
+});
+gate().then(load);
+</script>
 </body>
 </html>

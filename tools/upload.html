@@ -35,9 +35,34 @@
 <main class="wrap" id="app"><div class="loading">Loading…</div></main>
 <script src="../assets/wire.js"></script>
 <script>
-const { $, esc, ico, gate, toolHeader, SHEET_TOOLS, saveSheet, toast, ROOT } = DC;
+const { $, esc, ico, gate, toolHeader, SHEET_TOOLS, TOOLS, saveSheet, leadAction, toast, ROOT } = DC;
+const DEST = [TOOLS.find(t => t.id === 'leads'), ...SHEET_TOOLS];
+const LEAD_FIELDS = [
+  ['Company','Company / brand',/^(company|brand|client|organi[sz]ation|business|account)( name)?$|company|brand/i],
+  ['Contact Name','Contact name',/contact|person|poc|^name$|full name|spoc/i],
+  ['Designation','Role',/designation|role|title|position/i],
+  ['Phone','Phone',/phone|mobile|whats ?app|contact no|number|cell/i],
+  ['Email','Email',/e-?mail/i],
+  ['Source','Where they came from',/source|channel|came from|how.*hear/i],
+  ['Referred By','Referred by',/refer/i],
+  ['Requirement Summary','What they want',/requirement|need|brief|want|notes?|comment|remark|description|summary/i],
+  ['Estimated Value','Budget (₹)',/budget|value|amount|deal size|₹|inr|fee|price/i],
+  ['Budget Band','Budget band',/band|range/i],
+  ['Stage','Stage',/stage|status/i],
+  ['Owner','Owner',/owner|assigned|handled|poc internal|sales ?person|managed by/i],
+  ['Date Received','Received on',/received|created|date added|lead date|^date$/i],
+  ['Last Contacted','Last spoke on',/last (contact|spoke|call|touch)/i],
+  ['Next Follow-up','Follow up on',/follow/i],
+  ['Next Action','Next step',/next (step|action)|action/i],
+  ['Engagement','One-time or retainer',/engagement|retainer|one.?time|type/i],
+  ['Monthly Budget','Monthly budget',/monthly|per month|pm budget/i],
+  ['Proposal Link','Proposal link',/proposal|deck link|link/i],
+  ['Lost Reason','Lost because',/lost|reason/i],
+];
+const DATE_FIELDS = ['Date Received','Last Contacted','Next Follow-up'];
 const S = { to: new URLSearchParams(location.search).get('to') || '', file:null, wb:null, tab:'', columns:[], rows:[], saved:false, busy:false, err:'' };
-if (!SHEET_TOOLS.some(t => t.id === S.to)) S.to = '';
+if (!DEST.some(t => t.id === S.to)) S.to = '';
+S.map = [];
 
 let xlsxReady;
 function loadXLSX(){
@@ -55,7 +80,29 @@ function readTab(){
   const keep = [...Array(width).keys()].filter(i => grid.slice(h).some(r => r[i]));
   const seen = {};
   S.columns = keep.map((i,n) => { let c = grid[h][i] || `Column ${n+1}`; seen[c] = (seen[c]||0) + 1; return seen[c] > 1 ? `${c} ${seen[c]}` : c });
-  S.rows = grid.slice(h+1).map(r => keep.map(i => r[i] ?? '')).filter(r => r.some(Boolean));
+  const keepRows = grid.slice(h+1).map((r,n) => n).filter(n => keep.some(i => grid[h+1+n][i]));
+  S.rows = keepRows.map(n => keep.map(i => grid[h+1+n][i] ?? ''));
+  // raw values (date serial numbers) for date columns
+  const raw = XLSX.utils.sheet_to_json(ws, { header:1, raw:true, defval:'', blankrows:false }).filter(r => r.some(c => String(c ?? '').trim()));
+  S.raw = keepRows.map(n => keep.map(i => (raw[h+1+n] || [])[i] ?? ''));
+  guessMap();
+}
+function guessMap(){
+  const used = new Set();
+  S.map = S.columns.map(c => { const hit = LEAD_FIELDS.find(([f,,rx]) => !used.has(f) && rx.test(c)); if (hit){ used.add(hit[0]); return hit[0] } return '' });
+}
+function toISO(rawV, text){
+  if (typeof rawV === 'number' && rawV > 20000 && rawV < 80000){ const d = XLSX.SSF.parse_date_code(rawV); return `${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}` }
+  const t = String(text || rawV || '').trim(); let m;
+  if ((m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  if ((m = t.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/))){ const y = m[3].length === 2 ? '20' + m[3] : m[3]; return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}` }
+  const d = new Date(t); if (t && !isNaN(d)) return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  return '';
+}
+function leadRows(){
+  return S.rows.map((r,n) => { const o = {};
+    S.map.forEach((f,i) => { if (!f) return; let v = r[i]; if (DATE_FIELDS.includes(f)) v = toISO(S.raw[n]?.[i], r[i]); if (v !== '' && v != null) o[f] = o[f] ? o[f] + ', ' + v : v });
+    return o });
 }
 async function onFile(f){
   if (!f) return;
@@ -65,17 +112,19 @@ async function onFile(f){
     await loadXLSX();
     const buf = await f.arrayBuffer();
     S.wb = XLSX.read(buf, { type:'array', cellDates:false });
+    S.result = null;
     S.file = f.name; S.tab = S.wb.SheetNames[0]; readTab();
     if (!S.rows.length) S.err = 'We could not find any rows in this sheet. The first row should have the column names.';
   }catch(e){ S.err = e.message || 'Could not read this file.' }
   draw();
 }
 function draw(){
-  const tool = SHEET_TOOLS.find(t => t.id === S.to);
+  const tool = DEST.find(t => t.id === S.to);
+  if (tool && tool.airtable && S.rows.length) return drawLeads(tool);
   const preview = S.rows.slice(0,5);
   $('#app').innerHTML = toolHeader('upload') + `
     <div class="label">1 · Where should it go?</div>
-    <div class="rows pick" role="radiogroup" aria-label="Where should it go">${SHEET_TOOLS.map(t => `<label class="tool"><input type="radio" name="to" value="${t.id}" ${S.to===t.id?'checked':''}><span class="radio"></span><span class="tx"><b>${esc(t.name)}</b><span class="sub">${esc(t.sub)}</span></span></label>`).join('')}</div>
+    <div class="rows pick" role="radiogroup" aria-label="Where should it go">${DEST.map(t => `<label class="tool"><input type="radio" name="to" value="${t.id}" ${S.to===t.id?'checked':''}><span class="radio"></span><span class="tx"><b>${esc(t.name)}</b><span class="sub">${t.airtable ? 'Adds each row as a lead in Airtable' : esc(t.sub)}</span></span></label>`).join('')}</div>
 
     <div class="label">2 · Pick the Excel file</div>
     <label class="drop" id="drop"><input type="file" id="file" accept=".xlsx,.xlsm,.xls,.csv" hidden>
@@ -94,12 +143,41 @@ function draw(){
     <div class="save"><button class="btn" id="save" ${!tool || S.busy ? 'disabled' : ''}>${ico('upload')}${S.busy ? 'Saving…' : tool ? 'Save to ' + esc(tool.name) : 'Pick where it goes first'}</button>
       <span class="hint" style="margin:0">This becomes the list everyone sees. Older uploads are kept in Airtable.</span></div>`}` : ''}`;
 }
+function drawLeads(tool){
+  const rows = leadRows(), mapped = S.map.filter(Boolean);
+  const hasName = mapped.includes('Company') || mapped.includes('Contact Name');
+  const fieldOpts = sel => `<option value="">Don’t import</option>${LEAD_FIELDS.map(([f,l]) => `<option value="${esc(f)}" ${sel===f?'selected':''}>${esc(l)}</option>`).join('')}`;
+  $('#app').innerHTML = toolHeader('upload') + `
+    <div class="label">1 · Where should it go?</div>
+    <div class="rows pick" role="radiogroup">${DEST.map(t => `<label class="tool"><input type="radio" name="to" value="${t.id}" ${S.to===t.id?'checked':''}><span class="radio"></span><span class="tx"><b>${esc(t.name)}</b><span class="sub">${t.airtable ? 'Adds each row as a lead in Airtable' : esc(t.sub)}</span></span></label>`).join('')}</div>
+    <div class="label">2 · Pick the Excel file</div>
+    <label class="drop" id="drop"><input type="file" id="file" accept=".xlsx,.xlsm,.xls,.csv" hidden><span class="ic">${ico('sheet')}</span><b>${esc(S.file)}</b><span>Tap to pick a different file</span></label>
+    ${S.wb && S.wb.SheetNames.length > 1 ? `<div class="bar"><select class="sel on" id="tab" aria-label="Which tab">${S.wb.SheetNames.map(n => `<option ${n===S.tab?'selected':''}>${esc(n)}</option>`).join('')}</select></div>` : ''}
+    <div class="label">3 · Match your columns</div>
+    <p class="hint" style="margin:-4px 0 10px">We guessed where each column goes. Change any that look wrong.</p>
+    <div class="rows">${S.columns.map((c,i) => `<div class="tool"><span class="tx"><b>${esc(c)}</b><span class="sub">e.g. ${esc(S.rows.find(r => r[i])?.[i] || '—')}</span></span><select class="sel ${S.map[i]?'on':''}" data-map="${i}" aria-label="Where ${esc(c)} goes">${fieldOpts(S.map[i])}</select></div>`).join('')}</div>
+    <div class="label">4 · Check and add</div>
+    <div class="summary" style="margin:0"><b>${rows.length}</b> rows · ${mapped.length} columns matched</div>
+    <div class="rows items" style="margin-top:10px">${rows.slice(0,5).map(o => `<div class="item"><button tabindex="-1" style="cursor:default"><span class="t"><b>${esc(o.Company || o['Contact Name'] || '(no name — will be skipped)')}</b><span>${esc([o['Contact Name'] && o.Company ? o['Contact Name'] : '', o.Phone, o.Owner, o['Next Follow-up'] ? 'follow up ' + o['Next Follow-up'] : ''].filter(Boolean).join(' · '))}</span></span><span class="r"><span class="tag">${esc(o.Stage || 'New')}</span></span></button></div>`).join('')}
+      ${rows.length > 5 ? `<div class="empty">+ ${rows.length - 5} more</div>` : ''}</div>
+    ${S.err ? `<p class="err" role="alert">${esc(S.err)}</p>` : ''}
+    ${S.result ? `<div class="ok"><span class="ic">${ico('check')}</span><span style="flex:1"><b>Added ${S.result.added} lead${S.result.added===1?'':'s'} to Airtable.</b><br><span style="color:var(--mute);font-size:13.5px">${[S.result.dupes ? S.result.dupes + ' already there, skipped' : '', S.result.blank ? S.result.blank + ' with no name, skipped' : '', S.result.failed?.length ? S.result.failed.length + ' failed: ' + S.result.failed.slice(0,3).map(f => f.lead).join(', ') : ''].filter(Boolean).join(' · ') || 'Nothing skipped.'}</span></span><a class="btn small" href="${ROOT}tools/leads.html">Open Leads</a></div>`
+      : `<div class="save"><button class="btn" id="importLeads" ${!hasName || S.busy ? 'disabled' : ''}>${ico('upload')}${S.busy ? 'Adding…' : hasName ? `Add ${rows.length} leads to Airtable` : 'Match a company or contact column first'}</button>
+      <span class="hint" style="margin:0">Leads already in Airtable (same company and contact) are skipped.</span></div>`}`;
+}
 document.addEventListener('change', e => {
-  if (e.target.name === 'to'){ S.to = e.target.value; S.saved = false; draw() }
+  if (e.target.dataset.map != null){ const i = +e.target.dataset.map, v = e.target.value; if (v) S.map = S.map.map(x => x === v ? '' : x); S.map[i] = v; S.result = null; draw(); return }
+  if (e.target.name === 'to'){ S.to = e.target.value; S.saved = false; S.result = null; draw() }
   if (e.target.id === 'file') onFile(e.target.files[0]);
   if (e.target.id === 'tab'){ S.tab = e.target.value; S.saved = false; readTab(); S.err = S.rows.length ? '' : 'This tab has no rows.'; draw() }
 });
 document.addEventListener('click', async e => {
+  if (e.target.closest('#importLeads') && !S.busy){
+    S.busy = true; S.err = ''; draw();
+    try{ S.result = await leadAction({ action:'import', rows: leadRows() }); toast('Leads added') }
+    catch(err){ S.err = err.message }
+    S.busy = false; draw(); return;
+  }
   if (!e.target.closest('#save') || S.busy) return;
   S.busy = true; S.err = ''; draw();
   try{ await saveSheet(S.to, S.file, S.columns, S.rows); S.saved = true; toast('Saved') }
