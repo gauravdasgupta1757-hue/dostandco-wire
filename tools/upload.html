@@ -39,6 +39,9 @@ const { $, esc, ico, gate, toolHeader, SHEET_TOOLS, TOOLS, saveSheet, leadAction
 const DEST = [TOOLS.find(t => t.id === 'leads'), ...SHEET_TOOLS];
 const LEAD_FIELDS = [
   ['Company','Company / brand',/^(company|brand|client|organi[sz]ation|business|account)( name)?$|company|brand/i],
+  ['LinkedIn','LinkedIn',/linked ?in/i],
+  ['Industry','Industry',/industry|category|product|sector|vertical|segment/i],
+  ['Reach-out Status','Reach-out status',/reach|outreach/i],
   ['Contact Name','Contact name',/contact|person|poc|^name$|full name|spoc/i],
   ['Designation','Role',/designation|role|title|position/i],
   ['Phone','Phone',/phone|mobile|whats ?app|contact no|number|cell/i],

@@ -6,7 +6,8 @@ const ROOT = document.currentScript.src.replace(/assets\/wire\.js.*$/, '');
 
 /* ---------- the tools ---------- */
 const TOOLS = [
-  { id:'leads',    name:'Leads',               sub:'People and brands who might hire us', group:'Our work', icon:'target', airtable:true },
+  { id:'leads',    name:'Lead repository',     sub:'Every brand and contact, with LinkedIn and details', group:'Our work', icon:'target', airtable:true },
+  { id:'reachout', name:'Lead reach-out',      sub:'Who to message today, with ready messages', group:'Our work', icon:'send', airtable:true },
   { id:'projects', name:'Live projects',       sub:'Work we are doing right now',         group:'Our work', icon:'layers', sheet:true },
   { id:'talent',   name:'Talent',              sub:'Freelancers and studios we work with', group:'Our work', icon:'people', sheet:true },
   { id:'finance',  name:'Financial dashboard', sub:'Money in and money out',              group:'Our work', icon:'rupee',  sheet:true },
@@ -24,6 +25,9 @@ const ICON = {
   people:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c3 .2 5 1.9 5.5 5"/>',
   swatch:'<circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 22 9.8C22 5.5 17.5 2 12 2z"/>',
   deck:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M7 12l3-3 2 2 4-4"/>',
+  send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
+  linkedin:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
   upload:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/>',
   sheet:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
@@ -126,6 +130,13 @@ async function leadAction(body){
       const rec = { id:'recDemo' + Math.random().toString(36).slice(2,12), fields:{ Stage:'New', 'Date Received':today, Owner:[DEMO_TEAM[0].id], ...f } }; L.unshift(rec); demoSave(L); return { ok:true, lead:rec } }
     if (body.action === 'update'){ const r = L.find(x => x.id === body.id); if (!r) throw new Error('Lead not found');
       const f = prep(body.fields); Object.keys(body.fields).forEach(k => { if (body.fields[k] === '' || body.fields[k] == null) delete r.fields[k] }); Object.assign(r.fields, f); demoSave(L); return { ok:true, lead:r } }
+    if (body.action === 'reach'){ const r = L.find(x => x.id === body.id); if (!r) throw new Error('Lead not found');
+      const st = body.fields.status, nice = new Date().toLocaleDateString('en-IN', { day:'numeric', month:'short' });
+      r.fields['Reach-out Status'] = st; r.fields['Last Reach-out'] = today;
+      r.fields['Reach-out Notes'] = [`${nice}: ${st}${body.fields.channel ? ' (' + body.fields.channel + ')' : ''} — You (preview)`, r.fields['Reach-out Notes'] || ''].filter(Boolean).join('\n');
+      const sg = r.fields.Stage || 'New';
+      if (st === 'Not interested' && sg !== 'Won') r.fields.Stage = 'Lost'; else if (st === 'Meeting booked' && ['New','Contacted'].includes(sg)) r.fields.Stage = 'Discovery Scheduled'; else if (st !== 'Not contacted' && sg === 'New') r.fields.Stage = 'Contacted';
+      demoSave(L); return { ok:true, lead:r } }
     if (body.action === 'import'){ const seen = new Set(L.map(r => `${(r.fields.Company||'').toLowerCase()}|${(r.fields['Contact Name']||'').toLowerCase()}`)); let added = 0, dupes = 0, blank = 0;
       body.rows.forEach(x => { const f = prep(x); if (!f.Company && !f['Contact Name']){ blank++; return } const k = `${(f.Company||'').toLowerCase()}|${(f['Contact Name']||'').toLowerCase()}`;
         if (seen.has(k)){ dupes++; return } seen.add(k); L.push({ id:'recDemo' + Math.random().toString(36).slice(2,12), fields:{ Stage:'New', 'Date Received':today, ...f } }); added++ });

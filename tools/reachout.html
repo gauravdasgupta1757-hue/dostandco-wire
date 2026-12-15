@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lead reach-out · Dost& Co</title>
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="../logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/wire.css">
+<style>
+.acts-top{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.chip .n{font-family:var(--mono);font-size:11px;opacity:.65;margin-left:4px}
+.tip{font-size:13px;color:var(--mute);margin-top:12px}
+.compose{padding:4px 0 2px}
+.chans{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chan{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px}
+.chan.on{background:var(--purple);border-color:var(--purple);color:#fff}
+.compose textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:12px;padding:12px;font:14.5px/1.5 var(--sans);resize:vertical;background:#fff;outline:none}
+.compose textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--pl)}
+.count{font-family:var(--mono);font-size:11.5px;color:var(--mute);text-align:right;margin-top:4px}
+.count.over{color:var(--red);font-weight:700}
+.row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.mark{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.mark .lbl{font-family:var(--mono);font-size:11px;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.who{font-size:13.5px;color:var(--mute);margin-top:10px}
+.hist{white-space:pre-line;font-size:12.5px;color:var(--mute);background:#fff;border:1px solid var(--line2);border-radius:10px;padding:8px 10px;margin-top:10px;max-height:110px;overflow:auto}
+.sheet{position:fixed;inset:0;z-index:60;background:rgba(30,30,28,.35);display:grid;align-items:end;justify-items:center}
+.sheet .panel{background:#fff;width:min(680px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet{align-items:center}.sheet .panel{border-radius:22px}}
+.f{display:grid;gap:5px;margin-top:12px}
+.f label{font-family:var(--mono);font-size:11px;text-transform:uppercase;color:var(--mute)}
+.f input,.f textarea{border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:14px/1.5 var(--sans);background:#fff;outline:none;width:100%}
+.f textarea{min-height:110px;resize:vertical}
+.foot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"><div class="loading">Loading…</div></main>
+<script src="../assets/wire.js"></script>
+<script>
+const { $, esc, ico, gate, toolHeader, getLeads, leadAction, toast, copy, ROOT, W } = DC;
+const WAITING = ['Reached out','Connection sent','Connected','Message sent','Email sent','Follow-up sent'];
+const FOLLOW_DAYS = 5;
+const CHANNELS = {
+  note:   { label:'Connection note', limit:300, marks:'Connection sent', via:'LinkedIn' },
+  dm:     { label:'LinkedIn message', marks:'Message sent', via:'LinkedIn' },
+  follow: { label:'Follow-up', marks:'Follow-up sent', via:'LinkedIn' },
+  email:  { label:'Email', marks:'Email sent', via:'Email' },
+};
+const DEFAULT_T = {
+  note: "Hi {first}, I'm {me}, one of the co-dosts at Dost& Co, a Mumbai creative agency for consumer brands (strategy, design, animation, content). Big fan of what {company} is building. Would love to connect!",
+  dm: "Hi {first}, thanks for connecting!\n\nQuick intro: Dost& Co is a Mumbai creative agency that works with consumer brands on strategy, design, animation, PR, websites, content and socials. Think of us as a senior creative team that moves at startup speed.\n\nI've been following {company} and have a few ideas on how the brand could stand out even more in {industry}. Would you be open to a 15-minute chat next week? Happy to send over some of our work first if that's easier.\n\nCheers,\n{me}\nDost& Co",
+  follow: "Hi {first}, bumping this up in case it got buried. Happy to share a short deck of our work, or 2–3 quick ideas for {company}, whichever is more useful. And if the timing isn't right, no worries at all.\n\n{me}, Dost& Co",
+  emailSubject: "A few ideas for {company} from Dost& Co",
+  email: "Hi {first},\n\nI'm {me} from Dost& Co, a Mumbai creative agency that partners with consumer brands on strategy, design, animation, PR, websites, content and socials.\n\nI've been following {company} and think there's a real opportunity to push the brand further in {industry} with sharper content and campaigns. I'd love to share a few ideas and some of our recent work.\n\nWould a 15-minute call next week work for you?\n\nBest,\n{me}\nDost& Co",
+};
+const loadT = () => { try{ return { ...DEFAULT_T, ...(JSON.parse(localStorage.getItem('dc_reach_t')) || {}) } }catch(e){ return { ...DEFAULT_T } } };
+const S = { leads:[], tab:'todo', industry:'', open:null, chan:{}, text:{}, T:loadT(), busy:false };
+const F = l => l.fields || {};
+const today = () => new Date(Date.now() + 5.5*3600e3).toISOString().slice(0,10);
+const daysSince = d => d ? Math.floor((new Date(today()) - new Date(d)) / 864e5) : 999;
+const st = l => F(l)['Reach-out Status'] || 'Not contacted';
+const first = n => String(n || '').trim().split(/\s+/)[0] || 'there';
+const me = () => first(W.user?.name) === 'Preview' ? 'Gaurav' : first(W.user?.name);
+function bucket(l){
+  const s = st(l);
+  if (s === 'Not contacted') return 'todo';
+  if (s === 'Replied' || s === 'Meeting booked') return 'replied';
+  if (s === 'Not interested') return 'closed';
+  return daysSince(F(l)['Last Reach-out']) >= FOLLOW_DAYS ? 'follow' : 'waiting';
+}
+const TABS = [['todo','To contact'],['follow','Follow up'],['waiting','Waiting'],['replied','Replied'],['closed','Closed']];
+function defChan(l){
+  const s = st(l), f = F(l);
+  if (!f.LinkedIn && f.Email) return 'email';
+  if (s === 'Not contacted') return 'note';
+  if (s === 'Connected') return 'dm';
+  return 'follow';
+}
+function fill(t, l){
+  const f = F(l), ind = (f.Industry || '').toLowerCase().replace(/\s*,?\s*etc\.?$/, '');
+  return t.replace(/\{first\}/g, first(f['Contact Name'])).replace(/\{company\}/g, f.Company || 'your brand')
+    .replace(/\{industry\}/g, ind ? ind : 'your category').replace(/\{role\}/g, f.Designation || '').replace(/\{me\}/g, me());
+}
+function textFor(l){ const c = S.chan[l.id] || defChan(l); return S.text[l.id + c] ?? fill(S.T[c], l) }
+
+async function load(){
+  try{ const r = await getLeads(); S.leads = r.leads || [];
+    const hash = location.hash.slice(1); const hl = S.leads.find(l => l.id === hash);
+    if (hl){ S.tab = bucket(hl); S.open = hl.id }
+    draw();
+    if (hl) setTimeout(() => document.querySelector(`[data-id="${hl.id}"]`)?.scrollIntoView({ block:'center' }), 50);
+  }catch(e){ $('#app').innerHTML = toolHeader('reachout') + `<div class="blank"><h2>Couldn’t load leads</h2><p>${esc(e.message)}</p></div>` }
+}
+function list(){
+  return S.leads.filter(l => bucket(l) === S.tab && (!S.industry || F(l).Industry === S.industry) && (F(l)['Contact Name'] || F(l).Email))
+    .sort((a,b) => S.tab === 'follow' ? (F(a)['Last Reach-out'] || '').localeCompare(F(b)['Last Reach-out'] || '') : (F(a).Company || '').localeCompare(F(b).Company || ''));
+}
+function draw(){
+  const counts = Object.fromEntries(TABS.map(([k]) => [k, S.leads.filter(l => bucket(l) === k && (F(l)['Contact Name'] || F(l).Email)).length]));
+  const L = list();
+  if (S.open && !L.some(l => l.id === S.open)) S.open = null;
+  if (S.open === null && L.length && S.tab !== 'closed') S.open = L[0].id;
+  const inds = [...new Set(S.leads.map(l => F(l).Industry).filter(Boolean))].sort();
+  $('#app').innerHTML = toolHeader('reachout') + `
+    <div class="acts-top"><button class="btn line" id="editT">Edit messages</button><a class="btn line" href="${ROOT}tools/leads.html">${ico('target')}Lead repository</a></div>
+    <div class="chips" style="margin-top:6px">${TABS.map(([k,n]) => `<button class="chip ${S.tab===k?'on':''}" data-tab="${k}" aria-pressed="${S.tab===k}">${n}<span class="n">${counts[k]}</span></button>`).join('')}</div>
+    <div class="bar"><select class="sel ${S.industry?'on':''}" id="industry" aria-label="Industry"><option value="">Industry: all</option>${inds.map(v => `<option value="${esc(v)}" ${S.industry===v?'selected':''}>${esc(v)}</option>`).join('')}</select></div>
+    <p class="tip">${{ todo:'People we haven’t messaged yet. Send a connection note first. Keep it to about 20 a day so LinkedIn doesn’t flag the account.', follow:`Messaged ${FOLLOW_DAYS}+ days ago with no reply. Send a short follow-up.`, waiting:`Messaged in the last ${FOLLOW_DAYS} days. Give them time.`, replied:'They replied. Book the call, then move them along in the Lead repository.', closed:'Not interested. Leave them be for now.' }[S.tab]}</p>
+    <div class="rows items" style="margin-top:12px">${L.length ? L.map(card).join('') : '<div class="empty">Nobody here right now.</div>'}</div>`;
+  const ta = $('#msg'); if (ta) count(ta);
+}
+function card(l){
+  const f = F(l), open = S.open === l.id, c = S.chan[l.id] || defChan(l), ch = CHANNELS[c];
+  const sub = [f.Designation, f.Industry].filter(Boolean).join(' · ');
+  return `<div class="item ${open?'open':''}" data-id="${l.id}"><button data-row="${l.id}" aria-expanded="${open}"><span class="t"><b>${esc(f['Contact Name'] || f.Company)}${f['Contact Name'] ? ` <span style="font-weight:600;color:var(--mute)">· ${esc(f.Company || '')}</span>` : ''}</b><span>${esc(sub) || '&nbsp;'}</span></span>
+    <span class="r"><span class="tag">${esc(st(l))}</span></span>${ico('chev','chev')}</button>
+    <div class="detail">${open ? `<div class="compose">
+      <div class="chans" role="tablist">${Object.entries(CHANNELS).filter(([k]) => k !== 'email' || f.Email).filter(([k]) => k === 'email' || f.LinkedIn).map(([k,v]) => `<button class="chan ${c===k?'on':''}" data-chan="${k}" data-for="${l.id}">${v.label}</button>`).join('')}</div>
+      ${c === 'email' ? `<div class="f" style="margin-top:0"><label for="subj">Subject</label><input id="subj" value="${esc(S.text[l.id+'subj'] ?? fill(S.T.emailSubject, l))}" data-for="${l.id}"></div>` : ''}
+      <textarea id="msg" data-for="${l.id}" data-chan="${c}" aria-label="Message">${esc(textFor(l))}</textarea>
+      <div class="count" id="cnt"></div>
+      <div class="row2">
+        ${c === 'email' ? `<button class="btn" data-send="email" data-for="${l.id}">${ico('mail')}Open in email</button>` : `<button class="btn" data-send="li" data-for="${l.id}">${ico('linkedin')}Copy &amp; open LinkedIn</button>`}
+        <button class="btn line" data-copytext="${l.id}">${ico('copy')}Copy only</button>
+      </div>
+      <div class="mark"><div class="lbl">Sent it? Mark it</div><div class="row2" style="margin-top:0">
+        <button class="btn small" data-mark="${esc(ch.marks)}" data-via="${ch.via}" data-for="${l.id}">${ico('check')}${esc(ch.marks)}</button>
+        ${['Connected','Replied','Meeting booked','Not interested'].filter(x => x !== st(l)).map(x => `<button class="btn small line" data-mark="${x}" data-for="${l.id}">${x}</button>`).join('')}
+      </div></div>
+      ${f['Reach-out Notes'] ? `<div class="hist">${esc(f['Reach-out Notes'])}</div>` : ''}
+    </div>` : ''}</div></div>`;
+}
+function count(ta){
+  const c = CHANNELS[ta.dataset.chan], n = ta.value.length, el = $('#cnt');
+  el.textContent = c.limit ? `${n} / ${c.limit}` : `${n} characters`; el.classList.toggle('over', !!c.limit && n > c.limit);
+}
+async function mark(id, status, via){
+  if (S.busy) return; S.busy = true;
+  try{ const r = await leadAction({ action:'reach', id, fields:{ status, channel: via || '' } });
+    const i = S.leads.findIndex(l => l.id === id); S.leads[i] = { id, fields:{ ...S.leads[i].fields, ...r.lead.fields } };
+    S.open = null; toast(`${F(S.leads[i])['Contact Name'] || 'Lead'}: ${status}`); draw() }
+  catch(e){ toast(e.message) }
+  S.busy = false;
+}
+function editTemplates(){
+  const d = document.createElement('div'); d.className = 'sheet'; d.id = 'sheet';
+  d.innerHTML = `<form class="panel" id="tForm"><h2>Edit messages</h2><p class="lede" style="margin:4px 0 0">Use {first}, {company}, {industry}, {role} and {me}. Saved in this browser.</p>
+    ${[['note','Connection note (max 300 characters)'],['dm','LinkedIn message (after they accept)'],['follow','Follow-up'],['emailSubject','Email subject'],['email','Email']].map(([k,lbl]) => `<div class="f"><label for="t_${k}">${lbl}</label>${k === 'emailSubject' ? `<input id="t_${k}" name="${k}" value="${esc(S.T[k])}">` : `<textarea id="t_${k}" name="${k}">${esc(S.T[k])}</textarea>`}</div>`).join('')}
+    <div class="foot"><button type="button" class="btn line" id="tReset">Reset to default</button><button type="button" class="btn line" data-close>Cancel</button><button class="btn">Save</button></div></form>`;
+  document.body.appendChild(d);
+}
+document.addEventListener('submit', e => { if (e.target.id !== 'tForm') return; e.preventDefault();
+  S.T = { ...S.T, ...Object.fromEntries(new FormData(e.target)) }; try{ localStorage.setItem('dc_reach_t', JSON.stringify(S.T)) }catch(_){}
+  S.text = {}; $('#sheet').remove(); draw(); toast('Messages saved') });
+document.addEventListener('input', e => {
+  if (e.target.id === 'msg'){ S.text[e.target.dataset.for + e.target.dataset.chan] = e.target.value; count(e.target) }
+  if (e.target.id === 'subj') S.text[e.target.dataset.for + 'subj'] = e.target.value;
+});
+document.addEventListener('change', e => { if (e.target.id === 'industry'){ S.industry = e.target.value; S.open = null; draw() } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#sheet')?.remove() });
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('#editT')) return editTemplates();
+  if (t.closest('#tReset')){ S.T = { ...DEFAULT_T }; try{ localStorage.removeItem('dc_reach_t') }catch(_){} S.text = {}; $('#sheet').remove(); draw(); toast('Back to the default messages'); return }
+  if (t.closest('[data-close]') || t.id === 'sheet') return $('#sheet')?.remove();
+  const tb = t.closest('[data-tab]'); if (tb){ S.tab = tb.dataset.tab; S.open = null; draw(); return }
+  const r = t.closest('[data-row]'); if (r){ S.open = S.open === r.dataset.row ? '' : r.dataset.row; draw(); return }
+  const ch = t.closest('[data-chan].chan'); if (ch){ S.chan[ch.dataset.for] = ch.dataset.chan; draw(); return }
+  const l = id => S.leads.find(x => x.id === id);
+  const cp = t.closest('[data-copytext]'); if (cp){ copy($('#msg').value, 'the message'); return }
+  const sd = t.closest('[data-send]');
+  if (sd){ const lead = l(sd.dataset.for), f = F(lead), msg = $('#msg').value;
+    if (sd.dataset.send === 'li'){
+      const c = CHANNELS[$('#msg').dataset.chan];
+      if (c.limit && msg.length > c.limit){ toast(`Too long for a connection note (${msg.length}/${c.limit})`); return }
+      copy(msg, 'the message — paste it on LinkedIn'); window.open(f.LinkedIn, '_blank', 'noopener');
+    } else {
+      location.href = `mailto:${encodeURIComponent(f.Email)}?subject=${encodeURIComponent($('#subj').value)}&body=${encodeURIComponent(msg)}`;
+    }
+    return }
+  const mk = t.closest('[data-mark]'); if (mk) return mark(mk.dataset.for, mk.dataset.mark, mk.dataset.via);
+});
+gate().then(load);
+</script>
+</body>
+</html>

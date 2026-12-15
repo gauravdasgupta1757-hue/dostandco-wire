@@ -24,6 +24,7 @@ const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good mor
 
 function meta(t){
   if (t.id === 'leads'){ return S.leadCount == null ? '' : S.leadCount ? `${S.leadCount} leads` : 'no leads yet' }
+  if (t.id === 'reachout'){ return S.toContact == null ? '' : `${S.toContact} to contact` }
   if (t.sheet){ const s = S.sum[t.id]; return s ? `${s.rows} rows · ${ago(s.at)}` : 'empty' }
   if (t.id === 'pitch') return 'coming soon';
   return '';
@@ -34,7 +35,7 @@ function row(t){
     <span class="ic">${ico(t.icon)}</span>
     <button class="pin ${on?'on':''}" data-pin="${t.id}" aria-label="${on?'Unpin':'Pin'} ${esc(t.name)}" aria-pressed="${on}">${ico('pin')}</button>
     <span class="tx"><b>${esc(t.name)}</b><span class="sub">${esc(t.sub)}</span></span>
-    ${m ? `<span class="meta ${/rows|leads$/.test(m) && !/no leads/.test(m) ? 'live' : ''}">${esc(m)}</span>` : ''}</a>`;
+    ${m ? `<span class="meta ${/rows|leads$|to contact/.test(m) && !/no leads/.test(m) ? 'live' : ''}">${esc(m)}</span>` : ''}</a>`;
 }
 function render(){
   const first = (W.user?.name || '').split(' ')[0];
@@ -64,7 +65,7 @@ document.addEventListener('click', e => {
     setTimeout(() => location.href = a.getAttribute('href'), 320) }
 });
 addEventListener('pageshow', () => $('#splash').classList.remove('on'));
-gate().then(() => { render(); sheetSummary().then(s => { S.sum = s; render() }).catch(() => {}); getLeads().then(r => { S.leadCount = (r.leads || []).length; render() }).catch(() => {}) });
+gate().then(() => { render(); sheetSummary().then(s => { S.sum = s; render() }).catch(() => {}); getLeads().then(r => { S.leadCount = (r.leads || []).length; S.toContact = (r.leads || []).filter(l => (l.fields['Reach-out Status'] || 'Not contacted') === 'Not contacted' && (l.fields['Contact Name'] || l.fields.Email)).length; render() }).catch(() => {}) });
 </script>
 </body>
 </html>

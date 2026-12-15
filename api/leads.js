@@ -7,12 +7,15 @@ const { TABLES, at, checkAuth, listAll, create, update } = require('./_airtable'
 
 const READ = ['Lead Name', 'Company', 'Contact Name', 'Designation', 'Phone', 'Email', 'Source', 'Referred By',
   'Requirement Summary', 'Budget Band', 'Engagement', 'Monthly Budget', 'Retainer Months', 'Estimated Value', 'Stage',
-  'Date Received', 'Last Contacted', 'Next Follow-up', 'Next Action', 'Owner', 'Lost Reason', 'Proposal Link'];
+  'Date Received', 'Last Contacted', 'Next Follow-up', 'Next Action', 'Owner', 'Lost Reason', 'Proposal Link',
+  'LinkedIn', 'Industry', 'Reach-out Status', 'Last Reach-out', 'Reach-out Notes'];
+const REACH = ['Not contacted', 'Reached out', 'Connection sent', 'Connected', 'Message sent', 'Email sent', 'Follow-up sent',
+  'Replied', 'Meeting booked', 'Not interested'];
 const WRITE = READ.filter((f) => f !== 'Owner');
 const STAGES = ['New', 'Contacted', 'Discovery Scheduled', 'Discovery Done', 'Brief Received', 'Proposal in Progress',
   'Proposal Sent', 'Negotiation', 'Won', 'Lost', 'Nurture'];
 const NUM = ['Monthly Budget', 'Retainer Months', 'Estimated Value'];
-const DATE = ['Date Received', 'Last Contacted', 'Next Follow-up'];
+const DATE = ['Date Received', 'Last Contacted', 'Next Follow-up', 'Last Reach-out'];
 const today = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 
 function clean(input, team) {
@@ -25,7 +28,8 @@ function clean(input, team) {
     if (NUM.includes(k)) { const n = Number(String(v).replace(/[₹,\s]|rs\.?/gi, '')); if (!isFinite(n)) continue; v = n; }
     if (DATE.includes(k)) { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(v))) continue; }
     if (k === 'Email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) continue;
-    if (k === 'Proposal Link' && !/^https?:\/\//i.test(v)) continue;
+    if ((k === 'Proposal Link' || k === 'LinkedIn') && !/^https?:\/\//i.test(v)) { if (k === 'LinkedIn' && /linkedin\.com/i.test(v)) v = 'https://' + v.replace(/^\/+/, ''); else continue; }
+    if (k === 'Reach-out Status') { const m = REACH.find((s) => s.toLowerCase() === String(v).toLowerCase()); if (!m) continue; v = m; }
     if (k === 'Stage') { const m = STAGES.find((s) => s.toLowerCase() === String(v).toLowerCase()); if (!m) continue; v = m; }
     out[k] = v;
   }
@@ -64,7 +68,7 @@ module.exports = async (req, res) => {
 
     if (req.method === 'GET') {
       const leads = await listAll(TABLES.leads, READ);
-      return res.status(200).json({ leads, team, stages: STAGES });
+      return res.status(200).json({ leads, team, stages: STAGES, reach: REACH });
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
     const { action, id, fields = {}, rows } = req.body || {};
@@ -86,6 +90,27 @@ module.exports = async (req, res) => {
       if (f.Stage && f.Stage !== before.Stage) f['Last Contacted'] = f['Last Contacted'] || today();
       const rec = await update(TABLES.leads, id, f);
       if (f.Stage && f.Stage !== before.Stage) await logStage(id, before.Company || before['Lead Name'] || 'Lead', before.Stage, f.Stage, user);
+      return res.status(200).json({ ok: true, lead: { id: rec.id, fields: rec.fields } });
+    }
+
+    if (action === 'reach') {
+      // one outreach step: set the status, stamp today's date, add a line to the history
+      if (!/^rec[A-Za-z0-9]{14}$/.test(id || '')) return res.status(400).json({ error: 'Which lead?' });
+      const status = REACH.find((x) => x === fields.status);
+      if (!status) return res.status(400).json({ error: 'Unknown reach-out status' });
+      const before = (await at(`${encodeURIComponent(TABLES.leads)}/${id}`)).fields;
+      const d = today(), nice = new Date(d + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+      const line = `${nice}: ${status}${fields.channel ? ' (' + fields.channel + ')' : ''} — ${user.name}${fields.note ? ' · ' + String(fields.note).slice(0, 300) : ''}`;
+      const f = { 'Reach-out Status': status, 'Last Reach-out': d, 'Reach-out Notes': [line, before['Reach-out Notes'] || ''].filter(Boolean).join('\n') };
+      if (status !== 'Not contacted') f['Last Contacted'] = d;
+      const stage = before.Stage || 'New';
+      let newStage = null;
+      if (status === 'Not interested' && stage !== 'Won') newStage = 'Lost';
+      else if (status === 'Meeting booked' && ['New', 'Contacted'].includes(stage)) newStage = 'Discovery Scheduled';
+      else if (status !== 'Not contacted' && stage === 'New') newStage = 'Contacted';
+      if (newStage) f.Stage = newStage;
+      const rec = await update(TABLES.leads, id, f);
+      if (newStage) await logStage(id, before.Company || before['Lead Name'] || 'Lead', stage, newStage, user);
       return res.status(200).json({ ok: true, lead: { id: rec.id, fields: rec.fields } });
     }
 
