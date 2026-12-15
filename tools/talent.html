@@ -3,24 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Dost& Co toolkit</title>
+<title>Talent · Dost& Co</title>
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/wire.css">
-<style>.plan{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15.5px} .soon{display:flex;gap:18px;align-items:center} .soon svg{width:120px;flex:none}</style>
 </head>
 <body>
 <main class="wrap" id="app"><div class="loading">Loading…</div></main>
 <script src="../assets/wire.js"></script>
-<script>
-const { $, cat, gate, toolHeader, TOOLS } = DC;
-gate().then(() => {
-  document.title = TOOLS.find(t => t.id === 'talent').name + ' · Dost& Co';
-  $('#app').innerHTML = toolHeader('talent') + `
-  <section class="sec"><div class="card soon">${cat('sleep','')}<div><div class="eyebrow">In the works</div><h2 style="margin:4px 0 6px">We’re building this one next.</h2><p class="lede" style="margin:0">A first cut of what it will do:</p></div></div>
-  <div class="card l" style="margin-top:12px"><ul class="plan"><li>Our bench of freelancers and studios</li><li>Skills, day rates and past work</li><li>Who is free this week</li><li>Add someone new</li></ul></div></section>`;
-});
-</script>
+<script>DC.gate().then(() => DC.listPage('talent'));</script>
 </body>
 </html>

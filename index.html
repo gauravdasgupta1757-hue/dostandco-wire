@@ -3,11 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Toolkit · Dost& Co</title>
+<title>Dost& Co portal</title>
 <meta name="theme-color" content="#FFFFFF">
-<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="logo.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/wire.css">
@@ -17,24 +15,25 @@
 <div class="splash" id="splash" aria-hidden="true"><div class="in"><div class="ic" id="spIc"></div><b id="spName"></b></div></div>
 <script src="assets/wire.js"></script>
 <script>
-const { $, esc, TOOLS, GROUPS, ico, cat, gate, W } = DC;
+const { $, esc, TOOLS, GROUPS, ico, gate, W, avatar, sheetSummary, ago } = DC;
 const PIN_KEY = 'dc_pins';
-const getPins = () => { try{ return JSON.parse(localStorage.getItem(PIN_KEY)) || ['leads','brand'] }catch(e){ return ['leads','brand'] } };
+const getPins = () => { try{ return JSON.parse(localStorage.getItem(PIN_KEY)) || ['leads','upload'] }catch(e){ return ['leads','upload'] } };
 const setPins = p => { try{ localStorage.setItem(PIN_KEY, JSON.stringify(p)) }catch(e){} };
-const S = { q:'', group:'All', pins:getPins() };
+const S = { q:'', group:'All', pins:getPins(), sum:{} };
+const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening' };
 
-function greet(){
-  const h = new Date().getHours();
-  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+function meta(t){
+  if (t.sheet){ const s = S.sum[t.id]; return s ? `${s.rows} rows · ${ago(s.at)}` : 'empty' }
+  if (t.id === 'pitch') return 'soon';
+  return '';
 }
 function row(t){
   const on = S.pins.includes(t.id);
   return `<a class="tool ${t.yellow?'y':''}" href="tools/${t.id}.html" data-go="${t.id}">
     <span class="ic">${ico(t.icon)}</span>
-    <span class="tx"><b>${esc(t.name)} ${t.status==='live' ? '<span class="st live">ready</span>' : '<span class="st">soon</span>'}</b><span class="sub">${esc(t.sub)}</span></span>
-    <button class="pin ${on?'on':''}" data-pin="${t.id}" aria-label="${on?'Unpin':'Pin'} ${esc(t.name)}" aria-pressed="${on}">${ico('pin')}</button>
-    ${cat('sit','ghostcat')}
-  </a>`;
+    <span class="tx"><b>${esc(t.name)}</b><span class="sub">${esc(t.sub)}</span></span>
+    <span class="meta">${esc(meta(t))}</span>
+    <button class="pin ${on?'on':''}" data-pin="${t.id}" aria-label="${on?'Unpin':'Pin'} ${esc(t.name)}" aria-pressed="${on}">${ico('pin')}</button></a>`;
 }
 function render(){
   const first = (W.user?.name || '').split(' ')[0];
@@ -43,14 +42,14 @@ function render(){
   const pinned = TOOLS.filter(t => S.pins.includes(t.id) && match(t));
   const groups = GROUPS.map(g => [g, TOOLS.filter(t => t.group===g && match(t))]).filter(([,l]) => l.length);
   $('#app').innerHTML = `
-    <div class="top"><img class="logo" src="assets/brand/logo-square.png" alt="Dost& Co"><span class="tag">toolkit</span><span class="sp"></span>${W.demo?'<span class="demo">preview</span>':''}<button class="ava" id="ava">${esc((W.user?.name||'·').trim()[0].toUpperCase())}</button></div>
+    <div class="top"><img class="logo" src="assets/brand/logo-square.png" alt="Dost& Co"><span class="sp"></span>${avatar()}</div>
     <h1>${greet()}${first && !W.demo ? ', '+esc(first) : ''}.</h1>
-    <label class="search">${ico('search')}<input id="q" type="search" placeholder="Find a tool" value="${esc(S.q)}" autocomplete="off" aria-label="Find a tool"></label>
-    <div class="chips" role="tablist">${['All',...GROUPS].map(g => `<button class="chip ${S.group===g?'on':''}" data-g="${esc(g)}" role="tab" aria-selected="${S.group===g}">${esc(g)}</button>`).join('')}</div>
-    ${pinned.length ? `<section class="group pinned"><div class="eyebrow">Your tools</div><div class="list">${pinned.map(row).join('')}</div></section>` : ''}
-    ${groups.map(([g,l]) => `<section class="group"><div class="eyebrow">${esc(g)}</div><div class="list">${l.map(row).join('')}</div></section>`).join('')}
-    ${!groups.length ? `<p class="empty">No tool called “${esc(S.q)}” yet.</p>` : ''}
-    <footer>${cat('sit','cat')}<span>Missing a tool? Tell GD.</span></footer>`;
+    <div style="margin-top:20px"><label class="search">${ico('search')}<input id="q" type="search" placeholder="Find a tool" value="${esc(S.q)}" autocomplete="off" aria-label="Find a tool"></label></div>
+    <div class="chips">${['All',...GROUPS].map(g => `<button class="chip ${S.group===g?'on':''}" data-g="${esc(g)}" aria-pressed="${S.group===g}">${esc(g)}</button>`).join('')}</div>
+    ${pinned.length ? `<div class="label">Your tools</div><div class="rows">${pinned.map(row).join('')}</div>` : ''}
+    ${groups.map(([g,l]) => `<div class="label">${esc(g)}</div><div class="rows">${l.map(row).join('')}</div>`).join('')}
+    ${!groups.length ? `<p class="empty">No tool called “${esc(S.q)}”.</p>` : ''}
+    <footer><span>Missing a tool? Tell GD.</span><a href="tools/upload.html">Upload a sheet</a></footer>`;
 }
 document.addEventListener('input', e => { if (e.target.id === 'q'){ S.q = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#q'); i.focus(); i.setSelectionRange(pos,pos) } });
 document.addEventListener('click', e => {
@@ -61,10 +60,10 @@ document.addEventListener('click', e => {
   const a = e.target.closest('a[data-go]');
   if (a && !e.metaKey && !e.ctrlKey){ e.preventDefault(); const t = TOOLS.find(x => x.id === a.dataset.go);
     $('#spIc').innerHTML = ico(t.icon); $('#spName').textContent = t.name; $('#splash').classList.add('on');
-    setTimeout(() => location.href = a.getAttribute('href'), 380) }
+    setTimeout(() => location.href = a.getAttribute('href'), 320) }
 });
 addEventListener('pageshow', () => $('#splash').classList.remove('on'));
-gate().then(render);
+gate().then(() => { render(); sheetSummary().then(s => { S.sum = s; render() }).catch(() => {}) });
 </script>
 </body>
 </html>

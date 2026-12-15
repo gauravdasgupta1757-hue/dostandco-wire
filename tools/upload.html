@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Upload a sheet · Dost& Co</title>
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="../logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/wire.css">
+<style>
+.pick .tool{cursor:pointer}
+.pick input{position:absolute;opacity:0;pointer-events:none}
+.pick .radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.pick label:has(input:checked){background:var(--pl)}
+.pick label:has(input:checked) .radio{border-color:var(--purple);background:var(--purple)}
+.pick label:has(input:checked) .radio::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+.pick label:has(input:focus-visible){outline:2px solid var(--purple);outline-offset:-2px}
+.drop{display:grid;justify-items:center;gap:8px;border:1.5px dashed rgba(86,51,245,.35);border-radius:16px;padding:30px 18px;text-align:center;background:#FCFBFF;cursor:pointer}
+.drop.over{background:var(--pl);border-color:var(--purple)}
+.drop .ic{width:52px;height:52px;border-radius:14px;background:var(--pl);color:var(--purple);display:grid;place-items:center}
+.drop .ic svg{width:26px;height:26px}
+.drop b{font-size:16px}
+.drop span{color:var(--mute);font-size:13.5px}
+.cols{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.save{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.ok{display:flex;gap:12px;align-items:center;border:1px solid rgba(47,107,69,.3);background:#EEF7F1;border-radius:14px;padding:14px;margin-top:18px}
+.ok .ic{width:34px;height:34px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;flex:none}
+.ok .ic svg{width:18px;height:18px}
+.hint{font-size:13px;color:var(--mute);margin-top:8px}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"><div class="loading">Loading…</div></main>
+<script src="../assets/wire.js"></script>
+<script>
+const { $, esc, ico, gate, toolHeader, SHEET_TOOLS, saveSheet, toast, ROOT } = DC;
+const S = { to: new URLSearchParams(location.search).get('to') || '', file:null, wb:null, tab:'', columns:[], rows:[], saved:false, busy:false, err:'' };
+if (!SHEET_TOOLS.some(t => t.id === S.to)) S.to = '';
+
+let xlsxReady;
+function loadXLSX(){
+  if (window.XLSX) return Promise.resolve();
+  return xlsxReady ||= new Promise((ok, no) => { const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; s.onload = ok; s.onerror = () => no(new Error('Could not load the Excel reader. Check your internet and try again.')); document.head.appendChild(s) });
+}
+function readTab(){
+  const ws = S.wb.Sheets[S.tab];
+  let grid = XLSX.utils.sheet_to_json(ws, { header:1, raw:false, defval:'', blankrows:false }).map(r => r.map(c => String(c ?? '').trim()));
+  grid = grid.filter(r => r.some(Boolean));
+  const h = grid.findIndex(r => r.filter(Boolean).length >= 2);
+  if (h < 0){ S.columns = []; S.rows = []; return }
+  const width = Math.max(...grid.map(r => r.length));
+  const keep = [...Array(width).keys()].filter(i => grid.slice(h).some(r => r[i]));
+  const seen = {};
+  S.columns = keep.map((i,n) => { let c = grid[h][i] || `Column ${n+1}`; seen[c] = (seen[c]||0) + 1; return seen[c] > 1 ? `${c} ${seen[c]}` : c });
+  S.rows = grid.slice(h+1).map(r => keep.map(i => r[i] ?? '')).filter(r => r.some(Boolean));
+}
+async function onFile(f){
+  if (!f) return;
+  S.err = ''; S.saved = false;
+  if (!/\.(xlsx|xlsm|xls|csv)$/i.test(f.name)){ S.err = 'Please pick an Excel (.xlsx, .xls) or .csv file.'; draw(); return }
+  try{
+    await loadXLSX();
+    const buf = await f.arrayBuffer();
+    S.wb = XLSX.read(buf, { type:'array', cellDates:false });
+    S.file = f.name; S.tab = S.wb.SheetNames[0]; readTab();
+    if (!S.rows.length) S.err = 'We could not find any rows in this sheet. The first row should have the column names.';
+  }catch(e){ S.err = e.message || 'Could not read this file.' }
+  draw();
+}
+function draw(){
+  const tool = SHEET_TOOLS.find(t => t.id === S.to);
+  const preview = S.rows.slice(0,5);
+  $('#app').innerHTML = toolHeader('upload') + `
+    <div class="label">1 · Where should it go?</div>
+    <div class="rows pick" role="radiogroup" aria-label="Where should it go">${SHEET_TOOLS.map(t => `<label class="tool"><input type="radio" name="to" value="${t.id}" ${S.to===t.id?'checked':''}><span class="radio"></span><span class="tx"><b>${esc(t.name)}</b><span class="sub">${esc(t.sub)}</span></span></label>`).join('')}</div>
+
+    <div class="label">2 · Pick the Excel file</div>
+    <label class="drop" id="drop"><input type="file" id="file" accept=".xlsx,.xlsm,.xls,.csv" hidden>
+      <span class="ic">${ico('sheet')}</span><b>${S.file ? esc(S.file) : 'Tap to choose a file'}</b><span>${S.file ? 'Tap to pick a different file' : 'or drag it here · .xlsx, .xls or .csv'}</span></label>
+    <p class="hint">Keep the column names in the first row. One row = one line item.</p>
+    ${S.err ? `<p class="err" role="alert">${esc(S.err)}</p>` : ''}
+
+    ${S.rows.length ? `
+    <div class="label">3 · Check it</div>
+    ${S.wb && S.wb.SheetNames.length > 1 ? `<div class="bar" style="margin:0 0 12px"><select class="sel on" id="tab" aria-label="Which tab">${S.wb.SheetNames.map(n => `<option ${n===S.tab?'selected':''}>${esc(n)}</option>`).join('')}</select></div>` : ''}
+    <div class="summary" style="margin:0"><b>${S.rows.length}</b> rows · <b>${S.columns.length}</b> columns</div>
+    <div class="cols">${S.columns.map(c => `<span class="tag">${esc(c)}</span>`).join('')}</div>
+    <div class="rows items" style="margin-top:12px">${preview.map(r => `<div class="item"><button tabindex="-1" style="cursor:default"><span class="t"><b>${esc(r[0] || 'Untitled')}</b><span>${esc(r.slice(1).filter(Boolean).slice(0,3).join(' · '))}</span></span></button></div>`).join('')}
+      ${S.rows.length > 5 ? `<div class="empty">+ ${S.rows.length - 5} more rows</div>` : ''}</div>
+    ${S.saved ? `<div class="ok"><span class="ic">${ico('check')}</span><span style="flex:1"><b>Saved to ${esc(tool.name)}.</b><br><span style="color:var(--mute);font-size:13.5px">Everyone on the team will see these ${S.rows.length} rows.</span></span><a class="btn small" href="${ROOT}tools/${tool.id}.html">Open</a></div>` : `
+    <div class="save"><button class="btn" id="save" ${!tool || S.busy ? 'disabled' : ''}>${ico('upload')}${S.busy ? 'Saving…' : tool ? 'Save to ' + esc(tool.name) : 'Pick where it goes first'}</button>
+      <span class="hint" style="margin:0">This becomes the list everyone sees. Older uploads are kept in Airtable.</span></div>`}` : ''}`;
+}
+document.addEventListener('change', e => {
+  if (e.target.name === 'to'){ S.to = e.target.value; S.saved = false; draw() }
+  if (e.target.id === 'file') onFile(e.target.files[0]);
+  if (e.target.id === 'tab'){ S.tab = e.target.value; S.saved = false; readTab(); S.err = S.rows.length ? '' : 'This tab has no rows.'; draw() }
+});
+document.addEventListener('click', async e => {
+  if (!e.target.closest('#save') || S.busy) return;
+  S.busy = true; S.err = ''; draw();
+  try{ await saveSheet(S.to, S.file, S.columns, S.rows); S.saved = true; toast('Saved') }
+  catch(err){ S.err = err.message }
+  S.busy = false; draw();
+});
+document.addEventListener('dragover', e => { const d = e.target.closest('#drop'); if (d){ e.preventDefault(); d.classList.add('over') } });
+document.addEventListener('dragleave', e => { const d = e.target.closest('#drop'); if (d) d.classList.remove('over') });
+document.addEventListener('drop', e => { const d = e.target.closest('#drop'); if (d){ e.preventDefault(); d.classList.remove('over'); onFile(e.dataTransfer.files[0]) } });
+gate().then(draw);
+</script>
+</body>
+</html>

@@ -78,4 +78,4 @@ function checkAuth(req, res) {
   return s;
 }
 
-module.exports = { TABLES, listAll, getRecord, create, update, makeCookie, clearCookie, readSession, findMember, checkAuth };
+module.exports = { at, TABLES, listAll, getRecord, create, update, makeCookie, clearCookie, readSession, findMember, checkAuth };
