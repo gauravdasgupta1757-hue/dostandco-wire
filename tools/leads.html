@@ -99,7 +99,7 @@ function detail(l){
     ['Owner', ownerNames(l).join(', ')], ['Received', fmtDate(f['Date Received'])], ['Last spoke', fmtDate(f['Last Contacted'])], ['Next step', f['Next Action']], ['Lost because', f['Lost Reason']]].filter(([,v]) => v);
   const i = STAGES.indexOf(f.Stage || 'New'), next = i >= 0 && i < 8 ? STAGES[i+1] : null;
   return `<dl class="kv">${show.map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}${f['Reach-out Notes'] ? `<dt>History</dt><dd style="white-space:pre-line">${esc(f['Reach-out Notes'])}</dd>` : ''}</dl>
-    <div class="btns" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${f.LinkedIn ? `<a class="btn small line" target="_blank" rel="noopener" href="${esc(f.LinkedIn)}">${ico('linkedin')}LinkedIn</a>` : ''}${f.Email ? `<a class="btn small line" href="mailto:${esc(f.Email)}">${ico('mail')}Email</a>` : ''}<a class="btn small ghost" href="${ROOT}tools/reachout.html#${l.id}">${ico('send')}Reach out</a></div>
+    <div class="btns" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${f.LinkedIn ? `<a class="btn small line" target="_blank" rel="noopener" href="${esc(f.LinkedIn)}">${ico('linkedin')}LinkedIn</a>` : ''}${f.Email ? `<a class="btn small line" href="mailto:${esc(f.Email)}">${ico('mail')}Email</a>` : ''}</div>
     <div class="edit" data-edit="${l.id}">
       <div class="f"><label>Stage</label><select name="Stage">${STAGES.map(s => `<option ${s===(f.Stage||'New')?'selected':''}>${s}</option>`).join('')}</select></div>
       <div class="f"><label>Follow up on</label><input type="date" name="Next Follow-up" value="${esc(f['Next Follow-up'] || '')}"></div>

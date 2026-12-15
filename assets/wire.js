@@ -7,7 +7,6 @@ const ROOT = document.currentScript.src.replace(/assets\/wire\.js.*$/, '');
 /* ---------- the tools ---------- */
 const TOOLS = [
   { id:'leads',    name:'Lead repository',     sub:'Every brand and contact, with LinkedIn and details', group:'Our work', icon:'target', airtable:true },
-  { id:'reachout', name:'Lead reach-out',      sub:'Who to message today, with ready messages', group:'Our work', icon:'send', airtable:true },
   { id:'projects', name:'Live projects',       sub:'Work we are doing right now',         group:'Our work', icon:'layers', sheet:true },
   { id:'talent',   name:'Talent',              sub:'Freelancers and studios we work with', group:'Our work', icon:'people', sheet:true },
   { id:'finance',  name:'Financial dashboard', sub:'Money in and money out',              group:'Our work', icon:'rupee',  sheet:true },
@@ -16,6 +15,8 @@ const TOOLS = [
   { id:'upload',   name:'Upload a sheet',      sub:'Add an Excel file to any list',       group:'Add data', icon:'upload' },
 ];
 const GROUPS = ['Our work','Brand','Add data'];
+// Lead reach-out (tools/reachout.html) is built but hidden for now; add it back here to show it.
+const REACHOUT = { id:'reachout', name:'Lead reach-out', sub:'Who to message today, with ready messages', group:'Our work', icon:'send', airtable:true };
 const SHEET_TOOLS = TOOLS.filter(t => t.sheet);
 
 const ICON = {
@@ -175,7 +176,7 @@ async function copy(text, label){
 /* ---------- page header ---------- */
 function avatar(){ return `${W.demo?'<span class="demo">preview</span>':''}<button class="ava" id="ava" aria-label="Account">${esc((W.user?.name||'·').trim()[0].toUpperCase())}</button>` }
 function toolHeader(id, extra=''){
-  const t = TOOLS.find(x => x.id === id);
+  const t = TOOLS.find(x => x.id === id) || (id === 'reachout' ? REACHOUT : null);
   return `<div class="top"><a class="pill" href="${ROOT}">${ico('back')}All tools</a><span class="sp"></span>${avatar()}</div>
   <h1>${esc(t.name)}</h1><p class="lede">${esc(t.sub)}</p>${extra}`;
 }
