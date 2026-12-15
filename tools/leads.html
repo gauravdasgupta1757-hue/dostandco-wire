@@ -83,7 +83,7 @@ function row(l){
   const sub = [f['Contact Name'] ? esc(f['Contact Name']) : '', ownerNames(l)[0] ? esc(first(ownerNames(l)[0])) : '', fu ? `<span class="${fu <= t && OPEN(f.Stage) ? 'due' : ''}">follow up ${esc(fmtDate(fu))}</span>` : ''].filter(Boolean).join(' · ');
   const val = num(f['Estimated Value']);
   return `<div class="item ${open?'open':''}" data-id="${l.id}"><button data-row="${l.id}" aria-expanded="${open}"><span class="t"><b>${esc(nameOf(l))}</b><span>${sub || '&nbsp;'}</span></span>
-    <span class="r">${val ? `<span style="display:block;margin-bottom:3px">₹${inr(val)}</span>` : ''}<span class="tag">${esc(f.Stage || 'New')}</span></span>${ico('chev','chev')}</button>
+    <span class="r">${val ? `<span style="display:block;margin-bottom:3px">₹${inr(val)}</span>` : f['Budget Band'] ? `<span style="display:block;margin-bottom:3px">${esc(f['Budget Band'])}</span>` : ''}<span class="tag">${esc(f.Stage || 'New')}</span></span>${ico('chev','chev')}</button>
     <div class="detail">${open ? detail(l) : ''}</div></div>`;
 }
 function detail(l){
