@@ -16,10 +16,7 @@
 <script src="assets/wire.js"></script>
 <script>
 const { $, esc, TOOLS, GROUPS, ico, gate, W, avatar, sheetSummary, getLeads, ago } = DC;
-const PIN_KEY = 'dc_pins';
-const getPins = () => { try{ return JSON.parse(localStorage.getItem(PIN_KEY)) || ['leads','upload'] }catch(e){ return ['leads','upload'] } };
-const setPins = p => { try{ localStorage.setItem(PIN_KEY, JSON.stringify(p)) }catch(e){} };
-const S = { q:'', group:'All', pins:getPins(), sum:{}, leadCount:null };
+const S = { q:'', group:'All', sum:{}, leadCount:null };
 const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening' };
 
 function meta(t){
@@ -30,10 +27,9 @@ function meta(t){
   return '';
 }
 function row(t){
-  const on = S.pins.includes(t.id), m = meta(t);
+  const m = meta(t);
   return `<a class="tile ${t.yellow?'y':''}" href="tools/${t.id}.html" data-go="${t.id}">
     <span class="ic">${ico(t.icon)}</span>
-    <button class="pin ${on?'on':''}" data-pin="${t.id}" aria-label="${on?'Unpin':'Pin'} ${esc(t.name)}" aria-pressed="${on}">${ico('pin')}</button>
     <span class="tx"><b>${esc(t.name)}</b><span class="sub">${esc(t.sub)}</span></span>
     ${m ? `<span class="meta ${/rows|leads$|to contact/.test(m) && !/no leads/.test(m) ? 'live' : ''}">${esc(m)}</span>` : ''}</a>`;
 }
@@ -41,23 +37,18 @@ function render(){
   const first = (W.user?.name || '').split(' ')[0];
   const q = S.q.toLowerCase();
   const match = t => (!q || (t.name+' '+t.sub+' '+t.group).toLowerCase().includes(q)) && (S.group==='All' || t.group===S.group);
-  const pinned = TOOLS.filter(t => S.pins.includes(t.id) && match(t));
   const groups = GROUPS.map(g => [g, TOOLS.filter(t => t.group===g && match(t))]).filter(([,l]) => l.length);
   $('#app').innerHTML = `
     <div class="top"><img class="logo" src="assets/brand/logo-square.png" alt="Dost& Co"><span class="sp"></span>${avatar()}</div>
     <h1>${greet()}${first && !W.demo ? ', '+esc(first) : ''}.</h1>
     <div style="margin-top:20px"><label class="search">${ico('search')}<input id="q" type="search" placeholder="Find a tool" value="${esc(S.q)}" autocomplete="off" aria-label="Find a tool"></label></div>
     <div class="chips">${['All',...GROUPS].map(g => `<button class="chip ${S.group===g?'on':''}" data-g="${esc(g)}" aria-pressed="${S.group===g}">${esc(g)}</button>`).join('')}</div>
-    ${pinned.length ? `<div class="label">Your tools</div><div class="tiles">${pinned.map(row).join('')}</div>` : ''}
     ${groups.map(([g,l]) => `<div class="label">${esc(g)}</div><div class="tiles">${l.map(row).join('')}</div>`).join('')}
     ${!groups.length ? `<p class="empty">No tool called “${esc(S.q)}”.</p>` : ''}
     <footer><span>Missing a tool? Tell GD.</span><a href="tools/upload.html">Upload a sheet</a></footer>`;
 }
 document.addEventListener('input', e => { if (e.target.id === 'q'){ S.q = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#q'); i.focus(); i.setSelectionRange(pos,pos) } });
 document.addEventListener('click', e => {
-  const p = e.target.closest('[data-pin]');
-  if (p){ e.preventDefault(); e.stopPropagation(); const id = p.dataset.pin;
-    S.pins = S.pins.includes(id) ? S.pins.filter(x => x!==id) : [...S.pins, id]; setPins(S.pins); render(); return }
   const c = e.target.closest('[data-g]'); if (c){ S.group = c.dataset.g; render(); return }
   const a = e.target.closest('a[data-go]');
   if (a && !e.metaKey && !e.ctrlKey){ e.preventDefault(); const t = TOOLS.find(x => x.id === a.dataset.go);
