@@ -5,7 +5,7 @@ const { TABLES, checkAuth, listAll, update } = require('./_airtable');
 
 const READ = ['Proposal', 'Proposal No.', 'Brand', 'Project Name', 'Status', 'Version', 'Proposal Date', 'Sent Date',
   'Prepared By', 'Scope', 'Duration (Months)', 'Monthly Cost', 'Total Cost (excl. GST)', 'Line Items', 'Payment Terms',
-  'Terms & Disclaimers', 'Team Structure', 'Design', 'Proposal PDF', 'Notes'];
+  'Terms & Disclaimers', 'Team Structure', 'Design', 'Proposal PDF', 'Proposal Link', 'Notes'];
 const STATUSES = ['Draft', 'Sent', 'Negotiating', 'Approved', 'Rejected', 'Superseded'];
 
 module.exports = async (req, res) => {

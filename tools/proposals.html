@@ -80,9 +80,11 @@ function detail(p){
     ['Prepared by', names(f['Prepared By'])], ['Duration', f['Duration (Months)'] ? f['Duration (Months)'] + ' months' : ''], ['Per month', rupees(f['Monthly Cost'])],
     ['Total (excl. GST)', rupees(f['Total Cost (excl. GST)'])], ['Line items', f['Line Items']], ['Payment terms', f['Payment Terms']], ['Terms', f['Terms & Disclaimers']],
     ['Team', f['Team Structure']], ['Design', f.Design], ['Notes', f.Notes]].filter(([,v]) => v);
-  const pdfs = f['Proposal PDF'] || [];
+  const pdfs = f['Proposal PDF'] || [], link = /^https?:\/\//i.test(f['Proposal Link'] || '') ? f['Proposal Link'] : '';
+  const btns = (link ? `<a class="btn small" target="_blank" rel="noopener" href="${esc(link)}">${ico('doc')}Open proposal PDF</a>` : '')
+    + pdfs.map(a => `<a class="btn small line" target="_blank" rel="noopener" href="${esc(a.url)}">${ico('down')}${esc(a.filename || 'Proposal PDF')}</a>`).join('');
   return `<dl class="kv">${show.map(([k,v]) => `<dt>${esc(k)}</dt><dd class="pre">${esc(v)}</dd>`).join('')}</dl>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${pdfs.length ? pdfs.map(a => `<a class="btn small line" target="_blank" rel="noopener" href="${esc(a.url)}">${ico('down')}${esc(a.filename || 'Proposal PDF')}</a>`).join('') : '<span class="lede" style="margin:0">No PDF attached yet. Add it to the Proposal PDF field in Airtable.</span>'}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${btns || '<span class="lede" style="margin:0">No PDF yet. Add the Drive link to the Proposal Link field in Airtable.</span>'}</div>
     <div class="edit" data-edit="${p.id}">
       <div class="f"><label>Status</label><select name="Status">${STATUSES.map(s => `<option ${s===(f.Status||'Draft')?'selected':''}>${s}</option>`).join('')}</select></div>
       <div class="f"><label>Sent on</label><input type="date" name="Sent Date" value="${esc(f['Sent Date'] || '')}"></div>
