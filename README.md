@@ -62,3 +62,5 @@ Pushing to `main` on GitHub makes Vercel redeploy automatically.
 - `api/data.js`: reads all the tables.
 - `api/add.js`: creates and updates records, moves leads between stages, and converts won leads.
 - `api/parse.js`: turns speech into form fields.
+- `api/proposals.js`: reads the **Cost Proposals** table and saves status, sent date and notes.
+- `tools/proposals.html`: the Cost proposals page, a repository of every proposal we send.

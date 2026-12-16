@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cost proposals · Dost& Co</title>
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="../logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/wire.css">
+<style>
+.chip .n{font-family:var(--mono);font-size:11px;opacity:.65;margin-left:4px}
+.pre{white-space:pre-line}
+.edit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.edit .full{grid-column:1/-1}
+.f{display:grid;gap:5px}
+.f label{font-family:var(--mono);font-size:11px;text-transform:uppercase;color:var(--mute)}
+.f input,.f select,.f textarea{border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:15px;background:#fff;outline:none;width:100%}
+.f textarea{min-height:70px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--pl)}
+.edit .btns{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:420px){.edit{grid-template-columns:1fr}}
+.auto{border:1px dashed var(--line);border-radius:16px;padding:16px;background:var(--soft)}
+.auto p{margin:6px 0 0;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"><div class="loading">Loading…</div></main>
+<script src="../assets/wire.js"></script>
+<script>
+const { $, esc, ico, gate, toolHeader, api, toast, inr, num, W } = DC;
+const STATUSES = ['Draft','Sent','Negotiating','Approved','Rejected','Superseded'];
+const S = { list:[], team:[], q:'', status:'All', open:new Set(), busy:false };
+const F = p => p.fields || {};
+const fmtDate = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }) : '';
+const rupees = v => { const n = num(v); return n == null ? '' : '₹' + inr(n) };
+const title = p => F(p).Proposal || [F(p).Brand, F(p)['Project Name']].filter(Boolean).join(' – ') || 'Untitled proposal';
+const names = ids => (ids || []).map(id => (S.team.find(t => t.id === id) || {}).name).filter(Boolean).join(', ');
+
+async function load(){
+  if (W.demo){ S.list = []; return draw() }
+  try{ const r = await api('api/proposals'); if (r._status !== 200) throw new Error(r.error || 'Could not load proposals');
+    S.list = r.proposals || []; S.team = r.team || []; draw() }
+  catch(e){ $('#app').innerHTML = toolHeader('proposals') + `<div class="blank"><h2>Couldn’t load proposals</h2><p>${esc(e.message)}</p></div>` }
+}
+function filtered(){
+  const q = S.q.toLowerCase();
+  return S.list.filter(p => (S.status === 'All' || (F(p).Status || 'Draft') === S.status)
+      && (!q || [title(p), F(p).Brand, F(p).Scope, F(p).Version, F(p)['Line Items']].join(' ').toLowerCase().includes(q)))
+    .sort((a,b) => (F(b)['Proposal Date'] || '').localeCompare(F(a)['Proposal Date'] || '') || (F(b)['Proposal No.'] || 0) - (F(a)['Proposal No.'] || 0));
+}
+function draw(){
+  const count = s => S.list.filter(p => (F(p).Status || 'Draft') === s).length;
+  const live = S.list.filter(p => ['Sent','Negotiating'].includes(F(p).Status));
+  const quoted = live.reduce((s,p) => s + (num(F(p)['Total Cost (excl. GST)']) || 0), 0);
+  const won = S.list.filter(p => F(p).Status === 'Approved').reduce((s,p) => s + (num(F(p)['Total Cost (excl. GST)']) || 0), 0);
+  const chips = [['All', S.list.length], ...STATUSES.map(s => [s, count(s)]).filter(([,n]) => n)];
+  const list = filtered();
+  $('#app').innerHTML = toolHeader('proposals') + (S.list.length ? `
+    <div class="summary" style="margin-top:18px"><b>${S.list.length}</b> proposal${S.list.length>1?'s':''}${quoted ? ` · awaiting reply <b>₹${inr(quoted)}</b>` : ''}${won ? ` · approved <b>₹${inr(won)}</b>` : ''}</div>
+    <div style="margin-top:14px"><label class="search">${ico('search')}<input id="q" type="search" placeholder="Search proposals" value="${esc(S.q)}" autocomplete="off" aria-label="Search proposals"></label></div>
+    <div class="chips">${chips.map(([s,n]) => `<button class="chip ${S.status===s?'on':''}" data-status="${esc(s)}" aria-pressed="${S.status===s}">${esc(s)}<span class="n">${n}</span></button>`).join('')}</div>
+    <div class="rows items" style="margin-top:12px">${list.length ? list.map(row).join('') : '<div class="empty">No proposals match.</div>'}</div>`
+    : `<div class="blank"><h2>No proposals yet</h2><p>${W.demo ? 'This preview has no server. Open the live portal to see the proposals saved in Airtable.' : 'Add a cost proposal in the Cost Proposals table in Airtable and it will show up here.'}</p></div>`) + `
+    <div class="label">Automating cost proposals</div>
+    <div class="auto"><b>Coming soon</b><p>This is where we’ll set out how a cost proposal gets made automatically, from the brief to the PDF, and filed here.</p></div>`;
+}
+function row(p){
+  const f = F(p), open = S.open.has(p.id);
+  const sub = [f.Version, f['Proposal Date'] ? fmtDate(f['Proposal Date']) : '', f['Duration (Months)'] ? f['Duration (Months)'] + ' months' : ''].filter(Boolean).map(esc).join(' · ');
+  const tot = rupees(f['Total Cost (excl. GST)']);
+  return `<div class="item ${open?'open':''}"><button data-row="${p.id}" aria-expanded="${open}"><span class="t"><b>${esc(title(p))}</b><span>${sub || '&nbsp;'}</span></span>
+    <span class="r">${tot ? `<span style="display:block;margin-bottom:3px">${tot}</span>` : ''}<span class="tag">${esc(f.Status || 'Draft')}</span></span>${ico('chev','chev')}</button>
+    <div class="detail">${open ? detail(p) : ''}</div></div>`;
+}
+function detail(p){
+  const f = F(p);
+  const show = [['Brand', f.Brand], ['Project', f['Project Name']], ['Scope', f.Scope], ['Proposal date', fmtDate(f['Proposal Date'])], ['Sent on', fmtDate(f['Sent Date'])],
+    ['Prepared by', names(f['Prepared By'])], ['Duration', f['Duration (Months)'] ? f['Duration (Months)'] + ' months' : ''], ['Per month', rupees(f['Monthly Cost'])],
+    ['Total (excl. GST)', rupees(f['Total Cost (excl. GST)'])], ['Line items', f['Line Items']], ['Payment terms', f['Payment Terms']], ['Terms', f['Terms & Disclaimers']],
+    ['Team', f['Team Structure']], ['Design', f.Design], ['Notes', f.Notes]].filter(([,v]) => v);
+  const pdfs = f['Proposal PDF'] || [];
+  return `<dl class="kv">${show.map(([k,v]) => `<dt>${esc(k)}</dt><dd class="pre">${esc(v)}</dd>`).join('')}</dl>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${pdfs.length ? pdfs.map(a => `<a class="btn small line" target="_blank" rel="noopener" href="${esc(a.url)}">${ico('down')}${esc(a.filename || 'Proposal PDF')}</a>`).join('') : '<span class="lede" style="margin:0">No PDF attached yet. Add it to the Proposal PDF field in Airtable.</span>'}</div>
+    <div class="edit" data-edit="${p.id}">
+      <div class="f"><label>Status</label><select name="Status">${STATUSES.map(s => `<option ${s===(f.Status||'Draft')?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div class="f"><label>Sent on</label><input type="date" name="Sent Date" value="${esc(f['Sent Date'] || '')}"></div>
+      <div class="f full"><label>Notes</label><textarea name="Notes">${esc(f.Notes || '')}</textarea></div>
+      <div class="btns"><button class="btn small" data-save="${p.id}">Save</button></div>
+    </div>`;
+}
+async function save(id, fields){
+  if (S.busy || W.demo) return; S.busy = true;
+  try{ const r = await api('api/proposals', { method:'POST', body: JSON.stringify({ action:'update', id, fields }) });
+    if (r._status !== 200) throw new Error(r.error || 'Could not save');
+    const p = S.list.find(x => x.id === id); Object.assign(p.fields, fields); toast('Saved'); draw() }
+  catch(e){ toast(e.message) }
+  S.busy = false;
+}
+document.addEventListener('input', e => { if (e.target.id === 'q'){ S.q = e.target.value; const p = e.target.selectionStart; draw(); const i = $('#q'); i.focus(); i.setSelectionRange(p,p) } });
+document.addEventListener('click', e => {
+  const st = e.target.closest('[data-status]'); if (st){ S.status = st.dataset.status; draw(); return }
+  const r = e.target.closest('[data-row]'); if (r){ const id = r.dataset.row; S.open.has(id) ? S.open.delete(id) : S.open.add(id); draw(); return }
+  const sv = e.target.closest('[data-save]');
+  if (sv){ const box = $(`[data-edit="${sv.dataset.save}"]`), f = {}; box.querySelectorAll('[name]').forEach(i => f[i.name] = i.value); save(sv.dataset.save, f) }
+});
+gate().then(load);
+</script>
+</body>
+</html>

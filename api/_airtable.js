@@ -11,7 +11,7 @@ const MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 const TABLES = {
   leads: 'Leads', projects: 'Projects', clients: 'Clients', resources: 'Resources', team: 'Team',
   assignments: 'Resource Assignments', invoices: 'Client Invoices', payouts: 'Freelancer Payouts',
-  capabilities: 'Capabilities', bands: 'Bands', statusLog: 'Status Log',
+  capabilities: 'Capabilities', bands: 'Bands', statusLog: 'Status Log', proposals: 'Cost Proposals',
 };
 
 /* ---------- Airtable ---------- */
