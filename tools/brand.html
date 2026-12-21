@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/wire.css">
 <style>
 .thumb{width:72px;height:46px;border-radius:9px;display:grid;place-items:center;flex:none;border:1px solid var(--line2)}
@@ -61,7 +61,7 @@ gate().then(() => {
     <span class="tx"><b>${esc(c.name)}</b><span class="mono">${c.hex} · ${esc(c.use)}</span></span>
     <span class="acts">${v('HEX', c.name+' '+c.hex, c.hex)}${v('RGB', 'rgb('+rgb(c.hex)+')', 'rgb('+rgb(c.hex)+')')}</span></div>`).join('')}</div>
 
-  <div class="label"><span style="flex:1">Fonts</span>${v('Google Fonts link','Google Fonts link','https://fonts.google.com/share?selection.family=Inter:wght@400;600;700;800|Space+Mono:wght@400;700')}</div>
+  <div class="label"><span style="flex:1">Fonts</span>${v('Google Fonts link','Google Fonts link','https://fonts.google.com/share?selection.family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800|Space+Mono:wght@400;700')}</div>
   <div class="rows">${FONTS.map(f => `<div class="tool"><span class="tx"><b style="${f.style};font-size:19px">${esc(f.name)}</b><span class="sub">${esc(f.use)}</span></span>${v('CSS', f.name+' CSS', f.css)}</div>`).join('')}</div>
 
   <div class="label">Rules</div>

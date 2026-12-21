@@ -179,8 +179,8 @@ async function copy(text, label){
 function avatar(){ return `${W.demo?'<span class="demo">preview</span>':''}<button class="ava" id="ava" aria-label="Account">${esc((W.user?.name||'·').trim()[0].toUpperCase())}</button>` }
 function toolHeader(id, extra=''){
   const t = TOOLS.find(x => x.id === id) || (id === 'reachout' ? REACHOUT : null);
-  return `<div class="top"><a class="pill" href="${ROOT}">${ico('back')}All tools</a><span class="sp"></span>${avatar()}</div>
-  <h1>${esc(t.name)}</h1><p class="lede">${esc(t.sub)}</p>${extra}`;
+  return `<header class="strip" data-big="${esc(t.name)}"><div class="top"><a class="pill" href="${ROOT}">${ico('back')}All tools</a><span class="sp"></span>${avatar()}</div>
+  <h1>${esc(t.name)}</h1><p class="lede">${esc(t.sub)}</p></header>${extra}`;
 }
 document.addEventListener('click', e => {
   const m = $('#avaMenu');

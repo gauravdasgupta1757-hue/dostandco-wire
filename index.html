@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/wire.css">
 </head>
 <body>
@@ -33,19 +33,32 @@ function row(t){
     <span class="tx"><b>${esc(t.name)}</b><span class="sub">${esc(t.sub)}</span></span>
     ${m ? `<span class="meta ${/rows|leads$|to contact/.test(m) && !/no leads/.test(m) ? 'live' : ''}">${esc(m)}</span>` : ''}</a>`;
 }
+function card(t){
+  const m = meta(t);
+  return `<a class="gcard ${t.yellow?'':'p'}" href="tools/${t.id}.html" data-go="${t.id}">
+    <span class="ic">${ico(t.icon)}</span>
+    <span class="tx"><b>${esc(t.name)}</b><small>${esc(t.sub)}</small>${m ? `<span class="n">${esc(m)}</span>` : ''}</span>
+    ${ico('chev','go')}</a>`;
+}
 function render(){
   const first = (W.user?.name || '').split(' ')[0];
-  const q = S.q.toLowerCase();
-  const match = t => (!q || (t.name+' '+t.sub+' '+t.group).toLowerCase().includes(q)) && (S.group==='All' || t.group===S.group);
-  const groups = GROUPS.map(g => [g, TOOLS.filter(t => t.group===g && match(t))]).filter(([,l]) => l.length);
-  $('#app').innerHTML = `
-    <div class="top"><img class="logo" src="assets/brand/logo-square.png" alt="Dost& Co"><span class="sp"></span>${avatar()}</div>
-    <h1>${greet()}${first && !W.demo ? ', '+esc(first) : ''}.</h1>
-    <div style="margin-top:20px"><label class="search">${ico('search')}<input id="q" type="search" placeholder="Find a tool" value="${esc(S.q)}" autocomplete="off" aria-label="Find a tool"></label></div>
-    <div class="chips">${['All',...GROUPS].map(g => `<button class="chip ${S.group===g?'on':''}" data-g="${esc(g)}" aria-pressed="${S.group===g}">${esc(g)}</button>`).join('')}</div>
-    ${groups.map(([g,l]) => `<div class="label">${esc(g)}</div><div class="tiles">${l.map(row).join('')}</div>`).join('')}
-    ${!groups.length ? `<p class="empty">No tool called “${esc(S.q)}”.</p>` : ''}
-    <footer><span>Missing a tool? Tell GD.</span><a href="tools/upload.html">Upload a sheet</a></footer>`;
+  document.body.classList.add('home');
+  $('#app').outerHTML = `<div id="app" class="os">
+    <div class="os-stack" aria-hidden="true"><span>DOST&amp; CO</span><span>DOST&amp; CO</span><span>DOST&amp; CO</span></div>
+    <header class="os-bar"><a class="brand" href="./"><img src="assets/brand/logo-square.png" alt="">Dost&amp; Co</a><span class="sp"></span><span class="tag">Company OS</span>${avatar()}</header>
+    <main class="os-main">
+      <div class="os-eyebrow"><span>${greet()}${first && !W.demo ? ', ' + esc(first) : ''}</span><span class="line"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 8v10h10"/></svg></div>
+      <h1>What are we making today?</h1>
+      <p class="lede">Pick a tool. Each one opens on its own page, with a way back here.</p>
+      <div class="os-cards">${TOOLS.map(card).join('')}</div>
+    </main>
+    <section class="os-scene" aria-hidden="true">
+      <div class="os-band"></div>
+      <img class="os-logo" src="assets/brand/logo-square.png" alt="">
+      <div class="os-strip"><span class="spark">✦</span><span class="words">Brief us, and say: let’s make it loud</span><span class="who">Company OS · Season 1</span><span class="bars"><i></i><i></i><i></i><i></i><i></i></span><span class="flower">✱</span></div>
+    </section>
+  </div>`;
 }
 document.addEventListener('input', e => { if (e.target.id === 'q'){ S.q = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#q'); i.focus(); i.setSelectionRange(pos,pos) } });
 document.addEventListener('click', e => {
