@@ -6,7 +6,11 @@ const SCHEMA = require('../os/schema.json');
 
 const SHEET_ID = process.env.MASTER_SHEET_ID;
 const SA_RAW = process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
-const LIVE = !!(SHEET_ID && SA_RAW);
+// Preferred route: the "Wire bridge" Apps Script deployed from the Master Sheet as a web app (no Google Cloud setup).
+const BRIDGE_URL = process.env.SHEET_BRIDGE_URL || '';
+const BRIDGE_TOKEN = process.env.SHEET_BRIDGE_TOKEN || '';
+const SA_LIVE = !!(SHEET_ID && SA_RAW);
+const LIVE = !!(BRIDGE_URL && BRIDGE_TOKEN) || SA_LIVE;
 const SECRET = process.env.SESSION_SECRET || crypto.createHash('sha256').update('wire:' + (process.env.AIRTABLE_TOKEN || '')).digest('hex');
 const COOKIE = 'wire_s';
 const MAX_AGE = 60 * 60 * 24 * 30;
@@ -65,8 +69,34 @@ function clean(tab, values) {
   return { headers: hs, rows };
 }
 
+async function bridge(body) {
+  const r = await fetch(BRIDGE_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ token: BRIDGE_TOKEN, ...body }) });
+  const text = await r.text();
+  let j; try { j = JSON.parse(text); } catch { throw new Error('The Sheet bridge did not answer (check the Apps Script deployment).'); }
+  if (j.error) throw new Error('Sheet: ' + j.error);
+  return j;
+}
+// never let typed text become a formula in the Sheet
+const safe = (v) => (typeof v === 'string' && /^[=+\-@]/.test(v) && isNaN(Number(v)) ? "'" + v : v);
+function convert(tab, values) {
+  const cols = SCHEMA.tabs[tab].cols, out = {};
+  for (const [h, v] of Object.entries(values)) { const c = cols.find((x) => x.h === h); if (c && !c.calc) out[h] = safe(toCell(c, v)); }
+  return out;
+}
+
 async function readAll() {
-  if (!LIVE) return { live: false, ...require('./_data/seed.json') };
+  if (BRIDGE_URL && BRIDGE_TOKEN) {
+    const j = await bridge({ action: 'read' });
+    const out = { live: true };
+    for (const [tab, t] of Object.entries(SCHEMA.tabs)) {
+      const b = j.tabs[tab]; const hs = t.cols.map((c) => c.h);
+      if (!b) { out[tab] = { headers: hs, rows: [] }; continue; }
+      out[tab] = { headers: hs, rows: b.rows.map((r) => ({ r: r.r, v: hs.map((h) => { const i = b.headers.indexOf(h); return i < 0 || r.v[i] == null ? '' : r.v[i]; }) })) };
+    }
+    return out;
+  }
+  if (!SA_LIVE) return { live: false, ...require('./_data/seed.json') };
   const tabs = Object.keys(SCHEMA.tabs).filter((t) => !['Dashboard', 'Muse'].includes(t));
   const extra = ['Muse', 'Dashboard'].filter((t) => SCHEMA.tabs[t]);
   const ranges = tabs.map((t) => `${q(t)}!A1:${colL(Math.max(1, SCHEMA.tabs[t].cols.length) - 1)}1000`)
@@ -127,6 +157,7 @@ async function logStatus(entries) {
 
 // add one row: first row where every input column is empty (formula rows are pre-filled, so append() would land at the bottom)
 async function addRow(tab, values, who) {
+  if (BRIDGE_URL && BRIDGE_TOKEN) return bridge({ action: 'add', tab, values: convert(tab, values) });
   const t = SCHEMA.tabs[tab];
   const p = new URLSearchParams({ valueRenderOption: 'UNFORMATTED_VALUE' });
   const j = await gs(`/values/${encodeURIComponent(`${q(tab)}!A1:${colL(t.cols.length - 1)}1000`)}?${p}`);
@@ -150,6 +181,7 @@ async function addRow(tab, values, who) {
 }
 
 async function updateRow(tab, row, values, who) {
+  if (BRIDGE_URL && BRIDGE_TOKEN) return bridge({ action: 'update', tab, row, values: convert(tab, values) });
   const t = SCHEMA.tabs[tab];
   const p = new URLSearchParams({ valueRenderOption: 'UNFORMATTED_VALUE' });
   const cur = ((await gs(`/values/${encodeURIComponent(`${q(tab)}!A${row}:${colL(t.cols.length - 1)}${row}`)}?${p}`)).values || [[]])[0] || [];

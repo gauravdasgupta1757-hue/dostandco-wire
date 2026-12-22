@@ -81,3 +81,8 @@ Until the two variables below are set, the Wire shows a read-only snapshot (`api
 | `TEAM_EMAILS` | Optional comma list of extra emails allowed in, besides the Team tab |
 
 Sign-in allows the four co-dost @dostandco.in emails (in `api/_gsheet.js`) plus anything in `TEAM_EMAILS`.
+
+### Connecting through the Wire bridge (no Google Cloud needed)
+Paste the "Wire bridge" Apps Script into the Master Sheet (Extensions → Apps Script) and deploy it as a web app: execute as the owner, access Anyone.
+In Vercel, set `SHEET_BRIDGE_URL` to the `/exec` URL and `SHEET_BRIDGE_TOKEN` to the TOKEN in the script, then redeploy.
+Every call must carry the token, so the URL alone can't read the Sheet. Never commit the token.
