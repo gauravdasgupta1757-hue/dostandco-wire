@@ -1,0 +1,3332 @@
+{
+ "groups": {
+  "Overview": [
+   "Dashboard"
+  ],
+  "Sales": [
+   "Leads",
+   "Outreach Log",
+   "Pipeline",
+   "Proposals",
+   "Win-Loss Log",
+   "Strategic Pitch List",
+   "Competitor Map",
+   "Next Steps"
+  ],
+  "Delivery": [
+   "Clients",
+   "Projects",
+   "Project Team & Costs",
+   "Tasks",
+   "Content Calendar"
+  ],
+  "Money": [
+   "Project P&L",
+   "Invoices",
+   "Receivables",
+   "Expenses",
+   "Payouts",
+   "Fixed Costs",
+   "Hourly Rates"
+  ],
+  "People": [
+   "Resources",
+   "Talent",
+   "Talent Bookings",
+   "Team"
+  ],
+  "Library": [
+   "Company Docs",
+   "Deck Library",
+   "Brand Library",
+   "Rate Card"
+  ],
+  "System": [
+   "Muse",
+   "Status Log"
+  ]
+ },
+ "lists": {
+  "Lead type": [
+   "Cold brand",
+   "Network contact",
+   "Inbound brief",
+   "Agency partner",
+   "Existing-client upsell"
+  ],
+  "Lead stage": [
+   "New",
+   "Contacted",
+   "Discovery scheduled",
+   "Discovery done",
+   "Brief received",
+   "Proposal sent",
+   "Negotiation",
+   "Won",
+   "Lost",
+   "Nurture"
+  ],
+  "Reach-out status": [
+   "Not contacted",
+   "Reached out",
+   "Connection sent",
+   "Connected",
+   "Message sent",
+   "Called",
+   "Email sent",
+   "Follow-up 1",
+   "Follow-up 2",
+   "Follow-up 3",
+   "Replied",
+   "Meeting booked",
+   "Not interested",
+   "Wrong contact",
+   "Call back later"
+  ],
+  "Channel": [
+   "LinkedIn",
+   "LinkedIn + comment",
+   "Call",
+   "Email",
+   "WhatsApp",
+   "Meeting",
+   "Instagram",
+   "Google form",
+   "Referral intro"
+  ],
+  "Source": [
+   "Outbound",
+   "Referral",
+   "Inbound website",
+   "Instagram DM",
+   "LinkedIn",
+   "LinkedIn post (looking for agency)",
+   "Existing-client upsell",
+   "Event/network",
+   "Freelancer referral"
+  ],
+  "Budget band": [
+   "<₹1L",
+   "₹1–3L",
+   "₹3–5L",
+   "₹5–10L",
+   "₹10–25L",
+   "₹25L+"
+  ],
+  "Outcome": [
+   "No answer",
+   "Sent",
+   "Replied",
+   "Asked to call back",
+   "Meeting booked",
+   "Not interested",
+   "Wrong contact"
+  ],
+  "Pipeline stage": [
+   "Very Early",
+   "Early",
+   "Warm",
+   "Follow-up",
+   "Negotiation",
+   "Verbal Yes",
+   "Pending Invoice",
+   "Won",
+   "Lost"
+  ],
+  "Business type": [
+   "New",
+   "Existing"
+  ],
+  "Revenue type": [
+   "One-time",
+   "Retainer"
+  ],
+  "Win/Loss": [
+   "Won",
+   "Lost"
+  ],
+  "Pitch status": [
+   "Not started",
+   "Researching",
+   "Reached out",
+   "Pitching",
+   "Won",
+   "Parked"
+  ],
+  "Priority": [
+   "High",
+   "Medium",
+   "Low"
+  ],
+  "Client status": [
+   "Active",
+   "Paused",
+   "Past"
+  ],
+  "Proposal status": [
+   "Drafting",
+   "Internal review",
+   "Sent",
+   "Followed up",
+   "Negotiating",
+   "Won",
+   "Lost",
+   "On hold"
+  ],
+  "Option": [
+   "Single",
+   "Option A",
+   "Option B",
+   "Option C"
+  ],
+  "Currency": [
+   "INR",
+   "USD"
+  ],
+  "Project type": [
+   "One-time",
+   "Retainer"
+  ],
+  "Project status": [
+   "Kickoff",
+   "In progress",
+   "Client review",
+   "Revisions",
+   "Delivered",
+   "Invoiced",
+   "Closed",
+   "On hold",
+   "Cancelled"
+  ],
+  "Health": [
+   "On track",
+   "At risk",
+   "Off track"
+  ],
+  "Internal / External": [
+   "Internal",
+   "External"
+  ],
+  "Assignment status": [
+   "Briefed",
+   "In progress",
+   "Submitted",
+   "Approved",
+   "Paid",
+   "Replaced"
+  ],
+  "Task status": [
+   "To do",
+   "Doing",
+   "Waiting on client",
+   "Blocked",
+   "Done"
+  ],
+  "Section": [
+   "On-going projects",
+   "Social",
+   "Business dev",
+   "Internal",
+   "Finance",
+   "Closed"
+  ],
+  "Content status": [
+   "Planned",
+   "Copy",
+   "In design",
+   "Internal review",
+   "Client review",
+   "Approved",
+   "Scheduled",
+   "Posted"
+  ],
+  "Platform": [
+   "Instagram",
+   "LinkedIn",
+   "X",
+   "YouTube",
+   "Facebook",
+   "Website / HTML",
+   "OOH",
+   "Print"
+  ],
+  "Format": [
+   "Static",
+   "Carousel",
+   "Story",
+   "Reel / video",
+   "Banner",
+   "Emailer",
+   "GIF"
+  ],
+  "Milestone": [
+   "Advance",
+   "Mid",
+   "Final",
+   "Monthly",
+   "Full"
+  ],
+  "Invoice status": [
+   "To raise",
+   "PI sent",
+   "PO received",
+   "Tax invoice sent",
+   "Part paid",
+   "Paid",
+   "Overdue",
+   "Written off"
+  ],
+  "Payment released": [
+   "Yes",
+   "No",
+   "Partly"
+  ],
+  "Expense category": [
+   "Software",
+   "Stock / licences",
+   "Print",
+   "Shoot",
+   "Travel",
+   "Food",
+   "Office",
+   "Other"
+  ],
+  "Expense status": [
+   "Pending",
+   "Paid",
+   "Billed to client"
+  ],
+  "Payout status": [
+   "Due",
+   "Paid",
+   "On hold"
+  ],
+  "Payment mode": [
+   "Bank transfer",
+   "UPI",
+   "Cheque",
+   "Wise / PayPal"
+  ],
+  "Frequency": [
+   "Monthly",
+   "Yearly",
+   "One-time"
+  ],
+  "Primary skill": [
+   "Design",
+   "Illustration",
+   "Animation",
+   "Motion / video edit",
+   "3D / CGI",
+   "Copy",
+   "Strategy",
+   "Photography",
+   "Production",
+   "Web / dev",
+   "Project management",
+   "VO / music"
+  ],
+  "Resource type": [
+   "Freelancer",
+   "Studio",
+   "Team"
+  ],
+  "Band": [
+   "B1 Junior",
+   "B2 Mid",
+   "B3 Senior",
+   "B4 Lead / Art Director",
+   "B5 Specialist"
+  ],
+  "Rate unit": [
+   "per asset",
+   "per page",
+   "per hour",
+   "per day",
+   "per month",
+   "per second",
+   "per SKU",
+   "per project"
+  ],
+  "Engagement type": [
+   "Per project",
+   "Monthly retainer",
+   "Hourly",
+   "Full-time"
+  ],
+  "Availability": [
+   "Available",
+   "Partly available",
+   "Booked",
+   "Not taking work"
+  ],
+  "Roster status": [
+   "New",
+   "Reached out before",
+   "Shortlisted",
+   "Worked with",
+   "Do not use"
+  ],
+  "Yes/No": [
+   "Yes",
+   "No"
+  ],
+  "Library section": [
+   "Credentials / category deck",
+   "Pitch deck",
+   "Cost proposal",
+   "Project master sheet",
+   "Final files folder",
+   "Case study"
+  ],
+  "Deck status": [
+   "Draft",
+   "Approved",
+   "Sent",
+   "Archived"
+  ],
+  "Brand asset type": [
+   "Logo",
+   "Colour",
+   "Font",
+   "Mascot",
+   "Template",
+   "Guidelines"
+  ],
+  "Version status": [
+   "Current",
+   "Old"
+  ],
+  "Margin health": [
+   "Healthy",
+   "Watch",
+   "Low"
+  ],
+  "Industry": [
+   "Beauty & personal care",
+   "Health & wellness",
+   "Food",
+   "Beverages",
+   "Alcobev",
+   "Mother, baby & feminine care",
+   "Pet care",
+   "Home & furniture",
+   "Consumer electronics & appliances",
+   "Fashion & apparel",
+   "FMCG / home care",
+   "E-commerce & quick commerce",
+   "Gaming",
+   "OTT & entertainment",
+   "Music",
+   "Media & publishing",
+   "Fintech & BFSI",
+   "Real estate",
+   "Auto & EV",
+   "Travel & hospitality",
+   "Healthcare",
+   "Edtech",
+   "Tech & SaaS",
+   "Events & live",
+   "Sports",
+   "Luxury",
+   "Retail",
+   "Culture & non-profit",
+   "Agency",
+   "Other"
+  ],
+  "City": [
+   "Mumbai",
+   "Delhi NCR",
+   "Bengaluru",
+   "Pune",
+   "Hyderabad",
+   "Chennai",
+   "Kolkata",
+   "Ahmedabad",
+   "Jaipur",
+   "Goa",
+   "Kochi",
+   "Other India",
+   "Dubai / UAE",
+   "Singapore",
+   "UK",
+   "USA",
+   "Other international"
+  ],
+  "Service": [
+   "Social media retainer",
+   "Brand identity",
+   "Campaign / ATL",
+   "Animation / motion",
+   "Video production",
+   "Illustration",
+   "Packaging",
+   "Website / UX",
+   "OOH / print",
+   "Content strategy",
+   "Influencer",
+   "Pitch / deck design",
+   "Multiple"
+  ],
+  "Project role": [
+   "Creative Director",
+   "Business Lead",
+   "Account Manager",
+   "Project Manager",
+   "Strategist",
+   "Art Director",
+   "Copywriter",
+   "Designer",
+   "Illustrator",
+   "Animator / Editor",
+   "3D / CGI artist",
+   "Developer",
+   "Photographer",
+   "Producer",
+   "VO / music",
+   "Contingency"
+  ],
+  "Usage medium": [
+   "Digital",
+   "Social only",
+   "OOH",
+   "Print",
+   "TV / cinema",
+   "All media"
+  ],
+  "Usage term": [
+   "3 months",
+   "6 months",
+   "1 year",
+   "2 years",
+   "Perpetual"
+  ],
+  "Territory": [
+   "India",
+   "India + 1 market",
+   "APAC",
+   "Global"
+  ],
+  "Talent type": [
+   "Model",
+   "Actor",
+   "Influencer / creator",
+   "VO artist",
+   "Anchor / host",
+   "Musician / band",
+   "Singer",
+   "Dancer",
+   "Kid talent",
+   "Stylist / MUA",
+   "Celebrity"
+  ],
+  "Gender": [
+   "Female",
+   "Male",
+   "Non-binary",
+   "Any"
+  ],
+  "Age range": [
+   "Under 18",
+   "18–24",
+   "25–34",
+   "35–44",
+   "45–59",
+   "60+"
+  ],
+  "Language": [
+   "Hindi",
+   "English",
+   "Hindi + English",
+   "Marathi",
+   "Gujarati",
+   "Tamil",
+   "Telugu",
+   "Kannada",
+   "Malayalam",
+   "Bengali",
+   "Punjabi",
+   "Multiple"
+  ],
+  "Follower band": [
+   "Under 10K",
+   "10K–50K",
+   "50K–100K",
+   "100K–500K",
+   "500K–1M",
+   "1M+"
+  ],
+  "Talent rate unit": [
+   "per reel",
+   "per post",
+   "per story",
+   "per day",
+   "per half day",
+   "per hour",
+   "per project",
+   "per song / track"
+  ],
+  "Talent status": [
+   "New",
+   "Shortlisted",
+   "Auditioned",
+   "Worked with",
+   "Do not use"
+  ],
+  "Booking status": [
+   "Enquired",
+   "On hold",
+   "Confirmed",
+   "Shot / delivered",
+   "Paid",
+   "Cancelled"
+  ],
+  "Booking role": [
+   "Lead",
+   "Supporting",
+   "Background",
+   "Voice-over",
+   "Creator post",
+   "Brand ambassador",
+   "Host",
+   "Performance"
+  ]
+ },
+ "tabs": {
+  "Dashboard": {
+   "desc": "Leads, pipeline, delivery and money at a glance",
+   "cols": [],
+   "readonly": true,
+   "key": [],
+   "required": []
+  },
+  "Leads": {
+   "desc": "Every person at every brand we want to work with, and where the reach-out stands",
+   "cols": [
+    {
+     "h": "Lead ID",
+     "type": "text"
+    },
+    {
+     "h": "Lead type",
+     "type": "list",
+     "list": "Lead type"
+    },
+    {
+     "h": "Company",
+     "type": "text"
+    },
+    {
+     "h": "Website",
+     "type": "link"
+    },
+    {
+     "h": "Industry",
+     "type": "list",
+     "list": "Industry"
+    },
+    {
+     "h": "Product / category",
+     "type": "text"
+    },
+    {
+     "h": "City",
+     "type": "list",
+     "list": "City"
+    },
+    {
+     "h": "Contact name",
+     "type": "text"
+    },
+    {
+     "h": "Role",
+     "type": "text"
+    },
+    {
+     "h": "Phone",
+     "type": "text"
+    },
+    {
+     "h": "Email",
+     "type": "text"
+    },
+    {
+     "h": "LinkedIn",
+     "type": "link"
+    },
+    {
+     "h": "Source",
+     "type": "list",
+     "list": "Source"
+    },
+    {
+     "h": "Lead stage",
+     "type": "list",
+     "list": "Lead stage"
+    },
+    {
+     "h": "Reach-out status",
+     "type": "list",
+     "list": "Reach-out status"
+    },
+    {
+     "h": "Channel",
+     "type": "list",
+     "list": "Channel"
+    },
+    {
+     "h": "Last touch",
+     "type": "date"
+    },
+    {
+     "h": "Next follow-up",
+     "type": "date"
+    },
+    {
+     "h": "Follow-up 1",
+     "type": "text"
+    },
+    {
+     "h": "Follow-up 2",
+     "type": "text"
+    },
+    {
+     "h": "Follow-up 3",
+     "type": "text"
+    },
+    {
+     "h": "Services interested",
+     "type": "list",
+     "list": "Service"
+    },
+    {
+     "h": "Budget band",
+     "type": "list",
+     "list": "Budget band"
+    },
+    {
+     "h": "Brand competitors",
+     "type": "text"
+    },
+    {
+     "h": "Opportunity ID",
+     "type": "ref",
+     "ref": "Pipeline"
+    },
+    {
+     "h": "Notes",
+     "type": "text"
+    },
+    {
+     "h": "Owner",
+     "type": "team"
+    },
+    {
+     "h": "Last updated",
+     "type": "date"
+    },
+    {
+     "h": "Drive link",
+     "type": "link"
+    }
+   ],
+   "readonly": false,
+   "key": [
+    "Company",
+    "Contact name",
+    "Role",
+    "Industry",
+    "City",
+    "Reach-out status",
+    "Lead stage",
+    "Next follow-up",
+    "Owner"
+   ],
+   "required": [
+    "Lead type",
+    "Company",
+    "Industry",
+    "City",
+    "Contact name",
+    "Role",
+    "Source",
+    "Owner"
+   ]
+  },
+  "Outreach Log": {
+   "desc": "One call, email, DM or meeting. The script copies the latest touch onto the lead",
+   "cols": [
+    {
+     "h": "Log ID",
+     "type": "text"
+    },
+    {
+     "h": "Lead ID",
+     "type": "ref",
+     "ref": "Leads"
+    },
+    {
+     "h": "Company",
+     "calc": true,
+     "type": "text"
+    },
+    {
+     "h": "Contact name",
+     "calc": true,
+     "type": "text"
+    },
+    {
+     "h": "Date",
+     "type": "date"
+    },
+    {
+     "h": "Channel",
+     "type": "list",
+     "list": "Channel"
+    },
+    {
+     "h": "What was sent or said",
+     "type": "text"
+    },
+    {
+     "h": "Outcome",
+     "type": "list",
+     "list": "Outcome"
+    },
+    {
+     "h": "Next follow-up",
+     "type": "date"
+    },
+    {
+     "h": "By",
+     "type": "team"
+    }
+   ],
+   "readonly": false,
+   "key": [
+    "Date",
+    "Company",
+    "Contact name",
+    "Channel",
+    "What was sent or said",
+    "Outcome",
+    "Next follow-up",
+    "By"
+   ],
+   "required": [
+    "Lead ID",
+    "Date",
+    "Channel",
+    "Outcome"
+   ]
+  },
+  "Pipeline": {
+   "desc": "One deal. Stage sets probability; weighted value feeds the dashboard and monthly outlook",
+   "cols": [
+    {
+     "h": "Opportunity ID",
+     "type": "text"
+    },
+    {
+     "h": "Lead / Client ID",
+     "type": "text"
+    },
+    {
+     "h": "Brand",
+     "type": "text"
+    },
+    {
+     "h": "Opportunity",
+     "type": "text"
+    },
+    {
+     "h": "Client POC",
+     "type": "text"
+    },
+    {
+     "h": "Business type",
+     "type": "list",
+     "list": "Business type"
+    },
+    {
+     "h": "Revenue type",
+     "type": "list",
+     "list": "Revenue type"
+    },
+    {
+     "h": "Base value (₹)",
+     "type": "inr"
+    },
+    {
+     "h": "Duration (months)",
+     "type": "num"
+    },
+    {
+     "h": "Total contract value (₹)",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Stage",
+     "type": "list",
+     "list": "Pipeline stage"
+    },
+    {
+     "h": "Probability",
+     "calc": true,
+     "type": "pct"
+    },
+    {
+     "h": "Weighted value (₹)",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Expected start",
+     "type": "date"
+    },
+    {
+     "h": "Expected end",
+     "calc": true,
+     "type": "date"
+    },
+    {
+     "h": "Monthly weighted (₹)",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Next action",
+     "type": "text"
+    },
+    {
+     "h": "Next follow-up",
+     "type": "date"
+    },
+    {
+     "h": "Include?",
+     "type": "list",
+     "list": "Yes/No"
+    },
+    {
+     "h": "Proposal ID",
+     "type": "ref",
+     "ref": "Proposals"
+    },
+    {
+     "h": "Notes",
+     "type": "text"
+    },
+    {
+     "h": "Owner",
+     "type": "team"
+    },
+    {
+     "h": "Last updated",
+     "type": "date"
+    },
+    {
+     "h": "Drive link",
+     "type": "link"
+    }
+   ],
+   "readonly": false,
+   "key": [
+    "Brand",
+    "Opportunity",
+    "Revenue type",
+    "Total contract value (₹)",
+    "Stage",
+    "Probability",
+    "Weighted value (₹)",
+    "Next follow-up",
+    "Owner"
+   ],
+   "required": [
+    "Brand",
+    "Opportunity",
+    "Revenue type",
+    "Base value (₹)",
+    "Stage"
+   ]
+  },
+  "Proposals": {
+   "desc": "One cost proposal or deck sent, with usage, term, territory and options A/B",
+   "cols": [
+    {
+     "h": "Proposal ID",
+     "type": "text"
+    },
+    {
+     "h": "Opportunity ID",
+     "type": "ref",
+     "ref": "Pipeline"
+    },
+    {
+     "h": "Lead / Client ID",
+     "type": "text"
+    },
+    {
+     "h": "Brand",
+     "type": "text"
+    },
+    {
+     "h": "Project name",
+     "type": "text"
+    },
+    {
+     "h": "Scope",
+     "type": "text"
+    },
+    {
+     "h": "Services",
+     "type": "list",
+     "list": "Service"
+    },
+    {
+     "h": "Usage medium",
+     "type": "list",
+     "list": "Usage medium"
+    },
+    {
+     "h": "Usage term",
+     "type": "list",
+     "list": "Usage term"
+    },
+    {
+     "h": "Territory",
+     "type": "list",
+     "list": "Territory"
+    },
+    {
+     "h": "Location",
+     "type": "list",
+     "list": "City"
+    },
+    {
+     "h": "Est. start",
+     "type": "date"
+    },
+    {
+     "h": "Est. end",
+     "type": "date"
+    },
+    {
+     "h": "Option",
+     "type": "list",
+     "list": "Option"
+    },
+    {
+     "h": "Version",
+     "type": "text"
+    },
+    {
+     "h": "Currency",
+     "type": "list",
+     "list": "Currency"
+    },
+    {
+     "h": "Quoted value (ex-GST)",
+     "type": "inr"
+    },
+    {
+     "h": "Est. cost",
+     "type": "inr"
+    },
+    {
+     "h": "Est. margin %",
+     "calc": true,
+     "type": "pct"
+    },
+    {
+     "h": "Revenue type",
+     "type": "list",
+     "list": "Revenue type"
+    },
+    {
+     "h": "Per month",
+     "type": "inr"
+    },
+    {
+     "h": "Months",
+     "type": "num"
+    },
+    {
+     "h": "Sent on",
+     "type": "date"
+    },
+    {
+     "h": "Sent to",
+     "type": "text"
+    },
+    {
+     "h": "Proposal status",
+     "type": "list",
+     "list": "Proposal status"
+    },
+    {
+     "h": "Follow-up date",
+     "type": "date"
+    },
+    {
+     "h": "Decision date",
+     "type": "date"
+    },
+    {
+     "h": "Lost reason",
+     "type": "text"
+    },
+    {
+     "h": "Cost sheet link",
+     "type": "link"
+    },
+    {
+     "h": "Deck link",
+     "type": "link"
+    },
+    {
+     "h": "PDF link",
+     "type": "link"
+    },
+    {
+     "h": "Owner",
+     "type": "team"
+    },
+    {
+     "h": "Last updated",
+     "type": "date"
+    },
+    {
+     "h": "Drive link",
+     "type": "link"
+    }
+   ],
+   "readonly": false,
+   "key": [
+    "Brand",
+    "Project name",
+    "Quoted value (ex-GST)",
+    "Est. margin %",
+    "Sent on",
+    "Proposal status",
+    "Follow-up date",
+    "Owner"
+   ],
+   "required": []
+  },
+  "Win-Loss Log": {
+   "desc": "Every closed deal, won or lost, with the reason. Gives the win rate",
+   "cols": [
+    {
+     "h": "Closed date",
+     "type": "date"
+    },
+    {
+     "h": "Opportunity ID",
+     "type": "ref",
+     "ref": "Pipeline"
+    },
+    {
+     "h": "Brand",
+     "type": "text"
+    },
+    {
+     "h": "Opportunity",
+     "type": "text"
+    },
+    {
+     "h": "Outcome",
+     "type": "list",
+     "list": "Win/Loss"
+    },
+    {
+     "h": "Final value (₹)",
+     "type": "inr"
+    },
+    {
+     "h": "Reason / learning",
+     "type": "text"
+    },
+    {
+     "h": "Logged by",
+     "type": "team"
+    }
+   ],
+   "readonly": false,
+   "key": [
+    "Closed date",
+    "Brand",
+    "Opportunity",
+    "Outcome",
+    "Final value (₹)",
+    "Reason / learning",
+    "Logged by"
+   ],
+   "required": []
+  },
+  "Strategic Pitch List": {
+   "desc": "Brands with a real gap we can walk into. Pick 2 to chase each month",
+   "cols": [
+    {
+     "h": "Brand",
+     "type": "text"
+    },
+    {
+     "h": "Category",
+     "type": "list",
+     "list": "Industry"
+    },
+    {
+     "h": "The crack / gap",
+     "type": "text"
+    },
+    {
+     "h": "Why Dost& fits (proof)",
+     "type": "text"
+    },
+    {
+     "h": "Route in",
+     "type": "text"
+    },
+    {
+     "h": "Priority",
+     "type": "list",
+     "list": "Priority"
+    },
+    {
+     "h": "Indicative cost (₹)",
+     "type": "inr"
+    },
+    {
+     "h": "Contacts",
+     "type": "text"
+    },
+    {
+     "h": "Lead ID",
+     "type": "ref",
+     "ref": "Leads"
+    },
+    {
+     "h": "Month to chase",
+     "type": "date"
+    },
+    {
+     "h": "Pitch status",
+     "type": "list",
+     "list": "Pitch status"
+    },
+    {
+     "h": "Owner",
+     "type": "team"
+    },
+    {
+     "h": "Last updated",
+     "type": "date"
+    },
+    {
+     "h": "Drive link",
+     "type": "link"
+    }
+   ],
+   "readonly": false,
+   "key": [
+    "Brand",
+    "Category",
+    "The crack / gap",
+    "Why Dost& fits (proof)",
+    "Route in",
+    "Priority",
+    "Indicative cost (₹)",
+    "Contacts"
+   ],
+   "required": []
+  },
+  "Competitor Map": {
+   "desc": "For each client or category, the competitors we can pitch next",
+   "cols": [
+    {
+     "h": "Industry category",
+     "type": "list",
+     "list": "Industry"
+    },
+    {
+     "h": "Our client / target brand",
+     "type": "text"
+    },
+    {
+     "h": "Brand competitors",
+     "type": "text"
+    },
+    {
+     "h": "Point of contact",
+     "type": "text"
+    },
+    {
+     "h": "Email",
+     "type": "text"
+    },
+    {
+     "h": "Phone",
+     "type": "text"
+    },
+    {
+     "h": "Lead ID",
+     "type": "ref",
+     "ref": "Leads"
+    }
+   ],
+   "readonly": false,
+   "key": [
+    "Industry category",
+    "Our client / target brand",
+    "Brand competitors",
+    "Point of contact",
+    "Email",
+    "Phone"
+   ],
+   "required": []
+  },
+  "Next Steps": {
+   "desc": "Action points from calls and team meetings (MOM)",
+   "cols": [
+    {
+     "h": "Date",
+     "type": "date"
+    },
+    {
+     "h": "Meeting / call",
+     "type": "text"
+    },
+    {
+     "h": "Person",
+     "type": "team"
+    },
+    {
+     "h": "Next step",
+     "type": "text"
+    },
+    {
+     "h": "Due",
+     "type": "date"
+    },
+    {
+     "h": "Task status",
+     "type": "list",
+     "list": "Task status"
+    },
+    {
+     "h": "Task ID",
+     "type": "ref",
+     "ref": "Tasks"
+    }
+   ],
+   "readonly": false,
+   "key": [
+    "Date",
+    "Meeting / call",
+    "Person",
+    "Next step",
+    "Due",
+    "Task status"
+   ],
+   "required": []
+  },
+  "Clients": {
+   "desc": "One brand we have won, with registered name, address and GSTIN for invoicing",
+   "cols": [
+    {
+     "h": "Client ID",
+     "type": "text"
+    },
+    {
+     "h": "Brand",
+     "type": "text"
+    },
+    {
+     "h": "Registered name",
+     "type": "text"
+    },
+    {
+     "h": "Registered address",
+     "type": "text"
+    },
+    {
+     "h": "GSTIN",
+     "type": "text"
+    },
+    {
+     "h": "PAN",
+     "type": "text"
+    },
+    {
+     "h": "Industry",
+     "type": "list",
+     "list": "Industry"
+    },
+    {
+     "h": "City",
+     "type": "list",
+     "list": "City"
+    },
+    {
+     "h": "Point of contact",
+     "type": "text"
+    },
+    {
+     "h": "POC email",
+     "type": "text"
+    },
+    {
+     "h": "POC phone",
+     "type": "text"
+    },
+    {
+     "h": "Finance contact",
+     "type": "text"
+    },
+    {
+     "h": "Finance email",
+     "type": "text"
+    },
+    {
+     "h": "Payment terms (days)",
+     "type": "num"
+    },
+    {
+     "h": "Brand competitors",
+     "type": "text"
+    },
+    {
+     "h": "Client status",
+     "type": "list",
+     "list": "Client status"
+    },
+    {
+     "h": "Client since",
+     "type": "date"
+    },
+    {
+     "h": "From lead",
+     "type": "ref",
+     "ref": "Leads"
+    },
+    {
+     "h": "Notes",
+     "type": "text"
+    },
+    {
+     "h": "Owner",
+     "type": "team"
+    },
+    {
+     "h": "Last updated",
+     "type": "date"
+    },
+    {
+     "h": "Drive link",
+     "type": "link"
+    }
+   ],
+   "readonly": false,
+   "key": [
+    "Brand",
+    "Registered name",
+    "Industry",
+    "City",
+    "Point of contact",
+    "POC email",
+    "Client status"
+   ],
+   "required": [
+    "Brand"
+   ]
+  },
+  "Projects": {
+   "desc": "One project. Code DCO/0001/2027 is stamped by the script",
+   "cols": [
+    {
+     "h": "Project code",
+     "type": "text"
+    },
+    {
+     "h": "Client ID",
+     "type": "ref",
+     "ref": "Clients"
+    },
+    {
+     "h": "Brand",
+     "calc": true,
+     "type": "text"
+    },
+    {
+     "h": "Project name",
+     "type": "text"
+    },
+    {
+     "h": "Project type",
+     "type": "list",
+     "list": "Project type"
+    },
+    {
+     "h": "Deliverables",
+     "type": "text"
+    },
+    {
+     "h": "Brief",
+     "type": "text"
+    },
+    {
+     "h": "From proposal",
+     "type": "ref",
+     "ref": "Proposals"
+    },
+    {
+     "h": "Project date",
+     "type": "date"
+    },
+    {
+     "h": "Target delivery",
+     "type": "date"
+    },
+    {
+     "h": "Actual delivery",
+     "type": "date"
+    },
+    {
+     "h": "Currency",
+     "type": "list",
+     "list": "Currency"
+    },
+    {
+     "h": "Client approved cost (ex-GST)",
+     "type": "inr"
+    },
+    {
+     "h": "Months",
+     "type": "num"
+    },
+    {
+     "h": "Per month",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Target margin %",
+     "type": "pct"
+    },
+    {
+     "h": "Project status",
+     "type": "list",
+     "list": "Project status"
+    },
+    {
+     "h": "Health",
+     "type": "list",
+     "list": "Health"
+    },
+    {
+     "h": "Account manager",
+     "type": "team"
+    },
+    {
+     "h": "Creative lead",
+     "type": "team"
+    },
+    {
+     "h": "PO number",
+     "type": "text"
+    },
+    {
+     "h": "Advance %",
+     "type": "pct"
+    },
+    {
+     "h": "Revisions included",
+     "type": "num"
+    },
+    {
+     "h": "Revisions used",
+     "type": "num"
+    },
+    {
+     "h": "Next action",
+     "type": "text"
+    },
+    {
+     "h": "Next action due",
+     "type": "date"
+    },
+    {
+     "h": "Blockers",
+     "type": "text"
+    },
+    {
+     "h": "Master sheet link",
+     "type": "link"
+    },
+    {
+     "h": "Final files link",
+     "type": "link"
+    },
+    {
+     "h": "Owner",
+     "type": "team"
+    },
+    {
+     "h": "Last updated",
+     "type": "date"
+    },
+    {
+     "h": "Drive link",
+     "type": "link"
+    }
+   ],
+   "readonly": false,
+   "key": [
+    "Project code",
+    "Brand",
+    "Project name",
+    "Project type",
+    "Client approved cost (ex-GST)",
+    "Target delivery",
+    "Project status",
+    "Health",
+    "Account manager"
+   ],
+   "required": [
+    "Client ID",
+    "Project name",
+    "Project type"
+   ]
+  },
+  "Project Team & Costs": {
+   "desc": "One person on one project: hours, hourly cost, estimated and locked-in monthly cost",
+   "cols": [
+    {
+     "h": "Line ID",
+     "type": "text"
+    },
+    {
+     "h": "Project code",
+     "type": "ref",
+     "ref": "Projects"
+    },
+    {
+     "h": "Role",
+     "type": "list",
+     "list": "Project role"
+    },
+    {
+     "h": "Name",
+     "type": "text"
+    },
+    {
+     "h": "Resource ID",
+     "type": "ref",
+     "ref": "Resources"
+    },
+    {
+     "h": "Type",
+     "type": "list",
+     "list": "Internal / External"
+    },
+    {
+     "h": "Notes",
+     "type": "text"
+    },
+    {
+     "h": "Hours a day",
+     "type": "num"
+    },
+    {
+     "h": "Hourly cost override",
+     "type": "inr"
+    },
+    {
+     "h": "Hourly cost",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Working days",
+     "type": "num"
+    },
+    {
+     "h": "Per month – estimated",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Per month – actual (locked in)",
+     "type": "inr"
+    },
+    {
+     "h": "Months",
+     "calc": true,
+     "type": "num"
+    },
+    {
+     "h": "Total cost override",
+     "type": "inr"
+    },
+    {
+     "h": "Total cost",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Assignment status",
+     "type": "list",
+     "list": "Assignment status"
+    },
+    {
+     "h": "Start",
+     "type": "date"
+    },
+    {
+     "h": "Due",
+     "type": "date"
+    },
+    {
+     "h": "Quality (1–5)",
+     "type": "num"
+    }
+   ],
+   "readonly": false,
+   "key": [
+    "Project code",
+    "Role",
+    "Name",
+    "Type",
+    "Per month – estimated",
+    "Per month – actual (locked in)",
+    "Total cost",
+    "Assignment status"
+   ],
+   "required": []
+  },
+  "Tasks": {
+   "desc": "The daily task tracker. Muse reads this for the morning list",
+   "cols": [
+    {
+     "h": "Task ID",
+     "type": "text"
+    },
+    {
+     "h": "Section",
+     "type": "list",
+     "list": "Section"
+    },
+    {
+     "h": "Project / Lead ID",
+     "type": "text"
+    },
+    {
+     "h": "Task",
+     "type": "text"
+    },
+    {
+     "h": "Description",
+     "type": "text"
+    },
+    {
+     "h": "Internal deadline",
+     "type": "date"
+    },
+    {
+     "h": "Client revert date",
+     "type": "date"
+    },
+    {
+     "h": "Task status",
+     "type": "list",
+     "list": "Task status"
+    },
+    {
+     "h": "Priority",
+     "type": "list",
+     "list": "Priority"
+    },
+    {
+     "h": "Sheet links",
+     "type": "link"
+    },
+    {
+     "h": "Done on",
+     "type": "date"
+    },
+    {
+     "h": "Owner",
+     "type": "team"
+    },
+    {
+     "h": "Last updated",
+     "type": "date"
+    },
+    {
+     "h": "Drive link",
+     "type": "link"
+    }
+   ],
+   "readonly": false,
+   "key": [
+    "Task",
+    "Section",
+    "Project / Lead ID",
+    "Internal deadline",
+    "Client revert date",
+    "Task status",
+    "Priority",
+    "Owner"
+   ],
+   "required": [
+    "Task",
+    "Task status"
+   ]
+  },
+  "Content Calendar": {
+   "desc": "Posts for social retainers: date, platform, format, status",
+   "cols": [
+    {
+     "h": "Date",
+     "type": "date"
+    },
+    {
+     "h": "Day",
+     "calc": true,
+     "type": "text"
+    },
+    {
+     "h": "Project code",
+     "type": "ref",
+     "ref": "Projects"
+    },
+    {
+     "h": "Platform",
+     "type": "list",
+     "list": "Platform"
+    },
+    {
+     "h": "Format",
+     "type": "list",
+     "list": "Format"
+    },
+    {
+     "h": "Content / copy",
+     "type": "text"
+    },
+    {
+     "h": "Creative count",
+     "type": "num"
+    },
+    {
+     "h": "Content status",
+     "type": "list",
+     "list": "Content status"
+    },
+    {
+     "h": "Post link",
+     "type": "link"
+    }
+   ],
+   "readonly": false,
+   "key": [
+    "Date",
+    "Day",
+    "Project code",
+    "Platform",
+    "Format",
+    "Content / copy",
+    "Creative count",
+    "Content status"
+   ],
+   "required": []
+  },
+  "Project P&L": {
+   "desc": "Formulas only: per month, outcost, monthly GP, grand GP, gross margin, cash for each project",
+   "cols": [
+    {
+     "h": "Project code",
+     "calc": true,
+     "type": "text"
+    },
+    {
+     "h": "Brand",
+     "calc": true,
+     "type": "text"
+    },
+    {
+     "h": "Project name",
+     "calc": true,
+     "type": "text"
+    },
+    {
+     "h": "Deliverables",
+     "calc": true,
+     "type": "text"
+    },
+    {
+     "h": "Months",
+     "calc": true,
+     "type": "num"
+    },
+    {
+     "h": "Per month",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Total value",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Outcost per month",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Total outcost",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Monthly GP",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Grand GP",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Gross margin %",
+     "calc": true,
+     "type": "pct"
+    },
+    {
+     "h": "Target margin %",
+     "calc": true,
+     "type": "pct"
+    },
+    {
+     "h": "Margin health",
+     "calc": true,
+     "type": "text"
+    },
+    {
+     "h": "Invoiced",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Received",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Outstanding",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Paid out",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Cash position",
+     "calc": true,
+     "type": "inr"
+    }
+   ],
+   "readonly": true,
+   "key": [
+    "Project code",
+    "Brand",
+    "Project name",
+    "Total value",
+    "Total outcost",
+    "Grand GP",
+    "Gross margin %",
+    "Margin health",
+    "Outstanding"
+   ],
+   "required": []
+  },
+  "Invoices": {
+   "desc": "PI → PO → tax invoice → payment, with GST, TDS and balance",
+   "cols": [
+    {
+     "h": "Invoice ID",
+     "type": "text"
+    },
+    {
+     "h": "Client ID",
+     "type": "ref",
+     "ref": "Clients"
+    },
+    {
+     "h": "Brand",
+     "calc": true,
+     "type": "text"
+    },
+    {
+     "h": "Registered name",
+     "calc": true,
+     "type": "text"
+    },
+    {
+     "h": "GSTIN",
+     "calc": true,
+     "type": "text"
+    },
+    {
+     "h": "Project code",
+     "type": "ref",
+     "ref": "Projects"
+    },
+    {
+     "h": "Project name",
+     "calc": true,
+     "type": "text"
+    },
+    {
+     "h": "Client approved cost",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Milestone",
+     "type": "list",
+     "list": "Milestone"
+    },
+    {
+     "h": "Currency",
+     "type": "list",
+     "list": "Currency"
+    },
+    {
+     "h": "Amount ex-GST",
+     "type": "inr"
+    },
+    {
+     "h": "GST %",
+     "type": "pct"
+    },
+    {
+     "h": "TDS %",
+     "type": "pct"
+    },
+    {
+     "h": "Total incl. GST",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Net receivable",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "PI no.",
+     "type": "text"
+    },
+    {
+     "h": "PO no.",
+     "type": "text"
+    },
+    {
+     "h": "Tax invoice no.",
+     "type": "text"
+    },
+    {
+     "h": "Raised on",
+     "type": "date"
+    },
+    {
+     "h": "Due on",
+     "type": "date"
+    },
+    {
+     "h": "Payment released",
+     "type": "list",
+     "list": "Payment released"
+    },
+    {
+     "h": "Received",
+     "type": "inr"
+    },
+    {
+     "h": "Received on",
+     "type": "date"
+    },
+    {
+     "h": "Balance",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Invoice status",
+     "type": "list",
+     "list": "Invoice status"
+    },
+    {
+     "h": "Invoice requested by",
+     "type": "team"
+    },
+    {
+     "h": "Notes",
+     "type": "text"
+    },
+    {
+     "h": "PDF link",
+     "type": "link"
+    },
+    {
+     "h": "Owner",
+     "type": "team"
+    },
+    {
+     "h": "Last updated",
+     "type": "date"
+    },
+    {
+     "h": "Drive link",
+     "type": "link"
+    }
+   ],
+   "readonly": false,
+   "key": [
+    "Brand",
+    "Project name",
+    "Milestone",
+    "Amount ex-GST",
+    "Net receivable",
+    "Raised on",
+    "Due on",
+    "Balance",
+    "Invoice status"
+   ],
+   "required": [
+    "Client ID",
+    "Project code",
+    "Amount ex-GST"
+   ]
+  },
+  "Receivables": {
+   "desc": "Formulas only: invoiced, received, due and net cash month on month",
+   "cols": [
+    {
+     "h": "Month",
+     "calc": true,
+     "type": "month"
+    },
+    {
+     "h": "Invoiced (ex-GST)",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Received",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Due this month (unpaid)",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Fixed costs",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Payouts made",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Net cash",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Cumulative cash",
+     "calc": true,
+     "type": "inr"
+    }
+   ],
+   "readonly": true,
+   "key": [
+    "Month",
+    "Invoiced (ex-GST)",
+    "Received",
+    "Due this month (unpaid)",
+    "Fixed costs",
+    "Net cash",
+    "Cumulative cash"
+   ],
+   "required": []
+  },
+  "Expenses": {
+   "desc": "Project costs: software, print, shoots, travel",
+   "cols": [
+    {
+     "h": "Expense ID",
+     "type": "text"
+    },
+    {
+     "h": "Expense",
+     "type": "text"
+    },
+    {
+     "h": "Project code",
+     "type": "ref",
+     "ref": "Projects"
+    },
+    {
+     "h": "Category",
+     "type": "list",
+     "list": "Expense category"
+    },
+    {
+     "h": "Vendor",
+     "type": "text"
+    },
+    {
+     "h": "Amount",
+     "type": "inr"
+    },
+    {
+     "h": "GST input",
+     "type": "inr"
+    },
+    {
+     "h": "Billable to client",
+     "type": "list",
+     "list": "Yes/No"
+    },
+    {
+     "h": "Date",
+     "type": "date"
+    },
+    {
+     "h": "Expense status",
+     "type": "list",
+     "list": "Expense status"
+    },
+    {
+     "h": "Receipt link",
+     "type": "link"
+    }
+   ],
+   "readonly": false,
+   "key": [
+    "Expense",
+    "Project code",
+    "Category",
+    "Vendor",
+    "Amount",
+    "GST input",
+    "Billable to client",
+    "Date"
+   ],
+   "required": []
+  },
+  "Payouts": {
+   "desc": "Payments to freelancers and studios",
+   "cols": [
+    {
+     "h": "Payout ID",
+     "type": "text"
+    },
+    {
+     "h": "Line ID",
+     "type": "ref",
+     "ref": "Project Team & Costs"
+    },
+    {
+     "h": "Resource ID",
+     "type": "ref",
+     "ref": "Resources"
+    },
+    {
+     "h": "Name",
+     "type": "text"
+    },
+    {
+     "h": "Project code",
+     "type": "ref",
+     "ref": "Projects"
+    },
+    {
+     "h": "Gross",
+     "type": "inr"
+    },
+    {
+     "h": "TDS %",
+     "type": "pct"
+    },
+    {
+     "h": "Net",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Due",
+     "type": "date"
+    },
+    {
+     "h": "Paid on",
+     "type": "date"
+    },
+    {
+     "h": "Mode",
+     "type": "list",
+     "list": "Payment mode"
+    },
+    {
+     "h": "UTR / ref",
+     "type": "text"
+    },
+    {
+     "h": "Payout status",
+     "type": "list",
+     "list": "Payout status"
+    }
+   ],
+   "readonly": false,
+   "key": [
+    "Name",
+    "Project code",
+    "Gross",
+    "TDS %",
+    "Net",
+    "Due",
+    "Paid on",
+    "Mode"
+   ],
+   "required": []
+  },
+  "Fixed Costs": {
+   "desc": "Monthly overheads: software, space, finance. Converts USD and yearly to ₹ per month",
+   "cols": [
+    {
+     "h": "Item",
+     "type": "text"
+    },
+    {
+     "h": "Cost",
+     "type": "text"
+    },
+    {
+     "h": "Currency",
+     "type": "list",
+     "list": "Currency"
+    },
+    {
+     "h": "Frequency",
+     "type": "list",
+     "list": "Frequency"
+    },
+    {
+     "h": "FX rate (₹ per $)",
+     "type": "num"
+    },
+    {
+     "h": "Monthly cost (₹)",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Paid by",
+     "type": "team"
+    },
+    {
+     "h": "Renewal date",
+     "type": "date"
+    },
+    {
+     "h": "Notes",
+     "type": "text"
+    }
+   ],
+   "readonly": false,
+   "key": [
+    "Item",
+    "Cost",
+    "Currency",
+    "Frequency",
+    "FX rate (₹ per $)",
+    "Monthly cost (₹)",
+    "Paid by",
+    "Renewal date"
+   ],
+   "required": []
+  },
+  "Hourly Rates": {
+   "desc": "Monthly cost → per hour cost for each person. Feeds hourly cost in costings",
+   "cols": [
+    {
+     "h": "Name",
+     "type": "text"
+    },
+    {
+     "h": "Role",
+     "type": "list",
+     "list": "Project role"
+    },
+    {
+     "h": "Monthly cost",
+     "type": "inr"
+    },
+    {
+     "h": "Annual cost",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Working days / month",
+     "type": "num"
+    },
+    {
+     "h": "Hours / day",
+     "type": "num"
+    },
+    {
+     "h": "Total hours / month",
+     "calc": true,
+     "type": "num"
+    },
+    {
+     "h": "Per hour cost",
+     "calc": true,
+     "type": "inr"
+    }
+   ],
+   "readonly": false,
+   "key": [
+    "Name",
+    "Role",
+    "Monthly cost",
+    "Annual cost",
+    "Working days / month",
+    "Hours / day",
+    "Total hours / month",
+    "Per hour cost"
+   ],
+   "required": []
+  },
+  "Resources": {
+   "desc": "Freelancer and studio roster: skills, portfolio, rate, availability",
+   "cols": [
+    {
+     "h": "Resource ID",
+     "type": "text"
+    },
+    {
+     "h": "Name",
+     "type": "text"
+    },
+    {
+     "h": "Primary skill",
+     "type": "list",
+     "list": "Primary skill"
+    },
+    {
+     "h": "Skill set",
+     "type": "text"
+    },
+    {
+     "h": "Specialisation",
+     "type": "text"
+    },
+    {
+     "h": "Portfolio / website",
+     "type": "link"
+    },
+    {
+     "h": "Type",
+     "type": "list",
+     "list": "Resource type"
+    },
+    {
+     "h": "Band",
+     "type": "list",
+     "list": "Band"
+    },
+    {
+     "h": "Rate",
+     "type": "inr"
+    },
+    {
+     "h": "Rate unit",
+     "type": "list",
+     "list": "Rate unit"
+    },
+    {
+     "h": "Budget range",
+     "type": "text"
+    },
+    {
+     "h": "Engagement type",
+     "type": "list",
+     "list": "Engagement type"
+    },
+    {
+     "h": "City",
+     "type": "list",
+     "list": "City"
+    },
+    {
+     "h": "Email",
+     "type": "text"
+    },
+    {
+     "h": "Phone",
+     "type": "text"
+    },
+    {
+     "h": "Availability",
+     "type": "list",
+     "list": "Availability"
+    },
+    {
+     "h": "Available from",
+     "type": "date"
+    },
+    {
+     "h": "Roster status",
+     "type": "list",
+     "list": "Roster status"
+    },
+    {
+     "h": "NDA signed",
+     "type": "list",
+     "list": "Yes/No"
+    },
+    {
+     "h": "GST registered",
+     "type": "list",
+     "list": "Yes/No"
+    },
+    {
+     "h": "TDS %",
+     "type": "pct"
+    },
+    {
+     "h": "Rating (1–5)",
+     "type": "num"
+    },
+    {
+     "h": "Notes",
+     "type": "text"
+    },
+    {
+     "h": "Owner",
+     "type": "team"
+    },
+    {
+     "h": "Last updated",
+     "type": "date"
+    },
+    {
+     "h": "Drive link",
+     "type": "link"
+    }
+   ],
+   "readonly": false,
+   "key": [
+    "Name",
+    "Primary skill",
+    "Specialisation",
+    "Rate",
+    "Rate unit",
+    "City",
+    "Availability",
+    "Roster status"
+   ],
+   "required": []
+  },
+  "Talent": {
+   "desc": "Models, actors, creators, VO artists and musicians",
+   "cols": [
+    {
+     "h": "Talent ID",
+     "type": "text"
+    },
+    {
+     "h": "Name",
+     "type": "text"
+    },
+    {
+     "h": "Talent type",
+     "type": "list",
+     "list": "Talent type"
+    },
+    {
+     "h": "Gender",
+     "type": "list",
+     "list": "Gender"
+    },
+    {
+     "h": "Age range",
+     "type": "list",
+     "list": "Age range"
+    },
+    {
+     "h": "City",
+     "type": "list",
+     "list": "City"
+    },
+    {
+     "h": "Languages",
+     "type": "list",
+     "list": "Language"
+    },
+    {
+     "h": "Instagram",
+     "type": "text"
+    },
+    {
+     "h": "YouTube / other",
+     "type": "text"
+    },
+    {
+     "h": "Follower band",
+     "type": "list",
+     "list": "Follower band"
+    },
+    {
+     "h": "Engagement rate %",
+     "type": "pct"
+    },
+    {
+     "h": "Niche / look",
+     "type": "text"
+    },
+    {
+     "h": "Agency / manager",
+     "type": "text"
+    },
+    {
+     "h": "Manager phone",
+     "type": "text"
+    },
+    {
+     "h": "Manager email",
+     "type": "text"
+    },
+    {
+     "h": "Direct phone",
+     "type": "text"
+    },
+    {
+     "h": "Email",
+     "type": "text"
+    },
+    {
+     "h": "Rate (₹)",
+     "type": "inr"
+    },
+    {
+     "h": "Rate unit",
+     "type": "list",
+     "list": "Talent rate unit"
+    },
+    {
+     "h": "Usage included in rate",
+     "type": "text"
+    },
+    {
+     "h": "Portfolio / showreel",
+     "type": "link"
+    },
+    {
+     "h": "Brands worked with",
+     "type": "text"
+    },
+    {
+     "h": "Competitor exclusivity",
+     "type": "text"
+    },
+    {
+     "h": "Availability",
+     "type": "list",
+     "list": "Availability"
+    },
+    {
+     "h": "Talent status",
+     "type": "list",
+     "list": "Talent status"
+    },
+    {
+     "h": "Last booked on",
+     "calc": true,
+     "type": "date"
+    },
+    {
+     "h": "Times booked",
+     "calc": true,
+     "type": "num"
+    },
+    {
+     "h": "Rating (1–5)",
+     "type": "num"
+    },
+    {
+     "h": "Notes",
+     "type": "text"
+    },
+    {
+     "h": "Owner",
+     "type": "team"
+    },
+    {
+     "h": "Last updated",
+     "type": "date"
+    },
+    {
+     "h": "Drive link",
+     "type": "link"
+    }
+   ],
+   "readonly": false,
+   "key": [
+    "Name",
+    "Talent type",
+    "City",
+    "Languages",
+    "Follower band",
+    "Rate (₹)",
+    "Rate unit",
+    "Availability",
+    "Talent status"
+   ],
+   "required": [
+    "Name",
+    "Talent type"
+   ]
+  },
+  "Talent Bookings": {
+   "desc": "Talent booked on a project: fee, usage, contract",
+   "cols": [
+    {
+     "h": "Booking ID",
+     "type": "text"
+    },
+    {
+     "h": "Project code",
+     "type": "ref",
+     "ref": "Projects"
+    },
+    {
+     "h": "Talent ID",
+     "type": "ref",
+     "ref": "Talent"
+    },
+    {
+     "h": "Name",
+     "calc": true,
+     "type": "text"
+    },
+    {
+     "h": "Booking role",
+     "type": "list",
+     "list": "Booking role"
+    },
+    {
+     "h": "Deliverables",
+     "type": "text"
+    },
+    {
+     "h": "Shoot / post date",
+     "type": "date"
+    },
+    {
+     "h": "Units",
+     "type": "num"
+    },
+    {
+     "h": "Rate (₹)",
+     "type": "inr"
+    },
+    {
+     "h": "Fee (₹)",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Usage medium",
+     "type": "list",
+     "list": "Usage medium"
+    },
+    {
+     "h": "Usage term",
+     "type": "list",
+     "list": "Usage term"
+    },
+    {
+     "h": "Territory",
+     "type": "list",
+     "list": "Territory"
+    },
+    {
+     "h": "Usage expires",
+     "type": "date"
+    },
+    {
+     "h": "Exclusivity",
+     "type": "text"
+    },
+    {
+     "h": "Contract signed",
+     "type": "list",
+     "list": "Yes/No"
+    },
+    {
+     "h": "Advance paid (₹)",
+     "type": "inr"
+    },
+    {
+     "h": "Balance (₹)",
+     "calc": true,
+     "type": "inr"
+    },
+    {
+     "h": "Booking status",
+     "type": "list",
+     "list": "Booking status"
+    },
+    {
+     "h": "Billable to client",
+     "type": "list",
+     "list": "Yes/No"
+    },
+    {
+     "h": "Notes",
+     "type": "text"
+    }
+   ],
+   "readonly": false,
+   "key": [
+    "Project code",
+    "Name",
+    "Booking role",
+    "Shoot / post date",
+    "Fee (₹)",
+    "Usage term",
+    "Usage expires",
+    "Booking status"
+   ],
+   "required": [
+    "Project code",
+    "Talent ID"
+   ]
+  },
+  "Team": {
+   "desc": "Co-dosts and core team",
+   "cols": [
+    {
+     "h": "Name",
+     "type": "text"
+    },
+    {
+     "h": "Account",
+     "type": "text"
+    },
+    {
+     "h": "Full-time / Freelancer",
+     "type": "text"
+    },
+    {
+     "h": "Role",
+     "type": "text"
+    },
+    {
+     "h": "Email",
+     "type": "text"
+    },
+    {
+     "h": "Phone",
+     "type": "text"
+    },
+    {
+     "h": "Emergency contact",
+     "type": "text"
+    },
+    {
+     "h": "Active",
+     "type": "list",
+     "list": "Yes/No"
+    }
+   ],
+   "readonly": false,
+   "key": [
+    "Name",
+    "Account",
+    "Full-time / Freelancer",
+    "Role",
+    "Email",
+    "Phone",
+    "Emergency contact",
+    "Active"
+   ],
+   "required": []
+  },
+  "Company Docs": {
+   "desc": "Links to the vision doc, creds deck, showreel, handbook, NDA and forms",
+   "cols": [
+    {
+     "h": "Sr no.",
+     "type": "num"
+    },
+    {
+     "h": "Document",
+     "type": "text"
+    },
+    {
+     "h": "What it is for",
+     "type": "text"
+    },
+    {
+     "h": "Link",
+     "type": "link"
+    }
+   ],
+   "readonly": false,
+   "key": [
+    "Sr no.",
+    "Document",
+    "What it is for"
+   ],
+   "required": []
+  },
+  "Deck Library": {
+   "desc": "Category decks, pitch decks, cost proposals, project master sheets, final files",
+   "cols": [
+    {
+     "h": "Deck ID",
+     "type": "text"
+    },
+    {
+     "h": "Section",
+     "type": "list",
+     "list": "Library section"
+    },
+    {
+     "h": "Name",
+     "type": "text"
+    },
+    {
+     "h": "Client",
+     "type": "text"
+    },
+    {
+     "h": "Category / industry",
+     "type": "list",
+     "list": "Industry"
+    },
+    {
+     "h": "Services covered",
+     "type": "text"
+    },
+    {
+     "h": "Version",
+     "type": "text"
+    },
+    {
+     "h": "Deck status",
+     "type": "list",
+     "list": "Deck status"
+    },
+    {
+     "h": "Created on",
+     "type": "date"
+    },
+    {
+     "h": "Link",
+     "type": "link"
+    },
+    {
+     "h": "Owner",
+     "type": "team"
+    },
+    {
+     "h": "Last updated",
+     "type": "date"
+    },
+    {
+     "h": "Drive link",
+     "type": "link"
+    }
+   ],
+   "readonly": false,
+   "key": [
+    "Section",
+    "Name",
+    "Client",
+    "Category / industry",
+    "Services covered",
+    "Version",
+    "Deck status",
+    "Created on"
+   ],
+   "required": []
+  },
+  "Brand Library": {
+   "desc": "",
+   "cols": [
+    {
+     "h": "Asset",
+     "type": "text"
+    },
+    {
+     "h": "Type",
+     "type": "list",
+     "list": "Brand asset type"
+    },
+    {
+     "h": "Format",
+     "type": "text"
+    },
+    {
+     "h": "Version",
+     "type": "text"
+    },
+    {
+     "h": "Version status",
+     "type": "list",
+     "list": "Version status"
+    },
+    {
+     "h": "Notes",
+     "type": "text"
+    }
+   ],
+   "readonly": false,
+   "key": [
+    "Asset",
+    "Type",
+    "Format",
+    "Version",
+    "Version status"
+   ],
+   "required": []
+  },
+  "Rate Card": {
+   "desc": "Services and starting rates for costing",
+   "cols": [
+    {
+     "h": "Service",
+     "type": "text"
+    },
+    {
+     "h": "Detail",
+     "type": "text"
+    },
+    {
+     "h": "Unit",
+     "type": "text"
+    },
+    {
+     "h": "Band",
+     "type": "text"
+    },
+    {
+     "h": "Client rate (₹)",
+     "type": "inr"
+    },
+    {
+     "h": "Freelancer cost (₹)",
+     "type": "inr"
+    },
+    {
+     "h": "Markup",
+     "type": "pct",
+     "calc": true
+    },
+    {
+     "h": "Revisions incl.",
+     "type": "text"
+    },
+    {
+     "h": "Turnaround (days)",
+     "type": "text"
+    },
+    {
+     "h": "Source",
+     "type": "text"
+    }
+   ],
+   "readonly": false,
+   "key": [
+    "Service",
+    "Detail",
+    "Unit",
+    "Band",
+    "Client rate (₹)",
+    "Freelancer cost (₹)",
+    "Markup",
+    "Revisions incl."
+   ],
+   "required": []
+  },
+  "Muse": {
+   "desc": "Rules Muse follows in the Sheet, and prompts to copy",
+   "cols": [
+    {
+     "h": "Topic",
+     "type": "text"
+    },
+    {
+     "h": "Text",
+     "type": "text"
+    }
+   ],
+   "readonly": true,
+   "key": [
+    "Topic",
+    "Text"
+   ],
+   "required": []
+  },
+  "Status Log": {
+   "desc": "Every status change: who, what, when",
+   "cols": [
+    {
+     "h": "Timestamp",
+     "type": "text"
+    },
+    {
+     "h": "Tab",
+     "type": "text"
+    },
+    {
+     "h": "Record ID",
+     "type": "text"
+    },
+    {
+     "h": "Column",
+     "type": "text"
+    },
+    {
+     "h": "Old value",
+     "type": "text"
+    },
+    {
+     "h": "New value",
+     "type": "text"
+    },
+    {
+     "h": "Changed by",
+     "type": "text"
+    }
+   ],
+   "readonly": true,
+   "key": [
+    "Timestamp",
+    "Tab",
+    "Column",
+    "Old value",
+    "New value",
+    "Changed by"
+   ],
+   "required": []
+  }
+ },
+ "leadGuide": [
+  [
+   "Lead ID",
+   "Leave blank",
+   "Stamped automatically (L-0114, L-0115 …) within a few minutes of adding the row.",
+   "L-0114",
+   "Script"
+  ],
+  [
+   "Lead type",
+   "Yes",
+   "Dropdown. Cold brand = we found them. Network contact = someone we know or were introduced to. Inbound brief = they came to us or posted asking for an agency.",
+   "Cold brand",
+   "You / Muse"
+  ],
+  [
+   "Company",
+   "Yes",
+   "Brand name as people say it, not the legal name (the legal name goes in Clients once they sign).",
+   "Mokobara",
+   "You / Muse"
+  ],
+  [
+   "Website",
+   "If known",
+   "Full link with https://",
+   "https://mokobara.com",
+   "You / Muse"
+  ],
+  [
+   "Industry",
+   "Yes",
+   "Dropdown. Pick the closest; use Other only if nothing fits.",
+   "Fashion & apparel",
+   "You / Muse"
+  ],
+  [
+   "Product / category",
+   "Optional",
+   "What they actually sell, in a few words. This is the detail the Industry dropdown loses.",
+   "Premium luggage",
+   "You / Muse"
+  ],
+  [
+   "City",
+   "Yes",
+   "Dropdown. Where the decision-maker sits, not the factory.",
+   "Bengaluru",
+   "You / Muse"
+  ],
+  [
+   "Contact name",
+   "Yes",
+   "Full name of the person. No \"Team\" or \"Marketing\"; find a human.",
+   "Ananya Rao",
+   "You / Muse"
+  ],
+  [
+   "Role",
+   "Yes",
+   "Their title from LinkedIn.",
+   "Brand Manager",
+   "You / Muse"
+  ],
+  [
+   "Phone",
+   "If known",
+   "+91 then 10 digits, no spaces.",
+   "+919820012345",
+   "You / Muse"
+  ],
+  [
+   "Email",
+   "If known",
+   "Work email. Leave blank rather than guess a pattern.",
+   "ananya@mokobara.com",
+   "You / Muse"
+  ],
+  [
+   "LinkedIn",
+   "Yes, or email/phone",
+   "Profile link. At least one of LinkedIn, Email or Phone must be filled.",
+   "https://linkedin.com/in/…",
+   "You / Muse"
+  ],
+  [
+   "Source",
+   "Yes",
+   "Dropdown. How we found them.",
+   "LinkedIn",
+   "You / Muse"
+  ],
+  [
+   "Lead stage",
+   "Yes",
+   "Dropdown. Start at New. Moves to Contacted automatically on the first Outreach Log entry; after that, move it by hand (Discovery, Brief received, Proposal sent, Won, Lost).",
+   "New",
+   "You"
+  ],
+  [
+   "Reach-out status",
+   "Yes",
+   "Dropdown. Start at Not contacted. Updated automatically from the Outreach Log.",
+   "Not contacted",
+   "Script"
+  ],
+  [
+   "Channel",
+   "Auto",
+   "Last channel used, copied from the Outreach Log.",
+   "LinkedIn",
+   "Script"
+  ],
+  [
+   "Last touch",
+   "Auto",
+   "Date of the last Outreach Log entry.",
+   "22-Dec-2026",
+   "Script"
+  ],
+  [
+   "Next follow-up",
+   "Auto, editable",
+   "Set 5 days after each touch. Change it if they asked you to call on a specific day. Turns red when overdue.",
+   "27-Dec-2026",
+   "Script / you"
+  ],
+  [
+   "Follow-up 1 / 2 / 3",
+   "Auto",
+   "What was sent at each touch, copied from the Outreach Log.",
+   "22 Dec: sent creds deck",
+   "Script"
+  ],
+  [
+   "Services interested",
+   "If known",
+   "Dropdown. What they might buy from us.",
+   "Social media retainer",
+   "You / Muse"
+  ],
+  [
+   "Budget band",
+   "If known",
+   "Dropdown. Only if they said it or it is obvious from scale.",
+   "₹3–5L",
+   "You"
+  ],
+  [
+   "Brand competitors",
+   "Optional",
+   "2–4 competitors. Useful for the Competitor Map and pitch angles.",
+   "Nasher Miles, Uppercase",
+   "You / Muse"
+  ],
+  [
+   "Opportunity ID",
+   "When real",
+   "Once there is a brief or a budget conversation, add a Pipeline row and pick its ID here.",
+   "OP-0003",
+   "You"
+  ],
+  [
+   "Notes",
+   "Optional",
+   "Anything worth knowing: who referred them, what they posted, what they said.",
+   "Posted on LinkedIn looking for a social agency",
+   "You / Muse"
+  ],
+  [
+   "Owner",
+   "Yes",
+   "Dropdown. The co-dost who will do the outreach.",
+   "Mallika Garg",
+   "You / Muse"
+  ],
+  [
+   "Last updated",
+   "Leave blank",
+   "Stamped automatically on every edit.",
+   "",
+   "Script"
+  ],
+  [
+   "Drive link",
+   "Optional",
+   "Folder or doc for this lead (deck sent, brief received).",
+   "",
+   "You"
+  ]
+ ]
+}

@@ -1,7 +1,7 @@
 // GET  /api/auth  → who am I (or 401 + sign-in options)
 // POST /api/auth  → { method:'google', credential } | { method:'password', email, passcode }
 // DELETE /api/auth → sign out
-const { makeCookie, clearCookie, readSession, findMember } = require('./_airtable');
+const { makeCookie, clearCookie, readSession, findMember } = require('./_gsheet');
 
 const options = () => ({
   googleClientId: process.env.GOOGLE_CLIENT_ID || null,
@@ -43,7 +43,7 @@ module.exports = async (req, res) => {
     }
 
     const user = await findMember(verifiedEmail);
-    if (!user) return res.status(403).json({ error: `${verifiedEmail} isn't on the Dost& Co team list yet. Ask GD to add your email in Airtable → Team.` });
+    if (!user) return res.status(403).json({ error: `${verifiedEmail} isn't on the Dost& Co team list yet. Ask GD to add your email to the Team tab in Master Ops.` });
     res.setHeader('Set-Cookie', makeCookie(user));
     return res.status(200).json({ user, ...options() });
   } catch (e) {

@@ -3,73 +3,269 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Dost& Co portal</title>
+<title>Dost& Co Wire</title>
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/wire.css">
+<link rel="stylesheet" href="assets/os.css">
 </head>
-<body>
-<main class="wrap" id="app"><div class="loading">Loading…</div></main>
-<div class="splash" id="splash" aria-hidden="true"><div class="in"><div class="ic" id="spIc"></div><b id="spName"></b></div></div>
+<body class="os2">
+<main id="app"><div class="loading" style="padding:40px">Loading…</div></main>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
 <script src="assets/wire.js"></script>
 <script>
-const { $, esc, TOOLS, GROUPS, ico, gate, W, avatar, sheetSummary, getLeads, ago } = DC;
-const S = { q:'', group:'All', sum:{}, leadCount:null };
-const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening' };
+/* Wire = the face of the Master Ops Google Sheet. Every tab is a section; dropdowns come from the Sheet's Lists. */
+const { $, esc, ico, gate, W, avatar, toast, copy, api, signOut } = DC;
+const S = { schema:null, data:null, live:false, tab:'Dashboard', q:'', filters:{}, sort:null, edit:null };
+const GROUP_COLOUR = { Overview:'#1E1E1C', Sales:'#5633F5', Delivery:'#EDBE58', Money:'#2F6B45', People:'#E0794C', Library:'#E0794C', System:'#9A9385' };
+const slug = t => t.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const fromSlug = s => Object.keys(S.schema.tabs).find(t => slug(t) === s);
+const today = new Date().toISOString().slice(0,10);
+const DATE_ALERT = /next follow-up|follow-up date|due on|^due$|internal deadline|target delivery|next action due|usage expires/i;
 
-function meta(t){
-  if (t.id === 'leads'){ return S.leadCount == null ? '' : S.leadCount ? `${S.leadCount} leads` : 'no leads yet' }
-  if (t.id === 'reachout'){ return S.toContact == null ? '' : `${S.toContact} to contact` }
-  if (t.sheet){ const s = S.sum[t.id]; return s ? `${s.rows} rows · ${ago(s.at)}` : 'empty' }
-  if (t.id === 'pitch') return 'coming soon';
+/* ---------- formatting ---------- */
+const inr = n => '₹' + Math.round(Number(n)).toLocaleString('en-IN');
+function fmt(c, v){
+  if (v === '' || v === null || v === undefined) return '';
+  switch (c.type){
+    case 'inr': return isNaN(Number(v)) ? esc(v) : inr(v);
+    case 'pct': return isNaN(Number(v)) ? esc(v) : Math.round(Number(v)*100) + '%';
+    case 'num': return isNaN(Number(v)) ? esc(v) : Number(v).toLocaleString('en-IN');
+    case 'date': { const d = new Date(v); return isNaN(d) ? esc(v) : d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) }
+    case 'month': { const d = new Date(v); return isNaN(d) ? esc(v) : d.toLocaleDateString('en-GB',{month:'short',year:'2-digit'}) }
+    case 'link': return /^https?:/.test(v) ? `<a href="${esc(v)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(String(v).replace(/^https?:\/\/(www\.)?/,'').slice(0,34))}</a>` : esc(v);
+    default: return esc(v);
+  }
+}
+function tagClass(v){
+  const s = String(v);
+  if (/^(Won|Paid|Done|Healthy|Approved|Posted|Confirmed|On track|Active|Replied|Meeting booked|Worked with|Shot \/ delivered|Closed|Delivered|Yes|Current)$/.test(s)) return 'g';
+  if (/^(Lost|Overdue|Off track|Low|Not interested|Wrong contact|Cancelled|Blocked|Do not use|Written off|No)$/.test(s)) return 'r';
+  if (/^(At risk|Watch|Waiting on client|On hold|Part paid|Partly|Call back later|Negotiation|Negotiating|Verbal Yes|Pending Invoice)$/.test(s)) return 'a';
+  if (/^(Not contacted|New|To do|Very Early|Draft|Drafting|Planned)$/.test(s)) return '';
+  return 'p';
+}
+function cell(c, v){
+  if (v === '' || v == null) return '';
+  if (c.type === 'list' && /status|stage|health|outcome|priority|availability|type$|released/i.test(c.h)) return `<span class="tag ${tagClass(v)}">${esc(v)}</span>`;
+  if (c.type === 'date' && DATE_ALERT.test(c.h) && String(v) < today) return `<span class="late">${fmt(c,v)}</span>`;
+  return fmt(c, v);
+}
+
+/* ---------- data ---------- */
+async function load(){
+  S.schema = await fetch('os/schema.json', { cache:'no-store' }).then(r => r.json());
+  if (W.demo){ S.data = {}; S.live = false; return }
+  const d = await api('api/os');
+  if (d._status !== 200) throw new Error(d.error || 'Could not load Master Ops');
+  S.data = d; S.live = !!d.live;
+}
+const rowsOf = t => (S.data?.[t]?.rows) || [];
+const colsOf = t => S.schema.tabs[t]?.cols || [];
+function options(c){
+  if (c.type === 'list') return S.schema.lists[c.list] || [];
+  if (c.type === 'team') { const T = S.data?.Team; if (!T) return []; const i = T.headers.indexOf('Name'); return T.rows.map(r => r.v[i]).filter(Boolean) }
+  if (c.type === 'ref') {
+    const R = S.data?.[c.ref]; if (!R) return [];
+    const label = { Leads:'Company', Clients:'Brand', Projects:'Project name', Pipeline:'Brand', Proposals:'Brand', Resources:'Name', Talent:'Name', Tasks:'Task', 'Project Team & Costs':'Role' }[c.ref];
+    const li = R.headers.indexOf(label);
+    return R.rows.filter(r => r.v[0]).map(r => ({ v: r.v[0], l: r.v[0] + (li > 0 && r.v[li] ? ' · ' + r.v[li] : '') }));
+  }
+  return null;
+}
+
+/* ---------- shell ---------- */
+function sidebar(){
+  const g = S.schema.groups;
+  return `<nav class="side" aria-label="Sections">
+    <a class="brand" href="#/dashboard"><img src="assets/brand/logo-square.png" alt=""><span>Dost&amp; Co<small>Wire · Company OS</small></span></a>
+    ${Object.entries(g).map(([name, tabs]) => `<div class="grp">${esc(name)}</div>` + tabs.map(t => {
+      const n = ['Dashboard','Muse'].includes(t) ? '' : rowsOf(t).length;
+      return `<a class="sec ${S.tab === t ? 'on' : ''}" href="#/${slug(t)}" style="--c:${GROUP_COLOUR[name]}"><span class="dot"></span>${esc(t)}<span class="n">${n === 0 ? '' : n}</span></a>`;
+    }).join('')).join('')}
+    <div class="grp">Tools</div>
+    <a class="sec" href="tools/brand.html" style="--c:#EDBE58"><span class="dot"></span>Brand kit</a>
+    <a class="sec" href="tools/pitch.html" style="--c:#EDBE58"><span class="dot"></span>Pitch deck maker</a>
+    <div class="foot">${avatar()}<button class="btn ghost" id="signout" ${W.demo ? 'hidden' : ''}>Sign out</button></div>
+    <div class="band"></div>
+  </nav>`;
+}
+function banner(){
+  if (W.demo) return `<div class="banner">⚠︎ <span><b>Preview with no server.</b> Open the deployed Wire to see Master Ops.</span></div>`;
+  if (!S.live) return `<div class="banner">📄 <span><b>Read-only snapshot of Master Ops (22 Dec).</b> Once the Google Sheet is connected, this shows live data and you can add and edit from here.</span></div>`;
   return '';
 }
-function row(t){
-  const m = meta(t);
-  return `<a class="tile ${t.yellow?'y':''}" href="tools/${t.id}.html" data-go="${t.id}">
-    <span class="ic">${ico(t.icon)}</span>
-    <span class="tx"><b>${esc(t.name)}</b><span class="sub">${esc(t.sub)}</span></span>
-    ${m ? `<span class="meta ${/rows|leads$|to contact/.test(m) && !/no leads/.test(m) ? 'live' : ''}">${esc(m)}</span>` : ''}</a>`;
-}
-function card(t){
-  const m = meta(t);
-  return `<a class="gcard ${t.yellow?'':'p'}" href="tools/${t.id}.html" data-go="${t.id}">
-    <span class="ic">${ico(t.icon)}</span>
-    <span class="tx"><b>${esc(t.name)}</b><small>${esc(t.sub)}</small>${m ? `<span class="n">${esc(m)}</span>` : ''}</span>
-    ${ico('chev','go')}</a>`;
-}
 function render(){
-  const first = (W.user?.name || '').split(' ')[0];
-  document.body.classList.add('home');
-  $('#app').outerHTML = `<div id="app" class="os">
-    <div class="os-stack" aria-hidden="true"><span>DOST&amp; CO</span><span>DOST&amp; CO</span><span>DOST&amp; CO</span></div>
-    <header class="os-bar"><a class="brand" href="./"><img src="assets/brand/logo-square.png" alt="">Dost&amp; Co</a><span class="sp"></span><span class="tag">Company OS</span>${avatar()}</header>
-    <main class="os-main">
-      <div class="os-eyebrow"><span>${greet()}${first && !W.demo ? ', ' + esc(first) : ''}</span><span class="line"></span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 8v10h10"/></svg></div>
-      <h1>What are we making today?</h1>
-      <p class="lede">Pick a tool. Each one opens on its own page, with a way back here.</p>
-      <div class="os-cards">${TOOLS.map(card).join('')}</div>
-    </main>
-    <section class="os-scene" aria-hidden="true">
-      <div class="os-band"></div>
-      <img class="os-logo" src="assets/brand/logo-square.png" alt="">
-      <div class="os-strip"><span class="spark">✦</span><span class="words">Brief us, and say: let’s make it loud</span><span class="who">Company OS · Season 1</span><span class="bars"><i></i><i></i><i></i><i></i><i></i></span><span class="flower">✱</span></div>
-    </section>
-  </div>`;
+  const t = S.tab, sc = S.schema.tabs[t];
+  let body;
+  if (t === 'Dashboard') body = dashboard();
+  else if (t === 'Muse') body = muse();
+  else body = section(t);
+  $('#app').outerHTML = `<div id="app" class="app">${sidebar()}<main class="main">
+    <div class="top"><div><h1>${esc(t)}</h1><p class="lede">${esc(sc?.desc || '')}</p></div><span class="sp"></span>
+      ${!sc.readonly && t !== 'Dashboard' ? `<button class="btn add" id="addBtn" ${S.live ? '' : 'disabled title="Connect the Google Sheet to add rows"'}>+ Add ${esc(singular(t))}</button>` : ''}</div>
+    ${banner()}${body}</main></div>`;
+  const q = $('#q'); if (q && S._focus){ q.focus(); q.setSelectionRange(q.value.length, q.value.length) }
 }
-document.addEventListener('input', e => { if (e.target.id === 'q'){ S.q = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#q'); i.focus(); i.setSelectionRange(pos,pos) } });
+const singular = t => ({ Leads:'lead', 'Outreach Log':'touch', Pipeline:'deal', Proposals:'proposal', 'Win-Loss Log':'result', 'Strategic Pitch List':'brand',
+  'Competitor Map':'category', 'Next Steps':'next step', Clients:'client', Projects:'project', 'Project Team & Costs':'person', Tasks:'task',
+  'Content Calendar':'post', Invoices:'invoice', Expenses:'expense', Payouts:'payout', 'Fixed Costs':'cost', 'Hourly Rates':'rate', Resources:'freelancer',
+  Talent:'talent', 'Talent Bookings':'booking', Team:'member', 'Company Docs':'doc', 'Deck Library':'deck', 'Brand Library':'asset', 'Rate Card':'service' }[t] || 'row');
+
+/* ---------- a section = filters + table ---------- */
+function filterCols(t){
+  const cols = colsOf(t);
+  const pick = cols.filter(c => (c.type === 'list' || c.type === 'team') && !c.calc);
+  const pri = c => (/status|stage/i.test(c.h) ? 0 : c.type === 'team' ? 2 : /type|industry|city|health|priority|outcome/i.test(c.h) ? 1 : 3);
+  return pick.sort((a,b) => pri(a) - pri(b)).slice(0, 4);
+}
+function visibleRows(t){
+  const cols = colsOf(t), H = cols.map(c => c.h);
+  let rows = rowsOf(t);
+  const q = S.q.trim().toLowerCase();
+  if (q) rows = rows.filter(r => r.v.some(v => String(v).toLowerCase().includes(q)));
+  for (const [h, v] of Object.entries(S.filters)){ const i = H.indexOf(h); if (i >= 0 && v) rows = rows.filter(r => String(r.v[i]) === v) }
+  if (S.sort){ const i = H.indexOf(S.sort.h), d = S.sort.dir;
+    rows = [...rows].sort((a,b) => { const x = a.v[i], y = b.v[i]; if (x === '' && y !== '') return 1; if (y === '' && x !== '') return -1;
+      return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'en', { numeric:true })) * d }) }
+  return rows;
+}
+function section(t){
+  const cols = colsOf(t), sc = S.schema.tabs[t], H = cols.map(c => c.h);
+  const keys = sc.key.filter(h => H.includes(h)), idx = keys.map(h => H.indexOf(h));
+  const rows = visibleRows(t), all = rowsOf(t).length;
+  const filters = filterCols(t).map(c => {
+    const opts = (options(c) || []).map(o => typeof o === 'object' ? o.v : o);
+    const cur = S.filters[c.h] || '';
+    return `<select data-filter="${esc(c.h)}" class="${cur ? 'set' : ''}"><option value="">${esc(c.h)}: all</option>${opts.map(o => `<option ${o === cur ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+  }).join('');
+  const help = t === 'Leads' ? `<button class="btn ghost" id="howBtn">How to fill</button>` : '';
+  const table = !rows.length
+    ? `<div class="empty"><b>${all ? 'Nothing matches' : 'Nothing here yet'}</b>${all ? 'Clear the search or filters.' : S.live ? `Use “+ Add ${esc(singular(t))}”, or ask Muse to add rows.` : 'Rows appear once the Sheet has them.'}</div>`
+    : `<table class="t"><thead><tr>${keys.map(h => `<th data-sort="${esc(h)}" class="${S.sort?.h === h ? 'sorted' : ''}">${esc(h)}${S.sort?.h === h ? (S.sort.dir > 0 ? ' ↑' : ' ↓') : ''}</th>`).join('')}</tr></thead>
+       <tbody>${rows.slice(0, 500).map(r => `<tr data-row="${r.r}">${idx.map((i, k) => { const c = cols[i];
+         return `<td class="${['inr','num','pct'].includes(c.type) ? 'num' : ''} ${k === 0 ? 'first' : ''}" title="${esc(r.v[i])}">${cell(c, r.v[i])}</td>` }).join('')}</tr>`).join('')}</tbody></table>`;
+  return `<div class="bar"><label class="search">${ico('search')}<input id="q" placeholder="Search ${esc(t.toLowerCase())}" value="${esc(S.q)}"></label>${filters}
+    ${Object.values(S.filters).some(Boolean) ? '<button class="btn ghost" id="clearF">Clear</button>' : ''}${help}
+    <span class="count">${rows.length}${rows.length !== all ? ' of ' + all : ''} ${rows.length === 1 ? 'row' : 'rows'}</span></div>
+    <div class="tbl">${table}</div>`;
+}
+
+/* ---------- dashboard ---------- */
+function dashboard(){
+  const d = S.data?.Dashboard;
+  if (!d) return `<div class="empty"><b>No data yet</b>The dashboard fills in from the Sheet.</div>`;
+  const money = l => /₹|receivable|value|GP|costs/i.test(l), pct = l => /rate|margin/i.test(l);
+  const warn = l => /overdue|at risk/i.test(l);
+  const val = (l, v) => v === '' || v == null ? '—' : pct(l) ? Math.round(Number(v)*100) + '%' : money(l) ? inr(v) : Number(v).toLocaleString('en-IN');
+  const max = Math.max(1, ...d.outlook.map(o => Number(o.total) || 0));
+  return `<div class="kpis">${d.blocks.map(b => `<div class="kblock"><h3>${esc(b.title)}</h3>${b.items.map(i =>
+      `<div class="k ${warn(i.label) && Number(i.value) > 0 ? 'warn' : ''}"><span>${esc(i.label)}</span><b>${val(i.label, i.value)}</b></div>`).join('')}</div>`).join('')}</div>
+    <div class="outlook"><h3>WEIGHTED MONTHLY OUTLOOK · FROM PIPELINE</h3><div class="bars">${d.outlook.map(o => {
+      const one = Number(o.oneTime) || 0, ret = Number(o.retainer) || 0, m = new Date(o.month);
+      return `<div class="b" title="${esc(m.toLocaleDateString('en-GB',{month:'short',year:'numeric'}))}: ${inr(one + ret)}">${one + ret ? `<em>${(one + ret) >= 1e5 ? ((one + ret)/1e5).toFixed(1) + 'L' : Math.round((one+ret)/1e3) + 'k'}</em>` : ''}
+        <i class="ret" style="height:${ret / max * 130}px"></i><i style="height:${one / max * 130}px"></i><small>${m.toLocaleDateString('en-GB',{month:'short'})}</small></div>` }).join('')}</div>
+      <div class="legend"><span>One-time</span><span class="y">Retainers (monthly)</span></div></div>`;
+}
+
+/* ---------- muse ---------- */
+function muse(){
+  const rows = rowsOf('Muse'); let html = '', inPrompts = false;
+  for (const r of rows){
+    const [a, b] = r.v;
+    if (!b){ inPrompts = /PROMPT/.test(a); html += `<div class="mhead">${esc(a)}</div>`; continue }
+    html += `<div class="mcard"><b>${esc(a)}</b><p>${esc(b)}</p>${inPrompts ? `<button class="btn ghost" data-copy="${esc(b)}">Copy prompt</button>` : ''}</div>`;
+  }
+  return `<div class="banner">🤖 <span>Muse reads these rules from the <b>Muse</b> tab of the Sheet. Change them there and Muse follows the new version.</span></div><div class="muse">${html}</div>`;
+}
+
+/* ---------- drawer: view / edit / add ---------- */
+function field(t, c, v, mode){
+  const req = mode === 'add' && (S.schema.tabs[t].required || []).includes(c.h);
+  const guide = t === 'Leads' && mode === 'add' ? (S.schema.leadGuide.find(g => g[0] === c.h || g[0].startsWith(c.h + ' ')) || [])[2] : '';
+  const ro = c.calc || S.schema.tabs[t].readonly || !S.live || (mode === 'add' && (c.h === colsOf(t)[0].h && /ID|code/.test(c.h) || c.h === 'Last updated'));
+  if (mode === 'add' && (c.calc || c.h === 'Last updated' || (c === colsOf(t)[0] && /ID|code/i.test(c.h)))) return '';
+  let input;
+  if (ro) input = `<div class="ro ${c.calc ? 'calc' : ''}">${cell(c, v) || '<span style="color:var(--faint)">—</span>'}</div>`;
+  else {
+    const opts = options(c);
+    const name = `name="${esc(c.h)}"`;
+    if (opts) input = `<select ${name}><option value=""></option>${opts.map(o => { const val = typeof o === 'object' ? o.v : o, lab = typeof o === 'object' ? o.l : o;
+        return `<option value="${esc(val)}" ${String(val) === String(v) ? 'selected' : ''}>${esc(lab)}</option>` }).join('')}${v && !opts.some(o => (o.v ?? o) === v) ? `<option selected>${esc(v)}</option>` : ''}</select>`;
+    else if (c.type === 'date') input = `<input type="date" ${name} value="${esc(String(v || '').slice(0,10))}">`;
+    else if (['inr','num','usd'].includes(c.type)) input = `<input type="number" step="any" ${name} value="${esc(v)}">`;
+    else if (c.type === 'pct') input = `<input type="number" step="any" ${name} placeholder="e.g. 18" value="${v === '' || v == null ? '' : Math.round(Number(v)*1000)/10}">`;
+    else if (/notes|brief|description|what was|reason|scope|gap|why|route|next step|content|deliverables/i.test(c.h)) input = `<textarea ${name}>${esc(v)}</textarea>`;
+    else input = `<input ${c.type === 'link' ? 'type="url" placeholder="https://"' : ''} ${name} value="${esc(v)}">`;
+  }
+  return `<div class="f"><label>${esc(c.h)}${req ? '<i>*</i>' : ''}</label>${input}${guide ? `<div class="hint">${esc(guide)}</div>` : ''}</div>`;
+}
+function openDrawer(t, row, mode){
+  const cols = colsOf(t), H = cols.map(c => c.h);
+  const r = row ? rowsOf(t).find(x => x.r === row) : null;
+  const v = h => (r ? r.v[H.indexOf(h)] : '');
+  S.edit = { t, row, mode };
+  const title = mode === 'add' ? `New ${singular(t)}` : (r.v[H.indexOf(S.schema.tabs[t].key[0])] || r.v[0] || 'Row ' + row);
+  const canEdit = S.live && !S.schema.tabs[t].readonly;
+  $('#drawer').innerHTML = `<header><div><small>${esc(t)}${r && r.v[0] ? ' · ' + esc(r.v[0]) : ''}</small><h2>${esc(title)}</h2></div><button class="x" id="dx" aria-label="Close">×</button></header>
+    <form class="body" id="df">${cols.map(c => field(t, c, v(c.h), mode)).join('')}</form>
+    <footer>${canEdit ? `<button class="btn add" id="dsave">${mode === 'add' ? 'Add to the Sheet' : 'Save changes'}</button>` : `<span class="lede" style="margin:0">${S.live ? 'Formula section: edit the inputs it reads from.' : 'Read-only until the Google Sheet is connected.'}</span>`}
+      <span class="err" id="derr"></span></footer>`;
+  $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); $('#drawer').setAttribute('aria-hidden','false');
+}
+function closeDrawer(){ $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); $('#drawer').setAttribute('aria-hidden','true'); S.edit = null }
+async function saveDrawer(){
+  const { t, row, mode } = S.edit, cols = colsOf(t), H = cols.map(c => c.h);
+  const r = row ? rowsOf(t).find(x => x.r === row) : null;
+  const values = {};
+  for (const el of $('#df').querySelectorAll('[name]')){
+    const c = cols.find(x => x.h === el.name); let val = el.value.trim();
+    if (c.type === 'pct' && val !== '') val = Number(val) / 100;
+    const old = r ? r.v[H.indexOf(c.h)] : '';
+    if (mode === 'add' ? val !== '' : String(val) !== String(c.type === 'pct' || c.type === 'date' ? (c.type === 'date' ? String(old).slice(0,10) : old) : old)) values[c.h] = val;
+  }
+  if (!Object.keys(values).length){ closeDrawer(); return }
+  $('#dsave').disabled = true; $('#derr').textContent = '';
+  try{
+    const res = await api('api/os', { method: mode === 'add' ? 'POST' : 'PATCH', body: JSON.stringify({ tab:t, row, values }) });
+    if (res._status !== 200) throw new Error(res.error || 'Could not save');
+    toast(mode === 'add' ? `Added${res.id ? ' ' + res.id : ''} to ${t}` : 'Saved to the Sheet');
+    closeDrawer(); await load(); render();
+  }catch(e){ $('#derr').textContent = e.message; $('#dsave').disabled = false }
+}
+function howTo(){
+  $('#drawer').innerHTML = `<header><div><small>Leads</small><h2>How to fill a lead</h2></div><button class="x" id="dx">×</button></header>
+    <div class="body">${S.schema.leadGuide.map(g => `<div class="f"><label><b style="color:var(--ink)">${esc(g[0])}</b><br>${esc(g[1])}</label><div class="ro">${esc(g[2])}${g[3] ? `<div class="hint" style="margin:4px 0 0">e.g. ${esc(g[3])}</div>` : ''}</div></div>`).join('')}</div>`;
+  $('#drawer').classList.add('on'); $('#scrim').classList.add('on');
+}
+
+/* ---------- events ---------- */
+function route(){
+  const t = fromSlug((location.hash.match(/^#\/(.+)$/) || [])[1] || 'dashboard') || 'Dashboard';
+  if (t !== S.tab){ S.tab = t; S.q = ''; S.filters = {}; S.sort = null }
+  render(); scrollTo(0,0);
+}
+addEventListener('hashchange', route);
+document.addEventListener('input', e => { if (e.target.id === 'q'){ S.q = e.target.value; S._focus = true; render(); S._focus = false }
+  if (e.target.closest('#df')){ const f = e.target.closest('.f'); f && f.classList.add('changed') } });
+document.addEventListener('change', e => { const s = e.target.closest('[data-filter]'); if (s){ S.filters[s.dataset.filter] = s.value; render() } });
 document.addEventListener('click', e => {
-  const c = e.target.closest('[data-g]'); if (c){ S.group = c.dataset.g; render(); return }
-  const a = e.target.closest('a[data-go]');
-  if (a && !e.metaKey && !e.ctrlKey){ e.preventDefault(); const t = TOOLS.find(x => x.id === a.dataset.go);
-    $('#spIc').innerHTML = ico(t.icon); $('#spName').textContent = t.name; $('#splash').classList.add('on');
-    setTimeout(() => location.href = a.getAttribute('href'), 320) }
+  const th = e.target.closest('th[data-sort]'); if (th){ const h = th.dataset.sort; S.sort = S.sort?.h === h ? (S.sort.dir > 0 ? { h, dir:-1 } : null) : { h, dir:1 }; render(); return }
+  const tr = e.target.closest('tr[data-row]'); if (tr){ openDrawer(S.tab, Number(tr.dataset.row), 'view'); return }
+  if (e.target.closest('#addBtn')){ openDrawer(S.tab, null, 'add'); return }
+  if (e.target.closest('#howBtn')){ howTo(); return }
+  if (e.target.closest('#clearF')){ S.filters = {}; render(); return }
+  if (e.target.closest('#dx') || e.target.id === 'scrim'){ closeDrawer(); return }
+  if (e.target.closest('#dsave')){ e.preventDefault(); saveDrawer(); return }
+  const cp = e.target.closest('[data-copy]'); if (cp){ copy(cp.dataset.copy, 'Prompt'); return }
+  if (e.target.closest('#signout')) signOut();
 });
-addEventListener('pageshow', () => $('#splash').classList.remove('on'));
-gate().then(() => { render(); sheetSummary().then(s => { S.sum = s; render() }).catch(() => {}); getLeads().then(r => { S.leadCount = (r.leads || []).length; S.toContact = (r.leads || []).filter(l => (l.fields['Reach-out Status'] || 'Not contacted') === 'Not contacted' && (l.fields['Contact Name'] || l.fields.Email)).length; render() }).catch(() => {}) });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.edit !== undefined) closeDrawer() });
+
+gate().then(load).then(route).catch(e => { $('#app').innerHTML = `<div class="empty"><b>Couldn’t load Master Ops</b>${esc(e.message)}</div>` });
 </script>
 </body>
 </html>

@@ -64,3 +64,20 @@ Pushing to `main` on GitHub makes Vercel redeploy automatically.
 - `api/parse.js`: turns speech into form fields.
 - `api/proposals.js`: reads the **Cost Proposals** table and saves status, sent date and notes.
 - `tools/proposals.html`: the Cost proposals page, a repository of every proposal we send.
+
+## Wire on Master Ops (Google Sheets)
+
+The Wire's home (`index.html`) shows every tab of the **Dost& Co — Master Ops** Google Sheet as a section. The structure lives in
+`os/schema.json` (tabs, columns, dropdown lists), which the Master Ops builder generates.
+`api/os.js` reads and writes the Sheet. `api/_gsheet.js` signs in to Google with a service account.
+
+Until the two variables below are set, the Wire shows a read-only snapshot (`api/_data/seed.json`), which sits behind sign-in.
+
+| Vercel env var | What |
+|---|---|
+| `MASTER_SHEET_ID` | The ID in the Sheet's URL: `docs.google.com/spreadsheets/d/<this>/edit` |
+| `GOOGLE_SERVICE_ACCOUNT_JSON` | The whole JSON key file of a Google Cloud service account (raw or base64). Share the Sheet with its `client_email` as **Editor**. |
+| `SESSION_SECRET` | Any long random string (keeps sign-ins valid across deploys) |
+| `TEAM_EMAILS` | Optional comma list of extra emails allowed in, besides the Team tab |
+
+Sign-in checks the **Team** tab: the Email column, with Active not set to "No".
