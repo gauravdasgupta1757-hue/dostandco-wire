@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="assets/wire.css">
 <link rel="stylesheet" href="assets/os.css">
 </head>
-<body class="os2">
+<body>
 <main id="app"><div class="loading" style="padding:40px">Loading…</div></main>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-hidden="true"></aside>
@@ -77,37 +77,59 @@ function options(c){
   return null;
 }
 
-/* ---------- shell ---------- */
-function sidebar(){
-  const g = S.schema.groups;
-  return `<nav class="side" aria-label="Sections">
-    <a class="brand" href="#/"><img src="assets/brand/logo-square.png" alt=""><span>Dost&amp; Co<small>Wire · Company OS</small></span></a>
-    ${Object.entries(g).map(([name, tabs]) => `<div class="grp">${esc(name)}</div>` + tabs.map(t => {
-      const n = ['Dashboard','Muse'].includes(t) ? '' : rowsOf(t).length;
-      return `<a class="sec ${S.tab === t ? 'on' : ''}" href="#/${slug(t)}" style="--c:${GROUP_COLOUR[name]}"><span class="dot"></span>${esc(t)}<span class="n">${n === 0 ? '' : n}</span></a>`;
-    }).join('')).join('')}
-    <div class="grp">Tools</div>
-    <a class="sec" href="tools/brand.html" style="--c:#EDBE58"><span class="dot"></span>Brand kit</a>
-    <a class="sec" href="tools/pitch.html" style="--c:#EDBE58"><span class="dot"></span>Pitch deck maker</a>
-    <div class="foot">${avatar()}<button class="btn ghost" id="signout" ${W.demo ? 'hidden' : ''}>Sign out</button></div>
-    <div class="band"></div>
-  </nav>`;
+/* ---------- home: poster layout, one card per section ---------- */
+const ICON = { 'Cold Reach Out':'linkedin', 'Open Leads':'target', 'Project Pipeline':'layers', 'Cost Proposals':'doc', Projects:'sheet',
+  'Project Resources & Costs':'check', Talent:'people', 'Company Financials':'rupee' };
+const plural = w => w.endsWith('y') ? w.slice(0, -1) + 'ies' : w + 's';
+const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening' };
+function card(t, i){
+  const n = rowsOf(t).length;
+  return `<a class="gcard ${i % 2 ? '' : 'p'}" href="#/${slug(t)}">
+    <span class="ic">${ico(ICON[t] || 'sheet')}</span>
+    <span class="tx"><b>${esc(t)}</b><small>${esc(S.schema.tabs[t].desc)}</small><span class="n">${n} ${n === 1 ? singular(t) : plural(singular(t))}</span></span>
+    ${ico('chev','go')}</a>`;
+}
+function home(){
+  const first = (W.user?.name || '').split(' ')[0];
+  const tabs = Object.values(S.schema.groups).flat();
+  document.body.classList.add('home');
+  $('#app').outerHTML = `<div id="app" class="os">
+    <div class="os-stack" aria-hidden="true"><span>DOST&amp; CO</span><span>DOST&amp; CO</span><span>DOST&amp; CO</span></div>
+    <header class="os-bar"><a class="brand" href="#/"><img src="assets/brand/logo-square.png" alt="">Dost&amp; Co</a><span class="sp"></span><span class="tag">Company OS</span>${avatar()}</header>
+    <main class="os-main">
+      <div class="os-eyebrow"><span>${greet()}${first && !W.demo ? ', ' + esc(first) : ''}</span><span class="line"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 8v10h10"/></svg></div>
+      <h1>What are we making today?</h1>
+      <p class="lede">Every section is a tab in the Master Sheet. Open one to see, add and update.</p>
+      ${banner()}
+      <div class="os-cards">${tabs.map(card).join('')}
+        <a class="gcard" href="tools/brand.html"><span class="ic">${ico('swatch')}</span><span class="tx"><b>Brand kit</b><small>Logos, colours and type</small></span>${ico('chev','go')}</a>
+        <a class="gcard p" href="tools/pitch.html"><span class="ic">${ico('deck')}</span><span class="tx"><b>Pitch deck maker</b><small>Build a deck from a brief</small></span>${ico('chev','go')}</a>
+      </div>
+    </main>
+    <section class="os-scene" aria-hidden="true">
+      <div class="os-band"></div>
+      <img class="os-logo" src="assets/brand/logo-square.png" alt="">
+      <div class="os-strip"><span class="spark">✦</span><span class="words">Brief us, and say: let’s make it loud</span><span class="who">Company OS · Season 1</span><span class="bars"><i></i><i></i><i></i><i></i><i></i></span><span class="flower">✱</span></div>
+    </section>
+  </div>`;
 }
 function banner(){
-  if (W.demo) return `<div class="banner">⚠︎ <span><b>Preview with no server.</b> Open the deployed Wire to see Master Ops.</span></div>`;
-  if (!S.live) return `<div class="banner">📄 <span><b>Read-only snapshot of the Master Sheet (22 Dec).</b> Once the Google Sheet is connected, this shows live data and you can add and edit from here.</span></div>`;
+  if (W.demo) return `<div class="banner">⚠︎ <span><b>Preview with no server.</b> Open the deployed Wire to see the Master Sheet.</span></div>`;
+  if (!S.live) return `<div class="banner">📄 <span><b>Read-only snapshot of the Master Sheet (22 Dec).</b> Once the Sheet is connected, this shows live data and you can add and edit from here.</span></div>`;
   return '';
 }
+/* ---------- a section page: poster strip header, then the list ---------- */
 function render(){
+  if (!S.tab){ home(); return }
   const t = S.tab, sc = S.schema.tabs[t];
-  let body;
-  if (t === 'Dashboard') body = dashboard();
-  else if (t === 'Muse') body = muse();
-  else body = section(t);
-  $('#app').outerHTML = `<div id="app" class="app">${sidebar()}<main class="main">
-    <div class="top"><div><h1>${esc(t)}</h1><p class="lede">${esc(sc?.desc || '')}</p></div><span class="sp"></span>
-      ${!sc.readonly && t !== 'Dashboard' ? `<button class="btn add" id="addBtn" ${S.live ? '' : 'disabled title="Connect the Google Sheet to add rows"'}>+ Add ${esc(singular(t))}</button>` : ''}</div>
-    ${banner()}${body}</main></div>`;
+  document.body.classList.remove('home');
+  const body = t === 'Dashboard' ? dashboard() : t === 'Muse' ? muse() : section(t);
+  $('#app').outerHTML = `<main id="app" class="wrap wide">
+    <header class="strip" data-big="${esc(t)}"><div class="top"><a class="pill" href="#/">${ico('back')}All sections</a><span class="sp"></span>${avatar()}</div>
+      <h1>${esc(t)}</h1><p class="lede">${esc(sc?.desc || '')}</p></header>
+    <div class="secbar">${!sc.readonly ? `<button class="btn add" id="addBtn" ${S.live ? '' : 'disabled title="Connect the Sheet to add rows"'}>+ Add ${esc(singular(t))}</button>` : ''}</div>
+    ${banner()}${body}</main>`;
   const q = $('#q'); if (q && S._focus){ q.focus(); q.setSelectionRange(q.value.length, q.value.length) }
 }
 const singular = t => ({ 'Cold Reach Out':'contact', 'Open Leads':'lead', 'Project Pipeline':'project', 'Project Resources & Costs':'resource',
@@ -257,8 +279,7 @@ function howTo(){
 
 /* ---------- events ---------- */
 function route(){
-  const first = Object.values(S.schema.groups)[0][0];
-  const t = fromSlug((location.hash.match(/^#\/(.+)$/) || [])[1] || '') || first;
+  const t = fromSlug((location.hash.match(/^#\/(.+)$/) || [])[1] || '') || null;
   if (t !== S.tab){ S.tab = t; S.q = ''; S.filters = {}; S.sort = null }
   render(); scrollTo(0,0);
 }
@@ -275,7 +296,6 @@ document.addEventListener('click', e => {
   if (e.target.closest('#dx') || e.target.id === 'scrim'){ closeDrawer(); return }
   if (e.target.closest('#dsave')){ e.preventDefault(); saveDrawer(); return }
   const cp = e.target.closest('[data-copy]'); if (cp){ copy(cp.dataset.copy, 'Prompt'); return }
-  if (e.target.closest('#signout')) signOut();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.edit !== undefined) closeDrawer() });
 
