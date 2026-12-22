@@ -68,13 +68,15 @@ function clean(tab, values) {
 async function readAll() {
   if (!LIVE) return { live: false, ...require('./_data/seed.json') };
   const tabs = Object.keys(SCHEMA.tabs).filter((t) => !['Dashboard', 'Muse'].includes(t));
+  const extra = ['Muse', 'Dashboard'].filter((t) => SCHEMA.tabs[t]);
   const ranges = tabs.map((t) => `${q(t)}!A1:${colL(Math.max(1, SCHEMA.tabs[t].cols.length) - 1)}1000`)
-    .concat([`${q('Muse')}!A4:B60`, `${q('Dashboard')}!B5:I31`]);
+    .concat(extra.map((t) => (t === 'Muse' ? `${q('Muse')}!A4:B60` : `${q('Dashboard')}!B5:I31`)));
   const p = new URLSearchParams({ valueRenderOption: 'UNFORMATTED_VALUE', dateTimeRenderOption: 'SERIAL_NUMBER' });
   ranges.forEach((r) => p.append('ranges', r));
   const j = await gs(`/values:batchGet?${p}`);
   const out = { live: true };
   tabs.forEach((t, i) => { out[t] = clean(t, j.valueRanges[i].values); });
+  if (!extra.length) return out;
   const mu = j.valueRanges[tabs.length].values || [];
   out.Muse = { headers: ['Topic', 'Text'], rows: mu.map((v, k) => ({ r: k + 4, v: [v[0] || '', v[1] || ''] })).filter((x) => x.v[0]) };
   const d = j.valueRanges[tabs.length + 1].values || [];
@@ -107,7 +109,7 @@ function toCell(c, v) {
 }
 function nextId(tab, rows) {
   const today = new Date();
-  if (tab === 'Projects') {
+  if (tab === 'Projects' && SCHEMA.tabs.Projects.cols[0].h === 'Project code') {
     const n = Math.max(0, ...rows.map((r) => parseInt(String(r.v[0]).split('/')[1], 10) || 0)) + 1;
     return `DCO/${String(n).padStart(4, '0')}/${today.getFullYear()}`;
   }
@@ -187,12 +189,13 @@ async function findMember(email) {
   if (!email) return null;
   const e = String(email).trim().toLowerCase();
   const extra = String(process.env.TEAM_EMAILS || '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
-  let team = [];
-  try {
+  let team = [['Gaurav Dasgupta', 'gaurav@dostandco.in'], ['Mallika Garg', 'mallika@dostandco.in'], ['Saurav Arya', 'saurav@dostandco.in'],
+    ['Tamanna Punjabi', 'tammana@dostandco.in']].map(([name, email]) => ({ name, email, active: true }));
+  if (SCHEMA.tabs.Team) try {
     const t = LIVE ? clean('Team', (await gs(`/values/${encodeURIComponent(q('Team') + '!A1:H200')}?valueRenderOption=UNFORMATTED_VALUE`)).values)
       : require('./_data/seed.json').Team;
     const H = t.headers;
-    team = t.rows.map((r) => ({ name: r.v[H.indexOf('Name')], email: String(r.v[H.indexOf('Email')] || '').toLowerCase(), active: r.v[H.indexOf('Active')] !== 'No' }));
+    team = team.concat(t.rows.map((r) => ({ name: r.v[H.indexOf('Name')], email: String(r.v[H.indexOf('Email')] || '').toLowerCase(), active: r.v[H.indexOf('Active')] !== 'No' })));
   } catch (_) { /* fall through to TEAM_EMAILS */ }
   const m = team.find((x) => x.email === e && x.active);
   if (m) return { id: m.email, email: m.email, name: m.name };

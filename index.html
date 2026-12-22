@@ -19,7 +19,7 @@
 <script>
 /* Wire = the face of the Master Ops Google Sheet. Every tab is a section; dropdowns come from the Sheet's Lists. */
 const { $, esc, ico, gate, W, avatar, toast, copy, api, signOut } = DC;
-const S = { schema:null, data:null, live:false, tab:'Dashboard', q:'', filters:{}, sort:null, edit:null };
+const S = { schema:null, data:null, live:false, tab:null, q:'', filters:{}, sort:null, edit:null };
 const GROUP_COLOUR = { Overview:'#1E1E1C', Sales:'#5633F5', Delivery:'#EDBE58', Money:'#2F6B45', People:'#E0794C', Library:'#E0794C', System:'#9A9385' };
 const slug = t => t.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const fromSlug = s => Object.keys(S.schema.tabs).find(t => slug(t) === s);
@@ -67,7 +67,7 @@ const rowsOf = t => (S.data?.[t]?.rows) || [];
 const colsOf = t => S.schema.tabs[t]?.cols || [];
 function options(c){
   if (c.type === 'list') return S.schema.lists[c.list] || [];
-  if (c.type === 'team') { const T = S.data?.Team; if (!T) return []; const i = T.headers.indexOf('Name'); return T.rows.map(r => r.v[i]).filter(Boolean) }
+  if (c.type === 'team') { if (S.schema.team) return S.schema.team; const T = S.data?.Team; if (!T) return []; const i = T.headers.indexOf('Name'); return T.rows.map(r => r.v[i]).filter(Boolean) }
   if (c.type === 'ref') {
     const R = S.data?.[c.ref]; if (!R) return [];
     const label = { Leads:'Company', Clients:'Brand', Projects:'Project name', Pipeline:'Brand', Proposals:'Brand', Resources:'Name', Talent:'Name', Tasks:'Task', 'Project Team & Costs':'Role' }[c.ref];
@@ -81,7 +81,7 @@ function options(c){
 function sidebar(){
   const g = S.schema.groups;
   return `<nav class="side" aria-label="Sections">
-    <a class="brand" href="#/dashboard"><img src="assets/brand/logo-square.png" alt=""><span>Dost&amp; Co<small>Wire · Company OS</small></span></a>
+    <a class="brand" href="#/"><img src="assets/brand/logo-square.png" alt=""><span>Dost&amp; Co<small>Wire · Company OS</small></span></a>
     ${Object.entries(g).map(([name, tabs]) => `<div class="grp">${esc(name)}</div>` + tabs.map(t => {
       const n = ['Dashboard','Muse'].includes(t) ? '' : rowsOf(t).length;
       return `<a class="sec ${S.tab === t ? 'on' : ''}" href="#/${slug(t)}" style="--c:${GROUP_COLOUR[name]}"><span class="dot"></span>${esc(t)}<span class="n">${n === 0 ? '' : n}</span></a>`;
@@ -95,7 +95,7 @@ function sidebar(){
 }
 function banner(){
   if (W.demo) return `<div class="banner">⚠︎ <span><b>Preview with no server.</b> Open the deployed Wire to see Master Ops.</span></div>`;
-  if (!S.live) return `<div class="banner">📄 <span><b>Read-only snapshot of Master Ops (22 Dec).</b> Once the Google Sheet is connected, this shows live data and you can add and edit from here.</span></div>`;
+  if (!S.live) return `<div class="banner">📄 <span><b>Read-only snapshot of the Master Sheet (22 Dec).</b> Once the Google Sheet is connected, this shows live data and you can add and edit from here.</span></div>`;
   return '';
 }
 function render(){
@@ -110,7 +110,8 @@ function render(){
     ${banner()}${body}</main></div>`;
   const q = $('#q'); if (q && S._focus){ q.focus(); q.setSelectionRange(q.value.length, q.value.length) }
 }
-const singular = t => ({ Leads:'lead', 'Outreach Log':'touch', Pipeline:'deal', Proposals:'proposal', 'Win-Loss Log':'result', 'Strategic Pitch List':'brand',
+const singular = t => ({ 'Cold Reach Out':'contact', 'Open Leads':'lead', 'Project Pipeline':'project', 'Project Resources & Costs':'resource',
+  'Company Financials':'entry', 'Cost Proposals':'proposal', Leads:'lead', 'Outreach Log':'touch', Pipeline:'deal', Proposals:'proposal', 'Win-Loss Log':'result', 'Strategic Pitch List':'brand',
   'Competitor Map':'category', 'Next Steps':'next step', Clients:'client', Projects:'project', 'Project Team & Costs':'person', Tasks:'task',
   'Content Calendar':'post', Invoices:'invoice', Expenses:'expense', Payouts:'payout', 'Fixed Costs':'cost', 'Hourly Rates':'rate', Resources:'freelancer',
   Talent:'talent', 'Talent Bookings':'booking', Team:'member', 'Company Docs':'doc', 'Deck Library':'deck', 'Brand Library':'asset', 'Rate Card':'service' }[t] || 'row');
@@ -142,16 +143,28 @@ function section(t){
     const cur = S.filters[c.h] || '';
     return `<select data-filter="${esc(c.h)}" class="${cur ? 'set' : ''}"><option value="">${esc(c.h)}: all</option>${opts.map(o => `<option ${o === cur ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
   }).join('');
-  const help = t === 'Leads' ? `<button class="btn ghost" id="howBtn">How to fill</button>` : '';
+  const help = t === 'Leads' && S.schema.leadGuide ? `<button class="btn ghost" id="howBtn">How to fill</button>` : '';
   const table = !rows.length
     ? `<div class="empty"><b>${all ? 'Nothing matches' : 'Nothing here yet'}</b>${all ? 'Clear the search or filters.' : S.live ? `Use “+ Add ${esc(singular(t))}”, or ask Muse to add rows.` : 'Rows appear once the Sheet has them.'}</div>`
     : `<table class="t"><thead><tr>${keys.map(h => `<th data-sort="${esc(h)}" class="${S.sort?.h === h ? 'sorted' : ''}">${esc(h)}${S.sort?.h === h ? (S.sort.dir > 0 ? ' ↑' : ' ↓') : ''}</th>`).join('')}</tr></thead>
        <tbody>${rows.slice(0, 500).map(r => `<tr data-row="${r.r}">${idx.map((i, k) => { const c = cols[i];
          return `<td class="${['inr','num','pct'].includes(c.type) ? 'num' : ''} ${k === 0 ? 'first' : ''}" title="${esc(r.v[i])}">${cell(c, r.v[i])}</td>` }).join('')}</tr>`).join('')}</tbody></table>`;
-  return `<div class="bar"><label class="search">${ico('search')}<input id="q" placeholder="Search ${esc(t.toLowerCase())}" value="${esc(S.q)}"></label>${filters}
+  return `${t === 'Company Financials' ? finSummary() : ''}<div class="bar"><label class="search">${ico('search')}<input id="q" placeholder="Search ${esc(t.toLowerCase())}" value="${esc(S.q)}"></label>${filters}
     ${Object.values(S.filters).some(Boolean) ? '<button class="btn ghost" id="clearF">Clear</button>' : ''}${help}
     <span class="count">${rows.length}${rows.length !== all ? ' of ' + all : ''} ${rows.length === 1 ? 'row' : 'rows'}</span></div>
     <div class="tbl">${table}</div>`;
+}
+
+/* ---------- money summary for Company Financials ---------- */
+function finSummary(){
+  const T = S.data?.['Company Financials']; if (!T) return '';
+  const H = T.headers, io = H.indexOf('In / out'), a = H.indexOf('Amount (₹)'), st = H.indexOf('Status');
+  const sum = (dir, s) => T.rows.filter(r => r.v[io] === dir && r.v[st] === s).reduce((x, r) => x + (Number(r.v[a]) || 0), 0);
+  const inD = sum('Money in','Done'), outD = sum('Money out','Done');
+  const k = (l, v, cls='') => `<div class="k ${cls}"><span>${l}</span><b>${inr(v)}</b></div>`;
+  return `<div class="kpis" style="margin-bottom:14px"><div class="kblock"><h3>RECEIVED / PAID</h3>${k('Money in', inD)}${k('Money out', outD)}</div>
+    <div class="kblock"><h3>NET</h3>${k('Net (done)', inD - outD, inD - outD < 0 ? 'warn' : '')}</div>
+    <div class="kblock"><h3>PENDING</h3>${k('Still to receive', sum('Money in','Pending'))}${k('Still to pay', sum('Money out','Pending'))}</div></div>`;
 }
 
 /* ---------- dashboard ---------- */
@@ -244,7 +257,8 @@ function howTo(){
 
 /* ---------- events ---------- */
 function route(){
-  const t = fromSlug((location.hash.match(/^#\/(.+)$/) || [])[1] || 'dashboard') || 'Dashboard';
+  const first = Object.values(S.schema.groups)[0][0];
+  const t = fromSlug((location.hash.match(/^#\/(.+)$/) || [])[1] || '') || first;
   if (t !== S.tab){ S.tab = t; S.q = ''; S.filters = {}; S.sort = null }
   render(); scrollTo(0,0);
 }
@@ -265,7 +279,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.edit !== undefined) closeDrawer() });
 
-gate().then(load).then(route).catch(e => { $('#app').innerHTML = `<div class="empty"><b>Couldn’t load Master Ops</b>${esc(e.message)}</div>` });
+gate().then(load).then(route).catch(e => { $('#app').innerHTML = `<div class="empty"><b>Couldn’t load the Master Sheet</b>${esc(e.message)}</div>` });
 </script>
 </body>
 </html>

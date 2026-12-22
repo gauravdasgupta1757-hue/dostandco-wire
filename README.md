@@ -67,7 +67,7 @@ Pushing to `main` on GitHub makes Vercel redeploy automatically.
 
 ## Wire on Master Ops (Google Sheets)
 
-The Wire's home (`index.html`) shows every tab of the **Dost& Co — Master Ops** Google Sheet as a section. The structure lives in
+The Wire's home (`index.html`) shows every tab of the **Dost& Co — Master Sheet** Google Sheet as a section. The structure lives in
 `os/schema.json` (tabs, columns, dropdown lists), which the Master Ops builder generates.
 `api/os.js` reads and writes the Sheet. `api/_gsheet.js` signs in to Google with a service account.
 
@@ -80,4 +80,4 @@ Until the two variables below are set, the Wire shows a read-only snapshot (`api
 | `SESSION_SECRET` | Any long random string (keeps sign-ins valid across deploys) |
 | `TEAM_EMAILS` | Optional comma list of extra emails allowed in, besides the Team tab |
 
-Sign-in checks the **Team** tab: the Email column, with Active not set to "No".
+Sign-in allows the four co-dost @dostandco.in emails (in `api/_gsheet.js`) plus anything in `TEAM_EMAILS`.
