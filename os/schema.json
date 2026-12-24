@@ -2,7 +2,7 @@
  "groups": {
   "Sales": [
    "Cold Reach Out",
-   "Open Leads",
+   "Open Briefs",
    "Project Pipeline",
    "Cost Proposals"
   ],
@@ -96,6 +96,34 @@
   "Payment status": [
    "Done",
    "Pending"
+  ],
+  "Source": [
+   "LinkedIn post",
+   "Our reach-out",
+   "Referral",
+   "Inbound",
+   "Existing client"
+  ],
+  "Brief status": [
+   "New brief",
+   "Reached out",
+   "Replied",
+   "Brief received",
+   "Brief awaited",
+   "Call scheduled",
+   "Scope call done",
+   "Deck sent",
+   "Proposal sent",
+   "Negotiating",
+   "Won",
+   "Lost",
+   "On hold",
+   "Gone cold"
+  ],
+  "Email draft": [
+   "Not drafted",
+   "Drafted",
+   "Sent"
   ]
  },
  "tabs": {
@@ -157,40 +185,72 @@
     }
    ]
   },
-  "Open Leads": {
-   "desc": "People who replied: what stage the conversation is at and what they need",
+  "Open Briefs": {
+   "desc": "Briefs we have found or been sent, where each one stands, and the next step",
    "readonly": false,
    "required": [
-    "Name"
+    "Brand"
    ],
    "key": [
-    "Name",
-    "Company",
-    "Reach out status",
+    "Brand",
+    "POC",
     "Brief",
+    "Status",
+    "Next step",
+    "Next step date",
     "Owner"
    ],
    "cols": [
     {
-     "h": "Name",
+     "h": "Date found",
+     "type": "date"
+    },
+    {
+     "h": "Brand",
      "type": "text"
     },
     {
-     "h": "Company",
+     "h": "POC",
      "type": "text"
-    },
-    {
-     "h": "Reach out status",
-     "type": "list",
-     "list": "Reach out status"
     },
     {
      "h": "Brief",
      "type": "text"
     },
     {
+     "h": "Source",
+     "type": "list",
+     "list": "Source"
+    },
+    {
+     "h": "Post / link",
+     "type": "link"
+    },
+    {
+     "h": "Status",
+     "type": "list",
+     "list": "Brief status"
+    },
+    {
+     "h": "Next step",
+     "type": "text"
+    },
+    {
+     "h": "Next step date",
+     "type": "date"
+    },
+    {
      "h": "Owner",
      "type": "team"
+    },
+    {
+     "h": "Email draft",
+     "type": "list",
+     "list": "Email draft"
+    },
+    {
+     "h": "Deck version",
+     "type": "text"
     },
     {
      "h": "Notes",

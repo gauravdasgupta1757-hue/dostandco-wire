@@ -78,7 +78,7 @@ function options(c){
 }
 
 /* ---------- home: poster layout, one card per section ---------- */
-const ICON = { 'Cold Reach Out':'linkedin', 'Open Leads':'target', 'Project Pipeline':'layers', 'Cost Proposals':'doc', Projects:'sheet',
+const ICON = { 'Cold Reach Out':'linkedin', 'Open Briefs':'target', 'Project Pipeline':'layers', 'Cost Proposals':'doc', Projects:'sheet',
   'Project Resources & Costs':'check', Talent:'people', 'Company Financials':'rupee' };
 const plural = w => w.endsWith('y') ? w.slice(0, -1) + 'ies' : w + 's';
 const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening' };
@@ -116,7 +116,7 @@ function home(){
 }
 function banner(){
   if (W.demo) return `<div class="banner">⚠︎ <span><b>Preview with no server.</b> Open the deployed Wire to see the Master Sheet.</span></div>`;
-  if (!S.live) return `<div class="banner">📄 <span><b>Read-only snapshot of the Master Sheet (22 Dec).</b> Once the Sheet is connected, this shows live data and you can add and edit from here.</span></div>`;
+  if (!S.live) return `<div class="banner">📄 <span><b>Read-only snapshot of the Master Sheet (24 Dec).</b> Once the Sheet is connected, this shows live data and you can add and edit from here.</span></div>`;
   return '';
 }
 /* ---------- a section page: poster strip header, then the list ---------- */
@@ -132,7 +132,7 @@ function render(){
     ${banner()}${body}</main>`;
   const q = $('#q'); if (q && S._focus){ q.focus(); q.setSelectionRange(q.value.length, q.value.length) }
 }
-const singular = t => ({ 'Cold Reach Out':'contact', 'Open Leads':'lead', 'Project Pipeline':'project', 'Project Resources & Costs':'resource',
+const singular = t => ({ 'Cold Reach Out':'contact', 'Open Briefs':'brief', 'Project Pipeline':'project', 'Project Resources & Costs':'resource',
   'Company Financials':'entry', 'Cost Proposals':'proposal', Leads:'lead', 'Outreach Log':'touch', Pipeline:'deal', Proposals:'proposal', 'Win-Loss Log':'result', 'Strategic Pitch List':'brand',
   'Competitor Map':'category', 'Next Steps':'next step', Clients:'client', Projects:'project', 'Project Team & Costs':'person', Tasks:'task',
   'Content Calendar':'post', Invoices:'invoice', Expenses:'expense', Payouts:'payout', 'Fixed Costs':'cost', 'Hourly Rates':'rate', Resources:'freelancer',
